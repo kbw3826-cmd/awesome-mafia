@@ -38,7 +38,7 @@
         <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v22</span></h1>
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v23</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -138,8 +138,11 @@
             <button onclick="joinAsSpectatorBoard()" class="px-5 py-3 rounded-xl bg-sky-600/90 hover:bg-sky-500 font-bold text-sm text-white transition shrink-0">
               <i class="fa-solid fa-tv mr-1"></i>현황판 관전
             </button>
+            <button onclick="joinAsObserver()" class="px-5 py-3 rounded-xl bg-purple-600/90 hover:bg-purple-500 font-bold text-sm text-white transition shrink-0">
+              <i class="fa-solid fa-binoculars mr-1"></i>옵저버 관전
+            </button>
           </div>
-          <p class="text-[11px] text-slate-400">※ <strong>[현황판 관전]</strong>을 누르면 인원수에 포함되지 않고 현재 기기만 전자칠판 원탁 현황판 화면으로 전환됩니다.</p>
+          <p class="text-[11px] text-slate-400">※ <strong>[현황판 관전]</strong>은 스포일러 없는 전자칠판 화면이며, <strong>[옵저버 관전]</strong>(최대 8명)은 플레이어 16명과 별도 자리로 입장해 모든 직업·로그·채팅을 실시간으로 볼 수 있습니다.</p>
         </div>
       </div>
     </section>
@@ -160,6 +163,9 @@
           </button>
           <button onclick="copyBoardLink()" class="text-xs bg-sky-600/80 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg border border-sky-400/60 transition" title="전자칠판에서 바로 현황판을 여는 링크 복사">
             <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
+          </button>
+          <button onclick="copyObserverLink()" class="text-xs bg-purple-600/80 hover:bg-purple-500 text-white font-bold px-3 py-2 rounded-lg border border-purple-400/60 transition" title="모든 직업과 로그를 볼 수 있는 옵저버(최대 8명) 초대 링크 복사">
+            <i class="fa-solid fa-binoculars mr-1"></i>옵저버 링크 복사
           </button>
           <div id="lobbyHostModeControl" class="hidden flex items-center gap-1.5 bg-slate-950 border border-amber-500/50 rounded-lg px-2.5 py-1">
             <span class="text-[11px] font-bold text-amber-300"><i class="fa-solid fa-arrows-rotate mr-1"></i>대기실 모드:</span>
@@ -240,6 +246,27 @@
               <p class="text-xs font-bold text-slate-400 mb-2">내 색상 변경하기 (총 16색)</p>
               <div id="lobbyColorPicker" class="grid grid-cols-4 gap-1.5"></div>
             </div>
+          </div>
+          <div id="lobbyObserverSection" class="mt-4 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-xs text-purple-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-binoculars"></i> 관전자 / 옵저버 (<span id="lobbyObserverCount">0</span>/8명)
+              </h4>
+              <span class="text-[10px] text-slate-400">전 직업·로그 열람 (인원수 제외)</span>
+            </div>
+            <div id="lobbyObserverList" class="space-y-1.5 max-h-[140px] overflow-y-auto pr-1"></div>
+          </div>
+          <div id="lobbyObserverProfileBox" class="hidden mt-3 pt-3 border-t border-purple-800/50 space-y-2">
+            <p class="text-xs font-bold text-purple-300">내 관전자 닉네임 변경</p>
+            <div class="flex gap-2">
+              <input type="text" id="lobbyObserverNicknameInput" maxlength="10" placeholder="관전자 닉네임 (최대 10자)"
+                onkeydown="if(event.key==='Enter'){saveObserverNickname();}"
+                class="flex-1 bg-slate-950 border border-purple-700/70 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-purple-400" />
+              <button type="button" onclick="saveObserverNickname()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white transition">
+                변경
+              </button>
+            </div>
+            <p class="text-[11px] text-purple-200/80"><i class="fa-solid fa-circle-info mr-1"></i>게임이 시작되면 모든 플레이어의 직업, 밤/낮 행동 로그, 전체·마피아·유령 채팅을 실시간으로 관전할 수 있습니다.</p>
           </div>
           <div id="lobbyNonPlayerInfo" class="hidden mt-4 pt-3 border-t border-slate-800 text-xs text-amber-200/90 bg-amber-950/30 border border-amber-700/40 rounded-xl p-3">
             <i class="fa-solid fa-circle-info mr-1 text-amber-400"></i>현재 방장은 게임에 참가하지 않는 모드로 인원수에 포함되지 않습니다. 아래 우측에서 규칙 설정 후 게임을 시작하세요.
@@ -672,22 +699,22 @@
 
     <!-- 5. 방장 관리자 모드 화면 (사회자 시점: 전 직업·밤 행동·비밀/유령 채팅·실시간 복기 열람) -->
     <section id="screenAdmin" class="hidden flex-1 flex flex-col gap-3">
-      <div class="bg-amber-950/30 border border-amber-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div id="adminHeaderCard" class="bg-amber-950/30 border border-amber-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-xl">
-            <i class="fa-solid fa-eye"></i>
+          <div id="adminHeaderIconBox" class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-xl">
+            <i id="adminHeaderIcon" class="fa-solid fa-eye"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-black px-2 py-0.5 rounded bg-amber-500 text-slate-950">관리자 (사회자)</span>
+              <span id="adminModeBadge" class="text-xs font-black px-2 py-0.5 rounded bg-amber-500 text-slate-950">관리자 (사회자)</span>
               <span id="adminPhaseTitle" class="text-lg font-black text-white">1번째 낮</span>
               <span id="adminTimerText" class="font-mono font-black text-sm px-2 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/40">01:30</span>
             </div>
-            <p class="text-xs text-amber-200/80 mt-0.5">방 코드: <strong id="adminRoomCode" class="tracking-widest">----</strong> · 모든 직업과 비밀 로그가 표시됩니다. (학생 화면 노출 주의)</p>
+            <p id="adminHeaderDesc" class="text-xs text-amber-200/80 mt-0.5">방 코드: <strong id="adminRoomCode" class="tracking-widest">----</strong> · 모든 직업과 비밀 로그가 표시됩니다. (학생 화면 노출 주의)</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="copyBoardLink()" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg transition">
+          <button id="btnAdminCopyBoardLink" onclick="copyBoardLink()" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg transition">
             <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
           </button>
           <button id="btnAdminForceNext" onclick="hostForceNextPhase()" class="text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg transition">
@@ -942,7 +969,9 @@
     let isReplayExpanded = false;
 
     // v15: 관전 현황판 / 관리자 모드 / 원탁 상태
+    const MAX_OBSERVERS = 8;
     let isSpectatorBoard = false;
+    let isObserverMode = false;
     let adminChatTab = 'all';
     let isBoardReplayExpanded = false;
 
@@ -954,9 +983,11 @@
       renderRulesModal();
       updateSoundToggleUI();
       initFirebaseFromStorage();
-      const autoBoardRoom = applyInviteCodeFromUrl();
-      if (autoBoardRoom) {
-        joinAsSpectatorBoard(autoBoardRoom);
+      const autoParam = applyInviteCodeFromUrl();
+      if (autoParam && autoParam.type === 'board') {
+        joinAsSpectatorBoard(autoParam.room);
+      } else if (autoParam && autoParam.type === 'observer') {
+        joinAsObserver(autoParam.room);
       } else {
         tryAutoRejoinSession();
       }
@@ -967,6 +998,7 @@
         const params = new URLSearchParams(window.location.search);
         const roomParam = (params.get('room') || '').trim().toUpperCase();
         const isBoardParam = params.get('board') === '1';
+        const isObserverParam = params.get('observer') === '1';
         if (roomParam) {
           const input = document.getElementById('inputRoomCode');
           if (input) input.value = roomParam;
@@ -975,8 +1007,11 @@
           const notice = document.getElementById('landingBoardNotice');
           if (notice) notice.classList.remove('hidden');
           if (roomParam) {
-            return roomParam;
+            return { type: 'board', room: roomParam };
           }
+        }
+        if (isObserverParam && roomParam) {
+          return { type: 'observer', room: roomParam };
         }
       } catch (e) {
         console.error('URL room param parse error:', e);
@@ -1225,7 +1260,8 @@
         code,
         realPlayerId,
         myPlayerId,
-        isSpectatorBoard
+        isSpectatorBoard,
+        isObserverMode
       }));
     }
 
@@ -1245,10 +1281,18 @@
         const isHostOfRoom = data.hostId === sess.realPlayerId;
         if (sess.isSpectatorBoard) {
           isSpectatorBoard = true;
+          isObserverMode = false;
+          subscribeRoom(sess.code);
+        } else if (sess.isObserverMode || (data.observers && data.observers[sess.realPlayerId])) {
+          realPlayerId = sess.realPlayerId;
+          myPlayerId = realPlayerId;
+          isSpectatorBoard = false;
+          isObserverMode = true;
           subscribeRoom(sess.code);
         } else if (isHostOfRoom || (data.players && data.players[sess.realPlayerId])) {
           realPlayerId = sess.realPlayerId;
           myPlayerId = (sess.myPlayerId && data.players && data.players[sess.myPlayerId]) ? sess.myPlayerId : realPlayerId;
+          isObserverMode = false;
           subscribeRoom(sess.code);
         } else {
           saveSessionState(null);
@@ -1437,6 +1481,7 @@
     async function createRoom(hostMode = 'normal') {
       if (!checkDbReady()) return;
       isSpectatorBoard = false;
+      isObserverMode = false;
 
       await cleanupOldRooms();
       const code = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -1472,7 +1517,8 @@
             serialkiller: 1
           }
         },
-        players: playersObj
+        players: playersObj,
+        observers: {}
       };
 
       myPlayerId = realPlayerId;
@@ -1515,9 +1561,63 @@
         });
       }
 
+      if (data.observers && data.observers[realPlayerId]) {
+        await db.ref(`rooms/${code}/observers/${realPlayerId}`).remove();
+      }
       isSpectatorBoard = false;
+      isObserverMode = false;
       myPlayerId = realPlayerId;
       subscribeRoom(code);
+    }
+
+    async function joinAsObserver(codeOverride) {
+      if (!checkDbReady()) return;
+      const code = (codeOverride || document.getElementById('inputRoomCode').value.trim()).toUpperCase();
+      if (!code) return showToast('관전할 방 코드를 입력해 주세요.', 'warning');
+
+      const snap = await db.ref('rooms/' + code).once('value');
+      if (!snap.exists()) return showToast('존재하지 않는 방 코드입니다.', 'error');
+
+      const data = snap.val();
+      const obsMap = data.observers || {};
+      const obsList = Object.values(obsMap);
+      const isAlreadyObs = Boolean(obsMap[realPlayerId]);
+
+      if (!isAlreadyObs && obsList.length >= MAX_OBSERVERS) {
+        return showToast(`관전자 정원(최대 ${MAX_OBSERVERS}명)이 가득 찼습니다.`, 'warning');
+      }
+
+      if (!isAlreadyObs) {
+        if (data.players && data.players[realPlayerId]) {
+          return showToast('이미 플레이어로 참가 중인 방입니다.', 'warning');
+        }
+        const obsNum = obsList.length + 1;
+        await db.ref(`rooms/${code}/observers/${realPlayerId}`).set({
+          id: realPlayerId,
+          name: `관전자${obsNum}`,
+          joinedAt: Date.now()
+        });
+      }
+
+      isSpectatorBoard = false;
+      isObserverMode = true;
+      myPlayerId = realPlayerId;
+      subscribeRoom(code);
+    }
+
+    async function saveObserverNickname() {
+      const el = document.getElementById('lobbyObserverNicknameInput');
+      if (!el || !currentRoomCode || !currentRoomData?.observers?.[realPlayerId]) return;
+      const nextName = el.value.trim().slice(0, 10);
+      if (!nextName) return showToast('관전자 닉네임을 입력해 주세요.', 'warning');
+      await db.ref(`rooms/${currentRoomCode}/observers/${realPlayerId}/name`).set(nextName);
+      playSound('click');
+      showToast(`관전자 닉네임이 '${nextName}'(으)로 변경되었습니다.`, 'success');
+    }
+
+    function copyObserverLink() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}&observer=1`;
+      copyTextWithFallback(url, '옵저버(관전자) 초대 링크가 복사되었습니다! (최대 8명)');
     }
 
     async function joinAsSpectatorBoard(codeOverride) {
@@ -1671,6 +1771,9 @@
         }
       } else {
         saveSessionState(null);
+        if (currentRoomData.observers && currentRoomData.observers[realPlayerId]) {
+          await db.ref(`rooms/${currentRoomCode}/observers/${realPlayerId}`).remove();
+        }
         if (currentRoomData.players && currentRoomData.players[realPlayerId]) {
           await db.ref(`rooms/${currentRoomCode}/players/${realPlayerId}`).remove();
         }
@@ -1748,14 +1851,19 @@
       }
 
       // 게임 진행 / 종료 상태: 모드별 분기
-      if (isHost && hostMode === 'hostBoard') {
+      const amIObserver = isObserverMode || Boolean(data.observers && data.observers[realPlayerId]);
+      if (amIObserver) {
+        hideAllScreens();
+        document.getElementById('screenAdmin').classList.remove('hidden');
+        renderAdminScreen(true);
+      } else if (isHost && hostMode === 'hostBoard') {
         hideAllScreens();
         document.getElementById('screenBoard').classList.remove('hidden');
         renderBoardScreen();
       } else if (isHost && hostMode === 'admin') {
         hideAllScreens();
         document.getElementById('screenAdmin').classList.remove('hidden');
-        renderAdminScreen();
+        renderAdminScreen(false);
       } else {
         hideAllScreens();
         document.getElementById('screenGame').classList.remove('hidden');
@@ -1806,15 +1914,36 @@
         }
       }
 
-      // 플레이어 본인 여부 확인 후 닉네임/색상 박스 토글
-      const amIPlayer = Boolean(data.players && data.players[myPlayerId]);
+      // 플레이어 / 관전자 본인 여부 확인 후 프로필 박스 토글
+      const observers = Object.values(data.observers || {});
+      const amIObserver = isObserverMode || Boolean(data.observers && data.observers[realPlayerId]);
+      const amIPlayer = !amIObserver && Boolean(data.players && data.players[myPlayerId]);
       const myProfileBox = document.getElementById('lobbyMyProfileBox');
+      const obsProfileBox = document.getElementById('lobbyObserverProfileBox');
       const nonPlayerInfo = document.getElementById('lobbyNonPlayerInfo');
       if (myProfileBox) myProfileBox.classList.toggle('hidden', !amIPlayer);
-      if (nonPlayerInfo) nonPlayerInfo.classList.toggle('hidden', amIPlayer);
+      if (obsProfileBox) obsProfileBox.classList.toggle('hidden', !amIObserver);
+      if (nonPlayerInfo) nonPlayerInfo.classList.toggle('hidden', amIPlayer || amIObserver);
       const nickInput = document.getElementById('lobbyNicknameInput');
       if (nickInput && amIPlayer && document.activeElement !== nickInput) {
         nickInput.value = data.players?.[myPlayerId]?.name || '';
+      }
+      const obsNickInput = document.getElementById('lobbyObserverNicknameInput');
+      if (obsNickInput && amIObserver && document.activeElement !== obsNickInput) {
+        obsNickInput.value = data.observers?.[realPlayerId]?.name || '';
+      }
+      const obsCountEl = document.getElementById('lobbyObserverCount');
+      if (obsCountEl) obsCountEl.textContent = observers.length;
+      const obsListEl = document.getElementById('lobbyObserverList');
+      if (obsListEl) {
+        obsListEl.innerHTML = observers.length === 0
+          ? '<div class="text-[11px] text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2 text-center">현재 입장한 관전자가 없습니다. (최대 8명)</div>'
+          : observers.map(o => `
+            <div class="flex items-center justify-between bg-purple-950/25 border border-purple-700/40 rounded-lg px-3 py-1.5 text-xs">
+              <span class="font-bold text-purple-200 flex items-center gap-1.5"><i class="fa-solid fa-binoculars text-purple-400"></i>${escapeHtml(o.name)}</span>
+              ${o.id === realPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">나</span>' : '<span class="text-[10px] text-slate-400">관전 중</span>'}
+            </div>
+          `).join('');
       }
 
       // 참가자 리스트
@@ -4780,21 +4909,43 @@
 
     function switchAdminChatTab(tab) {
       adminChatTab = tab;
-      renderAdminScreen();
+      const amIObserver = isObserverMode || Boolean(currentRoomData?.observers && currentRoomData.observers[realPlayerId]);
+      renderAdminScreen(amIObserver);
     }
 
-    function renderAdminScreen() {
+    function renderAdminScreen(isObserverView = false) {
       const data = currentRoomData;
       if (!data) return;
       const players = Object.values(data.players || {});
-      document.getElementById('adminRoomCode').textContent = data.code;
       const pLabel = data.phase === 'day' ? `${data.dayCount}번째 낮` : data.phase === 'night' ? `${data.dayCount}번째 밤` : '게임 종료';
       document.getElementById('adminPhaseTitle').textContent = pLabel;
-      document.title = `[관리자: ${pLabel}] AWESOME MAFIA`;
 
-      document.getElementById('btnAdminForceNext').classList.toggle('hidden', data.phase === 'gameover');
-      document.getElementById('btnAdminForceEnd').classList.toggle('hidden', data.phase === 'gameover');
-      document.getElementById('btnAdminReturnLobby').classList.toggle('hidden', data.phase !== 'gameover');
+      const hCard = document.getElementById('adminHeaderCard');
+      const hIconBox = document.getElementById('adminHeaderIconBox');
+      const hIcon = document.getElementById('adminHeaderIcon');
+      const hBadge = document.getElementById('adminModeBadge');
+      const hDesc = document.getElementById('adminHeaderDesc');
+      if (isObserverView) {
+        if (hCard) hCard.className = 'bg-purple-950/30 border border-purple-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg';
+        if (hIconBox) hIconBox.className = 'w-11 h-11 rounded-xl bg-purple-500/20 border border-purple-400 flex items-center justify-center text-purple-300 text-xl';
+        if (hIcon) hIcon.className = 'fa-solid fa-binoculars';
+        if (hBadge) { hBadge.className = 'text-xs font-black px-2 py-0.5 rounded bg-purple-500 text-white'; hBadge.textContent = '관전자 (옵저버)'; }
+        if (hDesc) hDesc.innerHTML = `방 코드: <strong id="adminRoomCode" class="tracking-widest">${escapeHtml(data.code)}</strong> · 모든 직업, 밤/낮 행동 로그, 전체·마피아·유령 채팅을 실시간으로 관전합니다. (조작 불가)`;
+        document.title = `[옵저버: ${pLabel}] AWESOME MAFIA`;
+      } else {
+        if (hCard) hCard.className = 'bg-amber-950/30 border border-amber-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg';
+        if (hIconBox) hIconBox.className = 'w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-xl';
+        if (hIcon) hIcon.className = 'fa-solid fa-eye';
+        if (hBadge) { hBadge.className = 'text-xs font-black px-2 py-0.5 rounded bg-amber-500 text-slate-950'; hBadge.textContent = '관리자 (사회자)'; }
+        if (hDesc) hDesc.innerHTML = `방 코드: <strong id="adminRoomCode" class="tracking-widest">${escapeHtml(data.code)}</strong> · 모든 직업과 비밀 로그가 표시됩니다. (학생 화면 노출 주의)`;
+        document.title = `[관리자: ${pLabel}] AWESOME MAFIA`;
+      }
+
+      const btnCopyBoard = document.getElementById('btnAdminCopyBoardLink');
+      if (btnCopyBoard) btnCopyBoard.classList.toggle('hidden', isObserverView);
+      document.getElementById('btnAdminForceNext').classList.toggle('hidden', isObserverView || data.phase === 'gameover');
+      document.getElementById('btnAdminForceEnd').classList.toggle('hidden', isObserverView || data.phase === 'gameover');
+      document.getElementById('btnAdminReturnLobby').classList.toggle('hidden', isObserverView || data.phase !== 'gameover');
 
       // 전원 직업 및 실시간 밤 행동 표시
       const actions = data.nightActions || {};
@@ -4859,9 +5010,9 @@
       // 효과음 동기화 (관리자 화면용)
       detectAndPlaySyncedSounds(data, null, pubLogs, 'admin');
 
-      // 타이머 및 AI 자동 행동
+      // 타이머 및 AI 자동 행동 (방장만 실행, 옵저버는 읽기 전용)
       startClientTimer();
-      if (data.phase === 'day' || data.phase === 'night') {
+      if (!isObserverView && data.hostId === realPlayerId && (data.phase === 'day' || data.phase === 'night')) {
         const aiPhaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
         if (aiExecutedPhaseKey !== aiPhaseKey && players.some(p => p.isAI && p.alive)) {
           aiExecutedPhaseKey = aiPhaseKey;
