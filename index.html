@@ -38,7 +38,7 @@
         <i class="fa-solid fa-mask text-white text-lg"></i>
       </div>
       <div>
-        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS v14</span></h1>
+        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS v16</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -61,39 +61,83 @@
   <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-3 md:p-5">
 
     <!-- 1. 입장 화면 (Landing) -->
-    <section id="screenLanding" class="flex-1 flex items-center justify-center">
-      <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <div class="text-center mb-6">
+    <section id="screenLanding" class="flex-1 flex items-center justify-center py-4">
+      <div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+        <div class="text-center">
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-2">실시간 멀티플레이 추리 게임</span>
-          <h2 class="text-2xl font-black text-white">게임 참여하기</h2>
-          <p class="text-xs text-slate-400 mt-1">닉네임과 고유 색상을 선택하고 방을 만들거나 입장하세요.</p>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">AWESOME MAFIA</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">방 생성 모드를 선택하거나 방 코드로 입장하세요. 닉네임과 색상은 대기실에서 설정합니다.</p>
         </div>
 
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">닉네임</label>
-            <input type="text" id="inputNickname" maxlength="10" placeholder="예: 철수 (최대 10자)"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
-          </div>
+        <!-- 직행 현황판 안내 배너 (?board=1 로 들어온 경우 표시) -->
+        <div id="landingBoardNotice" class="hidden bg-sky-950/50 border border-sky-500/50 rounded-xl px-4 py-2.5 text-xs text-sky-200 flex items-center gap-2">
+          <i class="fa-solid fa-tv text-sky-400 text-sm"></i>
+          <span>전자칠판 현황판 직행 모드로 열렸습니다. 아래에서 방 코드를 입력하고 <strong>[현황판 관전]</strong>을 누르거나 <strong>[방장 현황판 모드]</strong>로 새 방을 만드세요.</span>
+        </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">대표 색상 선택</label>
-            <div id="landingColorGrid" class="grid grid-cols-4 gap-2"></div>
+        <!-- 방 만들기 3가지 모드 -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-black text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-plus-circle text-indigo-400"></i> 새 방 만들기 (모드 선택)
           </div>
-
-          <div class="pt-2 border-t border-slate-800 space-y-2.5">
-            <button onclick="createRoom()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white shadow-lg shadow-indigo-900/30 transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-plus"></i> 새 방 만들기 (방장)
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="createRoom('normal')" class="w-full text-left bg-slate-950 hover:bg-indigo-950/40 border border-slate-700 hover:border-indigo-500 rounded-xl p-4 transition group flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 text-lg shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                <i class="fa-solid fa-user-plus"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-sm text-white flex items-center gap-2">
+                  일반 방 만들기
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">플레이어 참가</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">방장도 직접 플레이어로 참가해 직업을 받고 게임 진행(설정·시작·다음 단계)을 맡습니다.</p>
+              </div>
             </button>
 
-            <div class="flex gap-2">
-              <input type="text" id="inputRoomCode" maxlength="6" placeholder="방 코드 4~6자리"
-                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm uppercase text-white focus:outline-none focus:border-emerald-500" />
-              <button onclick="joinRoom()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition">
-                입장
-              </button>
-            </div>
+            <button onclick="createRoom('admin')" class="w-full text-left bg-slate-950 hover:bg-amber-950/30 border border-slate-700 hover:border-amber-500 rounded-xl p-4 transition group flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg shrink-0 group-hover:bg-amber-500 group-hover:text-slate-950 transition">
+                <i class="fa-solid fa-eye"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-sm text-white flex items-center gap-2">
+                  방장 관리자 모드 (사회자)
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700">게임 미참여</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">인원수에서 제외되며 설정·시작·다음 단계·종료만 맡습니다. 모든 직업·밤 행동 로그·마피아/유령 채팅을 실시간으로 볼 수 있습니다.</p>
+              </div>
+            </button>
+
+            <button onclick="createRoom('hostBoard')" class="w-full text-left bg-slate-950 hover:bg-sky-950/40 border border-slate-700 hover:border-sky-500 rounded-xl p-4 transition group flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-sky-600/20 border border-sky-500/40 flex items-center justify-center text-sky-400 text-lg shrink-0 group-hover:bg-sky-500 group-hover:text-slate-950 transition">
+                <i class="fa-solid fa-tv"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-sm text-white flex items-center gap-2">
+                  방장 현황판 모드 (전자칠판용)
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700">게임 미참여</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">전자칠판에 원탁 현황판과 학생 입장용 QR 코드를 띄우며 방장 진행 권한만 가집니다. 직업·비밀/유령 채팅은 화면에 숨겨집니다.</p>
+              </div>
+            </button>
           </div>
+        </div>
+
+        <!-- 기존 방 입장 / 현황판 관전 -->
+        <div class="pt-4 border-t border-slate-800 space-y-2.5">
+          <div class="text-xs font-black text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> 기존 방 입장 / 현황판 관전
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="inputRoomCode" maxlength="6" placeholder="방 코드 4~6자리 입력"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold uppercase tracking-widest text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="joinRoom()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition shrink-0">
+              <i class="fa-solid fa-gamepad mr-1"></i>참가하기
+            </button>
+            <button onclick="joinAsSpectatorBoard()" class="px-5 py-3 rounded-xl bg-sky-600/90 hover:bg-sky-500 font-bold text-sm text-white transition shrink-0">
+              <i class="fa-solid fa-tv mr-1"></i>현황판 관전
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">※ <strong>[현황판 관전]</strong>을 누르면 인원수에 포함되지 않고 현재 기기만 전자칠판 원탁 현황판 화면으로 전환됩니다.</p>
         </div>
       </div>
     </section>
@@ -112,12 +156,33 @@
           <button onclick="copyInviteLink()" class="text-xs bg-indigo-600/80 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-lg border border-indigo-400/60 transition">
             <i class="fa-solid fa-link mr-1"></i>초대 링크
           </button>
+          <button onclick="copyBoardLink()" class="text-xs bg-sky-600/80 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg border border-sky-400/60 transition" title="전자칠판에서 바로 현황판을 여는 링크 복사">
+            <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
+          </button>
+          <span id="lobbyHostModeBadge" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-950/60 text-amber-300 border border-amber-600/60"></span>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="leaveRoom()" class="text-xs bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 px-3 py-2 rounded-lg border border-rose-800/50">
             방 나가기
           </button>
         </div>
+      </div>
+
+      <!-- 학생 입장용 QR 코드 패널 (방장 현황판/관리자 모드 시 자동 노출, 일반 방장도 확인 가능) -->
+      <div id="lobbyQrBanner" class="hidden bg-slate-900 border border-sky-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="bg-white p-2 rounded-xl shrink-0">
+            <img id="lobbyQrImg" src="" alt="입장 QR 코드" class="w-28 h-28 sm:w-32 sm:h-32 object-contain" />
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-600/60 mb-1">학생 입장용 QR 코드</span>
+            <h3 class="text-lg sm:text-xl font-black text-white">방 코드: <span id="lobbyQrCodeText" class="text-sky-400 tracking-widest">----</span></h3>
+            <p class="text-xs text-slate-300 mt-1">휴대폰 카메라로 QR 코드를 스캔하면 자동으로 방 코드가 입력됩니다.</p>
+          </div>
+        </div>
+        <button onclick="toggleFullScreen()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">
+          <i class="fa-solid fa-expand mr-1"></i>전체 화면
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
@@ -148,9 +213,25 @@
 
           <div id="lobbyPlayerList" class="space-y-2 flex-1 overflow-y-auto max-h-[340px] pr-1"></div>
 
-          <div class="mt-4 pt-3 border-t border-slate-800">
-            <p class="text-xs font-bold text-slate-400 mb-2">내 색상 변경하기 (총 16색)</p>
-            <div id="lobbyColorPicker" class="grid grid-cols-4 gap-1.5"></div>
+          <div id="lobbyMyProfileBox" class="mt-4 pt-3 border-t border-slate-800 space-y-3">
+            <div>
+              <p class="text-xs font-bold text-slate-300 mb-1.5">내 닉네임 변경</p>
+              <div class="flex gap-2">
+                <input type="text" id="lobbyNicknameInput" maxlength="10" placeholder="닉네임 (최대 10자)"
+                  onkeydown="if(event.key==='Enter'){saveLobbyNickname();}"
+                  class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                <button type="button" onclick="saveLobbyNickname()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">
+                  변경
+                </button>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-400 mb-2">내 색상 변경하기 (총 16색)</p>
+              <div id="lobbyColorPicker" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+          </div>
+          <div id="lobbyNonPlayerInfo" class="hidden mt-4 pt-3 border-t border-slate-800 text-xs text-amber-200/90 bg-amber-950/30 border border-amber-700/40 rounded-xl p-3">
+            <i class="fa-solid fa-circle-info mr-1 text-amber-400"></i>현재 방장은 게임에 참가하지 않는 모드로 인원수에 포함되지 않습니다. 아래 우측에서 규칙 설정 후 게임을 시작하세요.
           </div>
         </div>
 
@@ -446,6 +527,209 @@
       </div>
     </section>
 
+    <!-- 4. 전자칠판 원탁 현황판 화면 (관전자 & 방장 현황판 모드 공용, 스포일러 완전 차단) -->
+    <section id="screenBoard" class="hidden flex-1 flex flex-col gap-3">
+      <!-- 상단 바 -->
+      <div class="bg-slate-900/95 border border-slate-700 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-300 border border-sky-500/50 text-xs font-black">
+            <i class="fa-solid fa-tv mr-1"></i>전자칠판 현황판
+          </span>
+          <span class="text-sm font-black text-white">방 코드: <span id="boardRoomCode" class="text-sky-400 tracking-widest">----</span></span>
+          <span id="boardHostBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">방장 제어 권한</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnBoardForceNext" onclick="hostForceNextPhase()" class="hidden text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg transition">
+            다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
+          </button>
+          <button id="btnBoardForceEnd" onclick="hostForceEndGame()" class="hidden text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-stop mr-1"></i>게임 종료
+          </button>
+          <button id="btnBoardReturnLobby" onclick="returnToLobby()" class="hidden text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>대기실로
+          </button>
+          <button onclick="toggleFullScreen()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700">
+            <i class="fa-solid fa-expand mr-1"></i>전체 화면
+          </button>
+          <button onclick="exitBoardOrAdmin()" class="text-xs font-bold bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-800/50">
+            나가기
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-A. 관전자용 대기실 화면 (QR 코드 + 대형 방 코드 + 입장 목록 + 배정 직업) -->
+      <div id="boardLobbyView" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-slate-900/95 border border-slate-700 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 shadow-xl">
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/40">학생들은 QR 코드를 스캔해 입장하세요</span>
+          <div class="bg-white p-3 rounded-2xl shadow-xl">
+            <img id="boardLobbyQrImg" src="" alt="방 입장 QR 코드" class="w-48 h-48 sm:w-56 sm:h-56 object-contain" />
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">방 코드</p>
+            <p id="boardLobbyCodeBig" class="text-4xl sm:text-5xl font-black tracking-[0.2em] text-sky-400 mt-1">----</p>
+          </div>
+        </div>
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-5 flex-1">
+            <h3 class="text-base font-black text-white mb-3"><i class="fa-solid fa-users text-emerald-400 mr-2"></i>현재 입장한 참가자 (<span id="boardLobbyCount">0</span>명)</h3>
+            <div id="boardLobbyPlayers" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+          </div>
+          <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-5">
+            <h3 class="text-sm font-black text-white mb-2.5"><i class="fa-solid fa-list-check text-amber-400 mr-2"></i>이번 판 배정 직업 구성</h3>
+            <div id="boardLobbyRoles" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-B. 게임 진행 / 종료 화면 (타원형 원탁 배치 + 사이드 패널) -->
+      <div id="boardGameView" class="hidden flex-1 flex flex-col gap-3">
+        <!-- 게임 종료 배너 -->
+        <div id="boardGameOverBanner" class="hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/70 rounded-2xl p-4 text-center shadow-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">GAME OVER</span>
+          <h2 id="boardWinnerTitle" class="text-2xl sm:text-3xl font-black text-white mt-0.5">시민 팀 승리!</h2>
+          <p id="boardWinnerDesc" class="text-xs sm:text-sm text-slate-300 mt-1 mb-3"></p>
+          <button id="btnBoardToggleReplay" onclick="toggleBoardReplay()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 font-bold text-xs sm:text-sm transition">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>전체 복기 타임라인 보기
+          </button>
+          <div id="boardReplayBox" class="hidden mt-3 text-left bg-slate-950/90 border border-slate-700 rounded-xl p-4 max-h-60 overflow-y-auto space-y-2 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[560px]">
+          <!-- 원탁 영역 (8칸) -->
+          <div id="boardTableContainer" class="xl:col-span-8 relative rounded-3xl border-2 border-slate-700 bg-slate-900/90 overflow-hidden min-h-[460px] sm:min-h-[560px] shadow-2xl transition-colors duration-700">
+            <!-- 원탁 타원형 장식 -->
+            <div class="absolute inset-6 sm:inset-10 rounded-[50%] border border-slate-700/60 bg-slate-950/40 pointer-events-none"></div>
+
+            <!-- 원탁 중앙: 낮/밤, 대형 타이머, 게이지, 날씨, 생존/사망 카운터 -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 text-center w-[210px] sm:w-[270px] bg-slate-900/90 border border-slate-600/80 rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-sm">
+              <div class="flex items-center justify-center gap-2">
+                <span id="boardPhaseIcon" class="text-2xl sm:text-3xl">☀️</span>
+                <span id="boardPhaseTitle" class="text-lg sm:text-xl font-black text-white">1번째 낮</span>
+              </div>
+              <div id="boardTimerText" class="font-mono font-black text-3xl sm:text-4xl text-amber-300 my-1 tracking-tight">01:30</div>
+              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700 mb-2">
+                <div id="boardTimerGauge" class="h-full bg-amber-400 transition-all duration-200 ease-linear" style="width: 100%"></div>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-200">
+                <span id="boardWeatherIcon">❄️</span>
+                <span id="boardWeatherName">눈</span>
+              </div>
+              <div class="flex items-center justify-center gap-3 mt-2 text-xs font-black">
+                <span class="text-emerald-400">생존 <span id="boardAliveCount">0</span>명</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-rose-400">사망 <span id="boardDeadCount">0</span>명</span>
+              </div>
+              <div id="boardInvalidVoteBox" class="hidden mt-1.5 text-[11px] font-bold text-sky-300 bg-sky-950/60 border border-sky-700/60 rounded-lg px-2 py-0.5 inline-block">
+                무효표: <span id="boardInvalidVoteCnt">0</span>표
+              </div>
+            </div>
+
+            <!-- 원탁 둘레 플레이어 카드들이 JS로 배치되는 레이어 -->
+            <div id="boardRoundTableSeats" class="absolute inset-0 z-20 pointer-events-none"></div>
+          </div>
+
+          <!-- 사이드 패널 (4칸): 직업 구성표 + 마을 소식 + 전체 채팅 -->
+          <div class="xl:col-span-4 flex flex-col gap-3">
+            <!-- 배정된 직업 구성표 -->
+            <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-3.5 shadow-md">
+              <h3 class="text-xs font-black text-slate-300 mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-amber-400"></i> 이번 판 배정 직업 (비공개)
+              </h3>
+              <div id="boardRoleSummaryList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 마을 소식 -->
+            <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-3.5 flex flex-col h-48 shadow-md">
+              <h3 class="text-xs font-black text-white mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullhorn text-amber-400"></i> 마을 소식
+              </h3>
+              <div id="boardPublicLogs" class="flex-1 overflow-y-auto space-y-1.5 text-xs sm:text-sm pr-1"></div>
+            </div>
+
+            <!-- 전체 채팅 (공개 전용, [메모] 강조) -->
+            <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-3.5 flex flex-col flex-1 min-h-[220px] shadow-md">
+              <h3 class="text-xs font-black text-white mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-comments text-sky-400"></i> 전체 채팅 (공개 전용)
+              </h3>
+              <div id="boardAllChatBox" class="flex-1 overflow-y-auto space-y-1.5 text-xs sm:text-sm pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 방장 관리자 모드 화면 (사회자 시점: 전 직업·밤 행동·비밀/유령 채팅·실시간 복기 열람) -->
+    <section id="screenAdmin" class="hidden flex-1 flex flex-col gap-3">
+      <div class="bg-amber-950/30 border border-amber-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 text-xl">
+            <i class="fa-solid fa-eye"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-amber-500 text-slate-950">관리자 (사회자)</span>
+              <span id="adminPhaseTitle" class="text-lg font-black text-white">1번째 낮</span>
+              <span id="adminTimerText" class="font-mono font-black text-sm px-2 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/40">01:30</span>
+            </div>
+            <p class="text-xs text-amber-200/80 mt-0.5">방 코드: <strong id="adminRoomCode" class="tracking-widest">----</strong> · 모든 직업과 비밀 로그가 표시됩니다. (학생 화면 노출 주의)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyBoardLink()" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg transition">
+            <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
+          </button>
+          <button id="btnAdminForceNext" onclick="hostForceNextPhase()" class="text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg transition">
+            다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
+          </button>
+          <button id="btnAdminForceEnd" onclick="hostForceEndGame()" class="text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white px-3 py-2 rounded-lg transition">
+            <i class="fa-solid fa-stop mr-1"></i>게임 종료
+          </button>
+          <button id="btnAdminReturnLobby" onclick="returnToLobby()" class="hidden text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg transition">
+            대기실로 돌아가기
+          </button>
+          <button onclick="leaveRoom()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">
+            방 나가기
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[540px]">
+        <!-- 좌측: 전원 직업 & 생존 & 밤 행동 실시간 현황 -->
+        <div class="lg:col-span-5 bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col gap-2.5">
+          <h3 class="font-black text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-id-card text-amber-400"></i> 전체 플레이어 직업 및 실시간 행동
+          </h3>
+          <div id="adminPlayerList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <!-- 중앙: 실시간 복기 타임라인 & 공개 공지 -->
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col h-60">
+            <h3 class="font-black text-sm text-white mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn text-amber-400"></i> 마을 소식 (공개)
+            </h3>
+            <div id="adminPublicLogs" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col flex-1 min-h-[260px]">
+            <h3 class="font-black text-sm text-sky-300 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left"></i> 실시간 판정·행동 로그 (복기)
+            </h3>
+            <div id="adminReplayLogs" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+          </div>
+        </div>
+
+        <!-- 우측: 전체 / 마피아 / 유령 채팅 실시간 감청 -->
+        <div class="lg:col-span-3 bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center gap-1.5 mb-2 border-b border-slate-700 pb-2">
+            <button id="adminTabAll" onclick="switchAdminChatTab('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white">전체</button>
+            <button id="adminTabMafia" onclick="switchAdminChatTab('mafia')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-950/60 text-rose-300 border border-rose-800/60">마피아</button>
+            <button id="adminTabGhost" onclick="switchAdminChatTab('ghost')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-950/60 text-purple-300 border border-purple-800/60">유령</button>
+          </div>
+          <div id="adminChatBox" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Firebase 설정 모달 -->
@@ -644,6 +928,11 @@
     let hasUnreadMobileJournal = false;
     let isReplayExpanded = false;
 
+    // v15: 관전 현황판 / 관리자 모드 / 원탁 상태
+    let isSpectatorBoard = false;
+    let adminChatTab = 'all';
+    let isBoardReplayExpanded = false;
+
     /*************************************************************************
      * 3. 초기화, 세션 자동 재접속 및 Firebase 연동
      *************************************************************************/
@@ -651,22 +940,35 @@
       renderLandingColors();
       renderRulesModal();
       updateSoundToggleUI();
-      applyInviteCodeFromUrl();
       initFirebaseFromStorage();
-      tryAutoRejoinSession();
+      const autoBoardRoom = applyInviteCodeFromUrl();
+      if (autoBoardRoom) {
+        joinAsSpectatorBoard(autoBoardRoom);
+      } else {
+        tryAutoRejoinSession();
+      }
     });
 
     function applyInviteCodeFromUrl() {
       try {
         const params = new URLSearchParams(window.location.search);
         const roomParam = (params.get('room') || '').trim().toUpperCase();
+        const isBoardParam = params.get('board') === '1';
         if (roomParam) {
           const input = document.getElementById('inputRoomCode');
           if (input) input.value = roomParam;
         }
+        if (isBoardParam) {
+          const notice = document.getElementById('landingBoardNotice');
+          if (notice) notice.classList.remove('hidden');
+          if (roomParam) {
+            return roomParam;
+          }
+        }
       } catch (e) {
         console.error('URL room param parse error:', e);
       }
+      return null;
     }
 
     function showToast(msg, type = 'info') {
@@ -909,7 +1211,8 @@
       sessionStorage.setItem('awesome_mafia_session', JSON.stringify({
         code,
         realPlayerId,
-        myPlayerId
+        myPlayerId,
+        isSpectatorBoard
       }));
     }
 
@@ -926,9 +1229,13 @@
           return;
         }
         const data = snap.val();
-        if (data.players && data.players[sess.realPlayerId]) {
+        const isHostOfRoom = data.hostId === sess.realPlayerId;
+        if (sess.isSpectatorBoard) {
+          isSpectatorBoard = true;
+          subscribeRoom(sess.code);
+        } else if (isHostOfRoom || (data.players && data.players[sess.realPlayerId])) {
           realPlayerId = sess.realPlayerId;
-          myPlayerId = (sess.myPlayerId && data.players[sess.myPlayerId]) ? sess.myPlayerId : realPlayerId;
+          myPlayerId = (sess.myPlayerId && data.players && data.players[sess.myPlayerId]) ? sess.myPlayerId : realPlayerId;
           subscribeRoom(sess.code);
         } else {
           saveSessionState(null);
@@ -1030,6 +1337,7 @@
 
     function renderLandingColors() {
       const grid = document.getElementById('landingColorGrid');
+      if (!grid) return;
       grid.innerHTML = PLAYER_COLORS.map(c => `
         <button type="button" onclick="selectLandingColor('${c.id}')"
           class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition ${selectedLandingColor === c.id ? 'bg-slate-800 border-white text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">
@@ -1113,17 +1421,29 @@
       }, 6000);
     }
 
-    async function createRoom() {
+    async function createRoom(hostMode = 'normal') {
       if (!checkDbReady()) return;
-      const nick = document.getElementById('inputNickname').value.trim();
-      if (!nick) return showToast('닉네임을 입력해 주세요.', 'warning');
+      isSpectatorBoard = false;
 
       await cleanupOldRooms();
       const code = Math.random().toString(36).substring(2, 6).toUpperCase();
       const now = Date.now();
+      const playersObj = {};
+      if (hostMode === 'normal') {
+        playersObj[realPlayerId] = {
+          id: realPlayerId,
+          name: '방장',
+          color: selectedLandingColor || 'red',
+          alive: true,
+          role: null,
+          journal: []
+        };
+      }
+
       const initialData = {
         code,
         hostId: realPlayerId,
+        hostMode, // 'normal' | 'admin' | 'hostBoard'
         lastActivity: now,
         hostLastSeen: now,
         status: 'lobby',
@@ -1139,27 +1459,17 @@
             serialkiller: 1
           }
         },
-        players: {
-          [myPlayerId]: {
-            id: myPlayerId,
-            name: nick,
-            color: selectedLandingColor,
-            alive: true,
-            role: null,
-            journal: []
-          }
-        }
+        players: playersObj
       };
 
+      myPlayerId = realPlayerId;
       await db.ref('rooms/' + code).set(initialData);
       subscribeRoom(code);
     }
 
     async function joinRoom() {
       if (!checkDbReady()) return;
-      const nick = document.getElementById('inputNickname').value.trim();
       const code = document.getElementById('inputRoomCode').value.trim().toUpperCase();
-      if (!nick) return showToast('닉네임을 입력해 주세요.', 'warning');
       if (!code) return showToast('방 코드를 입력해 주세요.', 'warning');
 
       const snap = await db.ref('rooms/' + code).once('value');
@@ -1173,30 +1483,76 @@
         return showToast('방 정원(최대 16명)이 가득 찼습니다.', 'warning');
       }
       if (data.status !== 'lobby' && !isAlreadyIn) {
-        return showToast('이미 게임이 진행 중인 방입니다.', 'warning');
+        return showToast('이미 게임이 진행 중인 방입니다. 현황판 관전을 이용해 주세요.', 'warning');
       }
 
-      // 중복 색상 회피
+      // 중복 색상 회피 및 임시 닉네임 자동 배정 (대기실에서 변경)
       const usedColors = existingPlayers.filter(p => p.id !== realPlayerId).map(p => p.color);
-      let finalColor = selectedLandingColor;
-      if (usedColors.includes(finalColor)) {
-        const avail = PLAYER_COLORS.find(c => !usedColors.includes(c.id));
-        if (avail) finalColor = avail.id;
-      }
+      const avail = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
+      const tempNum = existingPlayers.length + 1;
 
       if (!isAlreadyIn) {
         await db.ref(`rooms/${code}/players/${realPlayerId}`).set({
           id: realPlayerId,
-          name: nick,
-          color: finalColor,
+          name: `플레이어${tempNum}`,
+          color: avail.id,
           alive: true,
           role: null,
           journal: []
         });
       }
 
+      isSpectatorBoard = false;
       myPlayerId = realPlayerId;
       subscribeRoom(code);
+    }
+
+    async function joinAsSpectatorBoard(codeOverride) {
+      if (!checkDbReady()) return;
+      const code = (codeOverride || document.getElementById('inputRoomCode').value.trim()).toUpperCase();
+      if (!code) return showToast('관전할 방 코드를 입력해 주세요.', 'warning');
+
+      const snap = await db.ref('rooms/' + code).once('value');
+      if (!snap.exists()) return showToast('존재하지 않는 방 코드입니다.', 'error');
+
+      isSpectatorBoard = true;
+      subscribeRoom(code);
+    }
+
+    function exitBoardOrAdmin() {
+      if (isSpectatorBoard) {
+        if (roomRef) roomRef.off();
+        isSpectatorBoard = false;
+        currentRoomCode = null;
+        currentRoomData = null;
+        saveSessionState(null);
+        location.href = window.location.pathname;
+      } else {
+        leaveRoom();
+      }
+    }
+
+    function copyBoardLink() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}&board=1`;
+      copyTextWithFallback(url, '전자칠판 현황판 링크가 복사되었습니다!');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    async function saveLobbyNickname() {
+      const el = document.getElementById('lobbyNicknameInput');
+      if (!el || !currentRoomCode || !currentRoomData?.players?.[myPlayerId]) return;
+      const nextName = el.value.trim().slice(0, 10);
+      if (!nextName) return showToast('닉네임을 입력해 주세요.', 'warning');
+      await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}/name`).set(nextName);
+      playSound('click');
+      showToast(`닉네임이 '${nextName}'(으)로 변경되었습니다.`, 'success');
     }
 
     function subscribeRoom(code) {
@@ -1243,7 +1599,9 @@
         }
       } else {
         saveSessionState(null);
-        await db.ref(`rooms/${currentRoomCode}/players/${realPlayerId}`).remove();
+        if (currentRoomData.players && currentRoomData.players[realPlayerId]) {
+          await db.ref(`rooms/${currentRoomCode}/players/${realPlayerId}`).remove();
+        }
         location.reload();
       }
     }
@@ -1287,19 +1645,47 @@
       copyTextWithFallback(url, '초대 링크가 복사되었습니다! 친구에게 공유해 보세요.');
     }
 
+    function hideAllScreens() {
+      ['screenLanding', 'screenLobby', 'screenGame', 'screenBoard', 'screenAdmin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
     function renderRoomState() {
       const data = currentRoomData;
       if (!data) return;
+      const isHost = data.hostId === realPlayerId;
+      const hostMode = data.hostMode || 'normal';
 
+      // 관전자 현황판은 대기실·게임·종료 모두 screenBoard 사용
+      if (isSpectatorBoard) {
+        hideAllScreens();
+        document.getElementById('screenBoard').classList.remove('hidden');
+        renderBoardScreen();
+        return;
+      }
+
+      // 대기실 상태 (일반/관리자/방장 현황판 모두 대기실에서 설정·QR·AI/봇 추가 가능)
       if (data.status === 'lobby') {
         document.title = `[대기실] AWESOME MAFIA`;
-        document.getElementById('screenLanding').classList.add('hidden');
-        document.getElementById('screenGame').classList.add('hidden');
+        hideAllScreens();
         document.getElementById('screenLobby').classList.remove('hidden');
         renderLobby();
+        return;
+      }
+
+      // 게임 진행 / 종료 상태: 모드별 분기
+      if (isHost && hostMode === 'hostBoard') {
+        hideAllScreens();
+        document.getElementById('screenBoard').classList.remove('hidden');
+        renderBoardScreen();
+      } else if (isHost && hostMode === 'admin') {
+        hideAllScreens();
+        document.getElementById('screenAdmin').classList.remove('hidden');
+        renderAdminScreen();
       } else {
-        document.getElementById('screenLanding').classList.add('hidden');
-        document.getElementById('screenLobby').classList.add('hidden');
+        hideAllScreens();
         document.getElementById('screenGame').classList.remove('hidden');
         renderGame();
       }
@@ -1313,6 +1699,47 @@
       document.getElementById('lobbyRoomCode').textContent = data.code;
       document.getElementById('lobbyPlayerCount').textContent = players.length;
       document.getElementById('targetPlayerCount').textContent = players.length;
+
+      // 방장 모드 배지 & QR 코드 패널
+      const hostMode = data.hostMode || 'normal';
+      const modeBadge = document.getElementById('lobbyHostModeBadge');
+      const qrBanner = document.getElementById('lobbyQrBanner');
+      if (hostMode === 'admin') {
+        modeBadge.textContent = '방장 관리자 모드 (미참여)';
+        modeBadge.classList.remove('hidden');
+      } else if (hostMode === 'hostBoard') {
+        modeBadge.textContent = '방장 현황판 모드 (전자칠판)';
+        modeBadge.classList.remove('hidden');
+      } else {
+        modeBadge.classList.add('hidden');
+      }
+
+      if (qrBanner) {
+        const showQr = isHost || hostMode === 'hostBoard' || hostMode === 'admin';
+        qrBanner.classList.toggle('hidden', !showQr);
+        if (showQr) {
+          const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${data.code}`;
+          const qrImg = document.getElementById('lobbyQrImg');
+          const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(inviteUrl)}`;
+          if (qrImg && qrImg.dataset.lastUrl !== qrUrl) {
+            qrImg.src = qrUrl;
+            qrImg.dataset.lastUrl = qrUrl;
+          }
+          const qrText = document.getElementById('lobbyQrCodeText');
+          if (qrText) qrText.textContent = data.code;
+        }
+      }
+
+      // 플레이어 본인 여부 확인 후 닉네임/색상 박스 토글
+      const amIPlayer = Boolean(data.players && data.players[myPlayerId]);
+      const myProfileBox = document.getElementById('lobbyMyProfileBox');
+      const nonPlayerInfo = document.getElementById('lobbyNonPlayerInfo');
+      if (myProfileBox) myProfileBox.classList.toggle('hidden', !amIPlayer);
+      if (nonPlayerInfo) nonPlayerInfo.classList.toggle('hidden', amIPlayer);
+      const nickInput = document.getElementById('lobbyNicknameInput');
+      if (nickInput && amIPlayer && document.activeElement !== nickInput) {
+        nickInput.value = data.players?.[myPlayerId]?.name || '';
+      }
 
       // 참가자 리스트
       document.getElementById('lobbyPlayerList').innerHTML = players.map(p => `
@@ -1329,7 +1756,7 @@
 
       // 색상 선택기
       const usedColors = players.filter(p => p.id !== myPlayerId).map(p => p.color);
-      const myColor = data.players[myPlayerId]?.color;
+      const myColor = data.players?.[myPlayerId]?.color;
       document.getElementById('lobbyColorPicker').innerHTML = PLAYER_COLORS.map(c => {
         const disabled = usedColors.includes(c.id);
         const active = myColor === c.id;
@@ -1955,7 +2382,7 @@
     function detectAndPlaySyncedSounds(data, me, pubLogs) {
       const pKey = `${data.dayCount}_${data.phase}`;
       const newLogs = pubLogs.slice(lastPublicLogCount);
-      const myJournal = me.journal || [];
+      const myJournal = (me && me.journal) ? me.journal : [];
       const newJournal = myJournal.slice(lastJournalCount);
 
       if (lastSoundPhaseKey !== null && lastSoundPhaseKey !== pKey) {
@@ -1985,8 +2412,8 @@
 
       const chatsObj = data.chats || {};
       const totalChats = Object.keys(chatsObj.all || {}).length
-        + (ROLES[me.role]?.team === 'mafia' ? Object.keys(chatsObj.mafia || {}).length : 0)
-        + (!me.alive ? Object.keys(chatsObj.ghost || {}).length : 0);
+        + (me && ROLES[me.role]?.team === 'mafia' ? Object.keys(chatsObj.mafia || {}).length : 0)
+        + (me && !me.alive ? Object.keys(chatsObj.ghost || {}).length : 0);
       if ((lastChatTotalCount > 0 && totalChats > lastChatTotalCount) || (lastPublicLogCount > 0 && newLogs.length > 0)) {
         if (currentMobileTab !== 'chat') hasUnreadMobileChat = true;
       }
@@ -2863,8 +3290,14 @@
         }
         const gaugeEl = document.getElementById('timerGaugeBar');
         if (data.phase === 'gameover') {
-          timerEl.textContent = 'END';
+          if (timerEl) timerEl.textContent = 'END';
           if (gaugeEl) { gaugeEl.style.width = '0%'; gaugeEl.className = 'h-full bg-slate-600 transition-all duration-200 ease-linear'; }
+          const bTimer = document.getElementById('boardTimerText');
+          const bGauge = document.getElementById('boardTimerGauge');
+          const aTimer = document.getElementById('adminTimerText');
+          if (bTimer) bTimer.textContent = 'END';
+          if (bGauge) bGauge.style.width = '0%';
+          if (aTimer) aTimer.textContent = 'END';
           if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
           return;
         }
@@ -2878,12 +3311,32 @@
         const sec = Math.ceil(remainMs / 1000);
         const mm = String(Math.floor(sec / 60)).padStart(2, '0');
         const ss = String(sec % 60).padStart(2, '0');
-        timerEl.textContent = `${mm}:${ss}`;
+        if (timerEl) timerEl.textContent = `${mm}:${ss}`;
+        const bTimer = document.getElementById('boardTimerText');
+        const bGauge = document.getElementById('boardTimerGauge');
+        const aTimer = document.getElementById('adminTimerText');
+        if (bTimer) {
+          bTimer.textContent = `${mm}:${ss}`;
+          bTimer.className = sec <= 30
+            ? 'font-mono font-black text-3xl sm:text-4xl text-rose-400 animate-pulse my-1 tracking-tight'
+            : (data.phase === 'night'
+              ? 'font-mono font-black text-3xl sm:text-4xl text-indigo-300 my-1 tracking-tight'
+              : 'font-mono font-black text-3xl sm:text-4xl text-amber-300 my-1 tracking-tight');
+        }
+        if (bGauge) {
+          bGauge.style.width = `${pct}%`;
+          bGauge.className = sec <= 30
+            ? 'h-full bg-rose-500 transition-all duration-200 ease-linear'
+            : (data.phase === 'night'
+              ? 'h-full bg-indigo-400 transition-all duration-200 ease-linear'
+              : 'h-full bg-amber-400 transition-all duration-200 ease-linear');
+        }
+        if (aTimer) aTimer.textContent = `${mm}:${ss}`;
         if (sec <= 30 && data.phase !== 'gameover') {
-          timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-rose-600/30 text-rose-300 border border-rose-400 animate-pulse';
+          if (timerEl) timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-rose-600/30 text-rose-300 border border-rose-400 animate-pulse';
           if (gaugeEl) { gaugeEl.style.width = `${pct}%`; gaugeEl.className = 'h-full bg-rose-500 transition-all duration-200 ease-linear'; }
         } else {
-          timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60';
+          if (timerEl) timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60';
           if (gaugeEl) {
             gaugeEl.style.width = `${pct}%`;
             gaugeEl.className = data.phase === 'night'
@@ -3939,6 +4392,339 @@
       renderRulesList();
       const box = document.getElementById('rulesModalContent');
       box.scrollTop = rulesModalScrollPos;
+    }
+
+
+    /*************************************************************************
+     * 12. 전자칠판 원탁 현황판 & 방장 관리자(사회자) 모드 렌더링
+     *************************************************************************/
+    function buildRoleSummaryHtml(settingsRoles) {
+      const counts = settingsRoles || {};
+      const items = CONFIGURABLE_ROLE_KEYS.filter(k => (counts[k] || 0) > 0);
+      if (items.length === 0) return '<span class="text-xs text-slate-500">배정된 직업 없음</span>';
+      return items.map(k => {
+        const r = ROLES[k];
+        const cls = r.team === 'mafia'
+          ? 'bg-rose-950/60 text-rose-300 border-rose-700/70'
+          : r.team === 'neutral'
+            ? 'bg-pink-950/60 text-pink-300 border-pink-700/70'
+            : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/70';
+        return `<span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${cls}">${r.name} ${counts[k]}</span>`;
+      }).join('');
+    }
+
+    function toggleBoardReplay() {
+      isBoardReplayExpanded = !isBoardReplayExpanded;
+      const box = document.getElementById('boardReplayBox');
+      const btn = document.getElementById('btnBoardToggleReplay');
+      if (box) box.classList.toggle('hidden', !isBoardReplayExpanded);
+      if (btn) {
+        btn.innerHTML = isBoardReplayExpanded
+          ? '<i class="fa-solid fa-chevron-up mr-1.5"></i>복기 타임라인 접기'
+          : '<i class="fa-solid fa-clock-rotate-left mr-1.5"></i>전체 복기 타임라인 보기';
+      }
+    }
+
+    function renderBoardScreen() {
+      const data = currentRoomData;
+      if (!data) return;
+      const isHostBoard = (!isSpectatorBoard && data.hostId === realPlayerId && data.hostMode === 'hostBoard');
+      const players = Object.values(data.players || {});
+
+      document.getElementById('boardRoomCode').textContent = data.code;
+      document.getElementById('boardHostBadge').classList.toggle('hidden', !isHostBoard);
+      document.getElementById('btnBoardForceNext').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase === 'gameover');
+      document.getElementById('btnBoardForceEnd').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase === 'gameover');
+      document.getElementById('btnBoardReturnLobby').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase !== 'gameover');
+
+      // 대기실 뷰 (관전자용 QR 코드 & 참가자 목록)
+      const lobbyView = document.getElementById('boardLobbyView');
+      const gameView = document.getElementById('boardGameView');
+      if (data.status === 'lobby') {
+        document.title = `[현황판 대기실] AWESOME MAFIA`;
+        lobbyView.classList.remove('hidden');
+        gameView.classList.add('hidden');
+        const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${data.code}`;
+        const qrImg = document.getElementById('boardLobbyQrImg');
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(inviteUrl)}`;
+        if (qrImg && qrImg.dataset.lastUrl !== qrUrl) {
+          qrImg.src = qrUrl;
+          qrImg.dataset.lastUrl = qrUrl;
+        }
+        document.getElementById('boardLobbyCodeBig').textContent = data.code;
+        document.getElementById('boardLobbyCount').textContent = players.length;
+        document.getElementById('boardLobbyPlayers').innerHTML = players.map(p => `
+          <div class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold flex items-center justify-center">
+            ${formatPlayerBadge(p)}
+          </div>
+        `).join('') || '<div class="col-span-full text-center text-sm text-slate-400 py-8">아직 입장한 참가자가 없습니다.</div>';
+        document.getElementById('boardLobbyRoles').innerHTML = buildRoleSummaryHtml(data.settings?.roles);
+        return;
+      }
+
+      // 게임 진행 / 종료 원탁 뷰
+      lobbyView.classList.add('hidden');
+      gameView.classList.remove('hidden');
+
+      const aliveCount = players.filter(p => p.alive).length;
+      const deadCount = players.length - aliveCount;
+      document.getElementById('boardAliveCount').textContent = aliveCount;
+      document.getElementById('boardDeadCount').textContent = deadCount;
+
+      const tableBox = document.getElementById('boardTableContainer');
+      const pIcon = document.getElementById('boardPhaseIcon');
+      const pTitle = document.getElementById('boardPhaseTitle');
+      if (data.phase === 'day') {
+        pIcon.textContent = '☀️';
+        pTitle.textContent = `${data.dayCount}번째 낮`;
+        tableBox.className = 'xl:col-span-8 relative rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-900 overflow-hidden min-h-[460px] sm:min-h-[560px] shadow-2xl transition-colors duration-700';
+        document.title = `[현황판 낮 ${data.dayCount}일차] AWESOME MAFIA`;
+      } else if (data.phase === 'night') {
+        pIcon.textContent = '🌙';
+        pTitle.textContent = `${data.dayCount}번째 밤`;
+        tableBox.className = 'xl:col-span-8 relative rounded-3xl border-2 border-indigo-500/50 bg-gradient-to-br from-indigo-950/90 via-slate-950 to-slate-950 overflow-hidden min-h-[460px] sm:min-h-[560px] shadow-2xl transition-colors duration-700';
+        document.title = `[현황판 밤 ${data.dayCount}일차] AWESOME MAFIA`;
+      } else {
+        pIcon.textContent = '🏆';
+        pTitle.textContent = '게임 종료';
+        tableBox.className = 'xl:col-span-8 relative rounded-3xl border-2 border-amber-400/70 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900 overflow-hidden min-h-[460px] sm:min-h-[560px] shadow-2xl transition-colors duration-700';
+        document.title = `[현황판 종료] AWESOME MAFIA`;
+      }
+
+      if (data.weather) {
+        document.getElementById('boardWeatherIcon').textContent = data.weather.icon;
+        document.getElementById('boardWeatherName').textContent = data.weather.name;
+      }
+
+      // 게임 종료 배너 & 복기
+      const overBanner = document.getElementById('boardGameOverBanner');
+      if (data.phase === 'gameover' && data.winner) {
+        overBanner.classList.remove('hidden');
+        document.getElementById('boardWinnerTitle').textContent = data.winner.title;
+        document.getElementById('boardWinnerDesc').textContent = data.winner.desc;
+        const rBox = document.getElementById('boardReplayBox');
+        const rLogs = data.replayLogs || [];
+        rBox.innerHTML = rLogs.length === 0
+          ? '<div class="text-slate-400 text-center py-2">기록된 복기 타임라인이 없습니다.</div>'
+          : rLogs.map(item => `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed">
+              <span class="font-black text-amber-300 mr-1.5">[${escapeHtml(item.label)}]</span>
+              <span class="text-slate-200">${escapeHtml(item.detail)}</span>
+            </div>
+          `).join('');
+      } else {
+        overBanner.classList.add('hidden');
+      }
+
+      // 낮 투표 집계 (공개/비밀 투표, 1일차 처형 금지 반영)
+      const isDay = data.phase === 'day';
+      const isDay1NoExec = (isDay && data.dayCount === 1 && data.settings?.allowDay1Execution === false);
+      const isPublicVote = data.settings?.publicVote !== false;
+      const votes = data.votes || {};
+      const tally = {};
+      const votersByTarget = {};
+      let invalidCnt = 0;
+      if (isDay && !isDay1NoExec) {
+        Object.entries(votes).forEach(([vid, tid]) => {
+          if (!data.players[vid]?.alive || !tid) return;
+          if (tid === '__INVALID__') invalidCnt += 1;
+          else if (data.players[tid]?.alive) {
+            tally[tid] = (tally[tid] || 0) + 1;
+            votersByTarget[tid] = votersByTarget[tid] || [];
+            votersByTarget[tid].push(data.players[vid]);
+          }
+        });
+      }
+      const maxVotes = Math.max(0, ...Object.values(tally));
+      const invBox = document.getElementById('boardInvalidVoteBox');
+      invBox.classList.toggle('hidden', !(isDay && !isDay1NoExec));
+      document.getElementById('boardInvalidVoteCnt').textContent = invalidCnt;
+
+      // 타원형 원탁 좌석 배치 (cos / sin)
+      const seatsBox = document.getElementById('boardRoundTableSeats');
+      const totalP = players.length;
+      const rx = totalP <= 8 ? 38 : 41;
+      const ry = totalP <= 8 ? 36 : 39;
+      const cardWidthCls = totalP <= 8 ? 'w-32 sm:w-40' : totalP <= 12 ? 'w-28 sm:w-32' : 'w-24 sm:w-28';
+
+      seatsBox.innerHTML = players.map((p, idx) => {
+        const angle = (-Math.PI / 2) + (2 * Math.PI * idx) / Math.max(1, totalP);
+        const leftPct = 50 + rx * Math.cos(angle);
+        const topPct = 50 + ry * Math.sin(angle);
+        const c = getColorObj(p.color);
+        const vCnt = tally[p.id] || 0;
+        const isTopVoted = (isDay && !isDay1NoExec && maxVotes > 0 && vCnt === maxVotes && p.alive);
+        const isRevealRole = (data.phase === 'gameover');
+        const rObj = ROLES[p.role];
+
+        const borderCls = !p.alive
+          ? 'border-slate-800 bg-slate-950/75 opacity-45 grayscale'
+          : isTopVoted
+            ? 'border-rose-500 bg-rose-950/80 ring-2 ring-rose-400/70 shadow-lg shadow-rose-900/40'
+            : 'border-slate-600/90 bg-slate-900/95 shadow-lg';
+
+        const voterChips = (isDay && !isDay1NoExec && isPublicVote && (votersByTarget[p.id] || []).length > 0)
+          ? `<div class="flex flex-wrap justify-center gap-0.5 mt-1">${votersByTarget[p.id].map(v => {
+              const vc = getColorObj(v.color);
+              return `<span class="text-[9px] font-bold px-1 rounded bg-slate-950 border border-slate-700" style="color:${vc.hex}">${escapeHtml(v.name)}</span>`;
+            }).join('')}</div>`
+          : '';
+
+        return `
+          <div class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 ${cardWidthCls} rounded-xl border-2 px-2 py-2 text-center transition-all duration-300 ${borderCls}"
+               style="left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;">
+            <div class="flex items-center justify-center gap-1">
+              <span class="w-3 h-3 rounded-sm border border-white/30 shrink-0" style="background:${c.hex}"></span>
+              <span class="text-xs font-black truncate text-white">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="text-[10px] font-bold mt-0.5" style="color:${c.hex}">(${c.name})</div>
+            ${!p.alive ? '<div class="text-[10px] font-black text-rose-400 mt-0.5">사망</div>' : ''}
+            ${(isDay && !isDay1NoExec && p.alive && vCnt > 0) ? `<div class="text-xs font-black ${isTopVoted ? 'text-rose-300' : 'text-amber-300'} mt-0.5">${vCnt}표</div>` : ''}
+            ${isRevealRole && rObj ? `<div class="text-[11px] font-black mt-0.5 ${rObj.logClass}">[${rObj.name}]</div>` : ''}
+            ${voterChips}
+          </div>
+        `;
+      }).join('');
+
+      // 사이드 패널: 직업 구성, 마을 소식, 전체 채팅 ([메모] 강조)
+      document.getElementById('boardRoleSummaryList').innerHTML = buildRoleSummaryHtml(data.settings?.roles);
+
+      const pubLogs = data.publicLogs || [];
+      const bLogBox = document.getElementById('boardPublicLogs');
+      const shouldScrollPub = (bLogBox.scrollHeight - bLogBox.scrollTop - bLogBox.clientHeight) < 60;
+      bLogBox.innerHTML = pubLogs.map(l => {
+        if (l.text && l.text.includes('━━━')) return '<div class="border-t border-slate-700 my-1"></div>';
+        return `<div class="${l.cls || 'log-system'} leading-relaxed bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5">${l.text}</div>`;
+      }).join('');
+      if (shouldScrollPub) bLogBox.scrollTop = bLogBox.scrollHeight;
+
+      const allMsgs = Object.values((data.chats && data.chats.all) || {}).sort((a, b) => a.time - b.time);
+      const bChatBox = document.getElementById('boardAllChatBox');
+      const shouldScrollChat = (bChatBox.scrollHeight - bChatBox.scrollTop - bChatBox.clientHeight) < 60;
+      bChatBox.innerHTML = allMsgs.map(m => {
+        const sender = data.players[m.senderId];
+        const isMemo = (m.text || '').startsWith('[메모]');
+        const wrapCls = isMemo
+          ? 'bg-indigo-950/60 border border-indigo-400/50 rounded-lg px-2.5 py-1.5'
+          : 'leading-relaxed';
+        return `<div class="${wrapCls}">${formatPlayerBadge(sender)}: <span class="text-slate-100 whitespace-pre-wrap">${escapeHtml(m.text).replace(/\n/g, '<br>')}</span></div>`;
+      }).join('');
+      if (shouldScrollChat) bChatBox.scrollTop = bChatBox.scrollHeight;
+
+      // 효과음 동기화 (현황판 스피커용)
+      detectAndPlaySyncedSounds(data, null, pubLogs);
+
+      // 타이머 시작/유지
+      startClientTimer();
+
+      // 방장 현황판 모드인 경우 AI 자동 행동 실행
+      if (isHostBoard && (data.phase === 'day' || data.phase === 'night')) {
+        const aiPhaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
+        if (aiExecutedPhaseKey !== aiPhaseKey && players.some(p => p.isAI && p.alive)) {
+          aiExecutedPhaseKey = aiPhaseKey;
+          scheduleRuleBasedAiActions(data, aiPhaseKey);
+        }
+      }
+    }
+
+    function switchAdminChatTab(tab) {
+      adminChatTab = tab;
+      renderAdminScreen();
+    }
+
+    function renderAdminScreen() {
+      const data = currentRoomData;
+      if (!data) return;
+      const players = Object.values(data.players || {});
+      document.getElementById('adminRoomCode').textContent = data.code;
+      const pLabel = data.phase === 'day' ? `${data.dayCount}번째 낮` : data.phase === 'night' ? `${data.dayCount}번째 밤` : '게임 종료';
+      document.getElementById('adminPhaseTitle').textContent = pLabel;
+      document.title = `[관리자: ${pLabel}] AWESOME MAFIA`;
+
+      document.getElementById('btnAdminForceNext').classList.toggle('hidden', data.phase === 'gameover');
+      document.getElementById('btnAdminForceEnd').classList.toggle('hidden', data.phase === 'gameover');
+      document.getElementById('btnAdminReturnLobby').classList.toggle('hidden', data.phase !== 'gameover');
+
+      // 전원 직업 및 실시간 밤 행동 표시
+      const actions = data.nightActions || {};
+      const votes = data.votes || {};
+      document.getElementById('adminPlayerList').innerHTML = players.map(p => {
+        const r = ROLES[p.role];
+        const act = actions[p.id];
+        let actionDesc = '';
+        if (data.phase === 'night' && p.alive) {
+          if (act && act.targets && act.targets.length > 0) {
+            const tNames = act.targets.map(tid => getColorObj(data.players[tid]?.color).name).join(', ');
+            actionDesc = `<span class="text-sky-300 font-bold">밤 행동: ${tNames}</span>`;
+          } else {
+            actionDesc = '<span class="text-slate-500">대기 중</span>';
+          }
+          if (p.role === 'godfather' && data.mafiaOrder) {
+            actionDesc += ` <span class="text-rose-300 font-bold">/ 살해명령: ${getColorObj(data.players[data.mafiaOrder]?.color).name}</span>`;
+          }
+        } else if (data.phase === 'day' && p.alive) {
+          const vt = votes[p.id];
+          if (vt === '__INVALID__') actionDesc = '<span class="text-sky-300">투표: 무효표</span>';
+          else if (vt && data.players[vt]) actionDesc = `<span class="text-amber-300">투표: ${getColorObj(data.players[vt].color).name}</span>`;
+          else actionDesc = '<span class="text-slate-500">미투표</span>';
+        }
+
+        return `
+          <div class="bg-slate-950 border ${p.alive ? 'border-slate-700' : 'border-slate-900 opacity-55'} rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${formatPlayerBadge(p)}
+              <span class="text-xs font-black ${r ? r.logClass : 'text-slate-400'}">[${r ? r.name : '-'}]</span>
+              ${!p.alive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-400">사망</span>' : ''}
+            </div>
+            <div class="text-[11px]">${actionDesc}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 공개 공지 & 실시간 복기 타임라인
+      const pubLogs = data.publicLogs || [];
+      document.getElementById('adminPublicLogs').innerHTML = pubLogs.map(l => {
+        if (l.text && l.text.includes('━━━')) return '<div class="border-t border-slate-700 my-1"></div>';
+        return `<div class="${l.cls || 'log-system'} leading-relaxed">${l.text}</div>`;
+      }).join('');
+
+      const rLogs = data.replayLogs || [];
+      document.getElementById('adminReplayLogs').innerHTML = rLogs.length === 0
+        ? '<div class="text-slate-500 text-center py-4">아직 기록된 판정 로그가 없습니다.</div>'
+        : rLogs.map(item => `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            <span class="font-black text-amber-300 mr-1">[${escapeHtml(item.label)}]</span>
+            <span class="text-slate-200">${escapeHtml(item.detail)}</span>
+          </div>
+        `).join('');
+
+      // 채팅 3개 탭 전환 스타일 & 메시지 출력
+      ['all', 'mafia', 'ghost'].forEach(t => {
+        const el = document.getElementById('adminTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!el) return;
+        const activeCls = t === 'mafia' ? 'bg-rose-600 text-white' : t === 'ghost' ? 'bg-purple-600 text-white' : 'bg-indigo-600 text-white';
+        const inactCls = t === 'mafia' ? 'bg-rose-950/60 text-rose-300 border border-rose-800/60' : t === 'ghost' ? 'bg-purple-950/60 text-purple-300 border border-purple-800/60' : 'bg-slate-900 text-slate-400 border border-slate-700';
+        el.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${adminChatTab === t ? activeCls : inactCls}`;
+      });
+      const msgs = Object.values((data.chats && data.chats[adminChatTab]) || {}).sort((a, b) => a.time - b.time);
+      const aChatBox = document.getElementById('adminChatBox');
+      aChatBox.innerHTML = msgs.length === 0
+        ? '<div class="text-slate-500 text-center py-4">대화가 없습니다.</div>'
+        : msgs.map(m => `${formatPlayerBadge(data.players[m.senderId])}: <span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(m.text).replace(/\n/g, '<br>')}</span>`).map(s => `<div>${s}</div>`).join('');
+      aChatBox.scrollTop = aChatBox.scrollHeight;
+
+      // 효과음 동기화 (관리자 화면용)
+      detectAndPlaySyncedSounds(data, null, pubLogs);
+
+      // 타이머 및 AI 자동 행동
+      startClientTimer();
+      if (data.phase === 'day' || data.phase === 'night') {
+        const aiPhaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
+        if (aiExecutedPhaseKey !== aiPhaseKey && players.some(p => p.isAI && p.alive)) {
+          aiExecutedPhaseKey = aiPhaseKey;
+          scheduleRuleBasedAiActions(data, aiPhaseKey);
+        }
+      }
     }
 
     function escapeHtml(str) {
