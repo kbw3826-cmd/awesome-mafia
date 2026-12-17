@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>어썸 마피아 (Awesome Mafia) - 워크3 유즈맵 스타일 온라인 마피아</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #0b0e14;
+      color: #e2e8f0;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #131822; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .log-citizen { color: #4ade80; } /* 초록색 */
+    .log-mafia { color: #f87171; }   /* 빨간색 */
+    .log-neutral { color: #f472b6; } /* 분홍색 */
+    .log-system { color: #cbd5e1; }
+    .log-warning { color: #fbbf24; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-indigo-700 flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-mask text-white text-lg"></i>
+      </div>
+      <div>
+        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS Ver.</span></h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openConfigModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-database text-amber-400"></i>
+        <span id="connStatusText">Firebase 설정</span>
+      </button>
+      <button onclick="openRulesModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-book text-emerald-400"></i>
+        <span>직업/규칙 도감</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-3 md:p-5">
+
+    <!-- 1. 입장 화면 (Landing) -->
+    <section id="screenLanding" class="flex-1 flex items-center justify-center">
+      <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-2">실시간 멀티플레이 추리 게임</span>
+          <h2 class="text-2xl font-black text-white">게임 참여하기</h2>
+          <p class="text-xs text-slate-400 mt-1">닉네임과 고유 색상을 선택하고 방을 만들거나 입장하세요.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">닉네임</label>
+            <input type="text" id="inputNickname" maxlength="10" placeholder="예: 철수 (최대 10자)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">대표 색상 선택</label>
+            <div id="landingColorGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 space-y-2.5">
+            <button onclick="createRoom()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white shadow-lg shadow-indigo-900/30 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> 새 방 만들기 (방장)
+            </button>
+
+            <div class="flex gap-2">
+              <input type="text" id="inputRoomCode" maxlength="6" placeholder="방 코드 4~6자리"
+                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm uppercase text-white focus:outline-none focus:border-emerald-500" />
+              <button onclick="joinRoom()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition">
+                입장
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 대기실 화면 (Lobby) -->
+    <section id="screenLobby" class="hidden flex-1 flex flex-col gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 block">방 코드</span>
+            <span id="lobbyRoomCode" class="text-xl font-black tracking-widest text-indigo-400">----</span>
+          </div>
+          <button onclick="copyRoomCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">
+            <i class="fa-regular fa-copy mr-1"></i>코드 복사
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="leaveRoom()" class="text-xs bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 px-3 py-2 rounded-lg border border-rose-800/50">
+            방 나가기
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- 좌측: 참가자 목록 & 색상 변경 -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-users text-indigo-400"></i> 참가자 (<span id="lobbyPlayerCount">0</span>/16명)
+            </h3>
+            <div id="hostTestModeControls" class="hidden flex items-center gap-1.5">
+              <button id="btnToggleTestMode" onclick="toggleTestMode()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-flask mr-1 text-amber-400"></i>테스트 모드: OFF
+              </button>
+              <button id="btnAddBot" onclick="addTestBot()" class="hidden text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition">
+                <i class="fa-solid fa-robot mr-1"></i>봇 추가
+              </button>
+              <button id="btnClearBots" onclick="clearTestBots()" class="hidden text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700">
+                초기화
+              </button>
+            </div>
+          </div>
+
+          <div id="lobbyPlayerList" class="space-y-2 flex-1 overflow-y-auto max-h-[340px] pr-1"></div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800">
+            <p class="text-xs font-bold text-slate-400 mb-2">내 색상 변경하기 (총 16색)</p>
+            <div id="lobbyColorPicker" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 우측: 방장 전용 직업 및 타이머 설정 -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-amber-400"></i> 게임 규칙 및 직업 구성
+              </h3>
+              <span id="hostBadgeInfo" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">방장 설정</span>
+            </div>
+
+            <!-- 낮/밤 타이머 설정 -->
+            <div class="grid grid-cols-2 gap-3 mb-4 bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">낮 토론/투표 시간 (초)</label>
+                <input type="number" id="settingDayTime" min="15" max="300" value="90" onchange="updateRoomSettings()"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">밤 행동 시간 (초)</label>
+                <input type="number" id="settingNightTime" min="10" max="180" value="35" onchange="updateRoomSettings()"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white" />
+              </div>
+            </div>
+
+            <!-- 직업 구성 테이블 -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-300">직업 배정 수 (총 배정: <strong id="totalAssignedRoles" class="text-indigo-400">0</strong>명 / 현재 인원: <strong id="targetPlayerCount" class="text-emerald-400">0</strong>명)</span>
+              <button id="btnAutoPreset" onclick="applyRecommendedPreset()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2.5 py-1 rounded border border-slate-700">
+                인원맞춤 자동배정
+              </button>
+            </div>
+
+            <div id="roleConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800">
+            <button id="btnStartGame" onclick="startGame()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-rose-600 hover:from-indigo-500 hover:to-rose-500 font-black text-sm text-white shadow-lg transition disabled:opacity-40 disabled:cursor-not-allowed">
+              게임 시작하기
+            </button>
+            <p id="startErrorMsg" class="text-center text-xs text-rose-400 mt-1.5"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 인게임 화면 (Game) -->
+    <section id="screenGame" class="hidden flex-1 flex flex-col gap-3">
+      <!-- 1인 테스트용 시점 전환 바 (방에 봇이 있을 때 자동 활성화) -->
+      <div id="testControlBar" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-amber-400"><i class="fa-solid fa-flask mr-1"></i>1인 테스트 시점 전환:</span>
+          <span class="text-[11px] text-amber-200/80 hidden sm:inline">클릭한 플레이어로 빙의하여 능력·투표·일지를 직접 조작합니다</span>
+        </div>
+        <div id="testPlayerSwitcher" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <!-- 상단 상태 바: 일차/페이즈, 날씨 판세, 타이머, 내 직업 -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- 페이즈 & 타이머 -->
+        <div class="md:col-span-4 flex items-center gap-3">
+          <div id="phaseIconBox" class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">
+            ☀️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="phaseTitle" class="font-black text-base text-white">1번째 낮</span>
+              <span id="timerDisplay" class="font-mono font-black text-sm px-2 py-0.5 rounded bg-slate-950 text-amber-400 border border-slate-700">01:30</span>
+            </div>
+            <p id="phaseSubtitle" class="text-xs text-slate-400 mt-0.5">자유 토론 및 처형 투표 시간</p>
+          </div>
+          <button id="btnHostForceNext" onclick="hostForceNextPhase()" class="hidden ml-auto text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-700" title="방장 권한으로 즉시 다음 단계로 넘깁니다">
+            다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
+          </button>
+        </div>
+
+        <!-- 날씨 판세 브리핑 (인원수 대신 세력 균형 표시) -->
+        <div class="md:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-3">
+          <span id="weatherIcon" class="text-2xl">❄️</span>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-400">오늘의 기상 관측:</span>
+              <span id="weatherName" class="text-xs font-black text-sky-300">눈</span>
+            </div>
+            <p id="weatherDesc" class="text-[11px] text-slate-400">현재 어느 세력도 뚜렷한 우위를 점하지 못했습니다.</p>
+          </div>
+        </div>
+
+        <!-- 내 프로필 & 직업 카드 -->
+        <div class="md:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between">
+          <div>
+            <div id="myProfileHeader" class="text-xs font-bold text-slate-300 flex items-center gap-1.5"></div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="myRoleName" class="font-black text-sm text-emerald-400">직업 확인 중</span>
+              <span id="myAliveBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">생존</span>
+            </div>
+          </div>
+          <button onclick="toggleMyRoleDesc()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">
+            설명 접기/펼치기
+          </button>
+        </div>
+      </div>
+
+      <!-- 상시 노출형 내 직업 & 상세 능력/실전 예시 카드 -->
+      <div id="myRoleCardBanner" class="bg-slate-900/95 border-2 border-emerald-500/40 rounded-2xl px-4 py-3 shadow-lg transition">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="myRoleTeamTag" class="text-[11px] font-black px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">시민 진영</span>
+            <span id="myRoleBannerTitle" class="font-black text-sm text-emerald-400">직업명</span>
+            <span id="myRoleBannerSummary" class="text-xs font-bold text-slate-200">핵심 요약</span>
+          </div>
+          <button id="btnToggleRoleBannerBody" onclick="toggleMyRoleDesc()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">
+            상세 설명 접기 <i class="fa-solid fa-chevron-up ml-1"></i>
+          </button>
+        </div>
+        <div id="myRoleDescBody" class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
+          <p id="myRoleDescText" class="text-slate-200 leading-relaxed"></p>
+          <p id="myRoleExampleText" class="text-amber-200/90 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 게임 종료 배너 -->
+      <div id="gameOverBanner" class="hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/70 rounded-2xl p-5 text-center shadow-2xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-400">GAME OVER</span>
+        <h2 id="winnerTitle" class="text-2xl font-black text-white mt-1">시민 팀 승리!</h2>
+        <p id="winnerDesc" class="text-xs text-slate-300 mt-1 mb-4">모든 마피아와 중립 세력이 제거되었습니다.</p>
+        <div id="finalRoleRevealList" class="flex flex-wrap justify-center gap-2 mb-4"></div>
+        <button id="btnReturnLobby" onclick="returnToLobby()" class="hidden px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm">
+          대기실로 돌아가기 (방장)
+        </button>
+      </div>
+
+      <!-- 메인 3단 그리드: [좌측: 생존자/투표/밤능력] [중앙: 공지로그 & 실시간 채팅] [우측: 개인 밤 행동 일지] -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[540px]">
+
+        <!-- 좌측 컬럼 (4칸): 플레이어 목록 & 투표 / 밤 능력 타겟팅 -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-crosshairs text-rose-400"></i>
+              <span id="actionPanelTitle">생존자 및 처형 투표</span>
+            </h3>
+            <span class="text-[11px] text-slate-500">사망자 직업 비공개</span>
+          </div>
+
+          <!-- 밤 능력 안내 박스 -->
+          <div id="nightActionGuide" class="hidden bg-slate-950 border border-indigo-900/70 rounded-xl p-2.5 text-xs text-indigo-300">
+            <p id="nightActionInstruction" class="font-medium"></p>
+            <div id="nightSelectionStatus" class="mt-1.5 font-bold text-amber-400"></div>
+          </div>
+
+          <!-- 대부 전용: 영입 권유 vs 살해 명령 모드 전환 -->
+          <div id="godfatherActionBox" class="hidden bg-rose-950/30 border border-rose-900/60 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-rose-300">대부 밤 행동 선택</span>
+              <span id="mafiaKillOrderStatus" class="text-[11px] text-amber-300">살해 명령: 없음</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnGfModeRecruit" onclick="setGodfatherMode('recruit')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-600 text-white border border-rose-400">
+                1. 영입 권유 대상
+              </button>
+              <button id="btnGfModeKill" onclick="setGodfatherMode('kill')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                2. 일원 살해 명령
+              </button>
+            </div>
+          </div>
+
+          <!-- 플레이어 타겟 카드 리스트 -->
+          <div id="gamePlayerCards" class="space-y-2 flex-1 overflow-y-auto pr-1"></div>
+
+          <!-- 밤 행동 선택 취소 버튼 (지목 시 즉시 확정됨) -->
+          <div id="nightActionFooter" class="hidden pt-2 border-t border-slate-800 flex gap-2">
+            <button onclick="clearNightAction()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+              선택 취소
+            </button>
+          </div>
+        </div>
+
+        <!-- 중앙 컬럼 (5칸): 시스템 공지 로그 + 분할 채팅창 -->
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <!-- 상단: 공개 공지 및 판정 로그 -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col h-52">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullhorn text-amber-400"></i> 마을 소식 및 아침 브리핑
+              </h3>
+            </div>
+            <div id="publicEventLogs" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+          </div>
+
+          <!-- 하단: 상황별 실시간 채팅 (전체 / 마피아 비밀 / 유령) -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col flex-1 min-h-[280px]">
+            <!-- 채팅 채널 탭 -->
+            <div class="flex items-center gap-1.5 mb-2 border-b border-slate-800 pb-2">
+              <button id="tabChatAll" onclick="switchChatTab('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">
+                전체 채팅
+              </button>
+              <button id="tabChatMafia" onclick="switchChatTab('mafia')" class="hidden px-3 py-1 rounded-lg text-xs font-bold bg-rose-950 text-rose-300 border border-rose-800">
+                <i class="fa-solid fa-user-secret mr-1"></i>마피아 비밀
+              </button>
+              <button id="tabChatGhost" onclick="switchChatTab('ghost')" class="hidden px-3 py-1 rounded-lg text-xs font-bold bg-purple-950 text-purple-300 border border-purple-800">
+                <i class="fa-solid fa-ghost mr-1"></i>유령 채팅
+              </button>
+            </div>
+
+            <!-- 메시지 출력 영역 -->
+            <div id="chatMessagesBox" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1 mb-2"></div>
+
+            <!-- 메시지 입력창 -->
+            <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+              <input type="text" id="chatInput" maxlength="150" placeholder="메시지를 입력하세요..."
+                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 disabled:opacity-40" />
+              <button type="submit" id="btnSendChat" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white disabled:opacity-40">
+                전송
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 우측 컬럼 (3칸): 개인 밤 행동 일지 (Night Journal) -->
+        <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open text-emerald-400"></i> 개인 행동 일지
+            </h3>
+            <button onclick="copyJournalToClipboard()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700" title="일지 전체 복사">
+              <i class="fa-regular fa-copy"></i> 복사
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-2.5">매일 밤 사용한 능력과 아침 판정 결과가 자동 기록됩니다.</p>
+
+          <div id="personalJournalList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <div class="text-xs text-slate-600 text-center py-8">아직 기록된 밤 일지가 없습니다.</div>
+          </div>
+
+          <!-- 개인 추리 메모장 -->
+          <div class="mt-3 pt-2.5 border-t border-slate-800">
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">개인 추리 메모 / 유언장</label>
+            <textarea id="personalMemo" rows="3" placeholder="용의자 색상이나 직업 추리를 자유롭게 적어두세요..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Firebase 설정 모달 -->
+  <div id="modalConfig" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-base text-white"><i class="fa-solid fa-fire text-amber-400 mr-1.5"></i>Firebase Realtime Database 연결</h3>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+        Firebase 콘솔에서 발급받은 <code class="text-indigo-300">firebaseConfig</code> 객체(또는 JSON)를 붙여넣으세요. 한 번 저장하면 브라우저에 자동 기억됩니다.
+      </p>
+      <textarea id="firebaseConfigInput" rows="7" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "awesomemafia.firebaseapp.com",
+  "databaseURL": "https://awesomemafia-default-rtdb.firebaseio.com",
+  "projectId": "awesomemafia",
+  ...
+}' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 font-mono text-xs text-emerald-300 focus:outline-none focus:border-indigo-500"></textarea>
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기</button>
+        <button onclick="saveFirebaseConfig()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 직업/규칙 도감 모달 -->
+  <div id="modalRules" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <h3 class="font-black text-base text-white"><i class="fa-solid fa-book text-emerald-400 mr-1.5"></i>직업 및 핵심 규칙 가이드</h3>
+        <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="rulesModalContent" class="overflow-y-auto space-y-3 text-xs pr-2"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (단일 HTML 파일 즉시 실행용) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    /*************************************************************************
+     * 1. 상수 및 직업/색상/날씨 데이터 정의
+     *************************************************************************/
+    const PLAYER_COLORS = [
+      { id: 'red',     name: '빨강', hex: '#ef4444' },
+      { id: 'blue',    name: '파랑', hex: '#3b82f6' },
+      { id: 'teal',    name: '청록', hex: '#14b8a6' },
+      { id: 'purple',  name: '보라', hex: '#a855f7' },
+      { id: 'yellow',  name: '노랑', hex: '#eab308' },
+      { id: 'orange',  name: '주황', hex: '#f97316' },
+      { id: 'green',   name: '초록', hex: '#22c55e' },
+      { id: 'pink',    name: '분홍', hex: '#ec4899' },
+      { id: 'gray',    name: '회색', hex: '#94a3b8' },
+      { id: 'sky',     name: '하늘', hex: '#38bdf8' },
+      { id: 'brown',   name: '갈색', hex: '#a16207' },
+      { id: 'indigo',  name: '남색', hex: '#6366f1' },
+      { id: 'lime',    name: '연두', hex: '#a3e635' },
+      { id: 'magenta', name: '자주', hex: '#db2777' },
+      { id: 'gold',    name: '금색', hex: '#fbbf24' },
+      { id: 'mint',    name: '민트', hex: '#34d399' }
+    ];
+
+    const ROLES = {
+      godfather: {
+        id: 'godfather', name: '대부', team: 'mafia', logClass: 'log-mafia',
+        summary: '밤 살해 면역 + 영입 권유 및 일원 살해 명령 + 경찰 조사 시 시민 판정',
+        desc: '마피아 수장입니다. 밤에는 절대 죽지 않으며(공격당하면 방어하고 공격자의 정체를 확인), 매일 밤 ① 영입 권유(신병→마피아 일원, 기생→창부, 경찰 지목 시 실패 및 정체 노출)와 ② 마피아 일원 살해 명령(생존 일원 있을 때)을 모두 내릴 수 있습니다. 경찰 조사 시 [시민입니다]로 뜨며, 영입만 하고 살해 명령을 내리지 않으면 사냥꾼 추적에도 [행동 없음]으로 뜹니다.',
+        example: '예시: 신병(빨강)을 영입하면 마피아 일원이 되고, 기생(파랑)을 영입하면 창부가 됩니다. 단, 경찰(노랑)을 영입하려 하면 실패하며 노랑에게 내 정체가 들킵니다. 내가 밤에 빨강을 영입하러 가더라도 살해 명령을 내리지 않았다면 사냥꾼이 나를 추적해도 "행동 없음"으로 뜹니다.'
+      },
+      underboss: {
+        id: 'underboss', name: '언더보스', team: 'mafia', logClass: 'log-mafia',
+        summary: '매일 밤 1명 정확한 직업 조사 + 대부 낮 처형 시 대부 승격',
+        desc: '마피아 2인자입니다. 매일 밤 대상 1명의 정확한 직업명을 조사합니다(버스 위치 교환 영향 받음). 기존 대부가 낮 투표로 처형되면 다음 날부터 새로운 대부로 승격되며 기존 조사 능력을 잃고 대부 능력을 계승합니다.',
+        example: '예시: 초록을 조사하면 "의사"처럼 정확한 직업이 뜹니다. 만약 버스 기사가 초록과 분홍을 태웠다면 분홍의 직업이 조사됩니다. 대부가 낮 투표로 처형되면 그 즉시 내가 새로운 대부로 승격됩니다.'
+      },
+      mafioso: {
+        id: 'mafioso', name: '마피아 일원', team: 'mafia', logClass: 'log-mafia',
+        summary: '마피아 팀 공유 1킬 실행 (대부 살해 명령 최우선 / 없으면 마지막 지목자 우선)',
+        desc: '매일 밤 마피아 팀 전체가 공유하는 1회의 살해 공격을 실행합니다. 대부가 살해 명령을 내리면 그 대상을 최우선으로 공격하며, 명령이 없으면 마피아 일원 중 가장 마지막으로 지목된 대상 1명을 살해합니다. 자신과 공격 대상이 함께 버스를 타면 로드킬로 사망합니다.',
+        example: '예시: 일원 2명이 각자 다른 사람을 찍어도 한 밤에 1명만 죽으며, 가장 늦게 지목된 타겟으로 팀 목표가 자동 통일됩니다. 내가 하늘을 죽이러 갔는데 버스 기사가 나와 하늘을 태우면 내가 나 자신을 공격해 로드킬로 사망합니다.'
+      },
+      consort: {
+        id: 'consort', name: '창부', team: 'mafia', logClass: 'log-mafia',
+        summary: '매일 밤 1명 능력 차단 (버스 위치 교환 관통 / 버스 기사 차단 불가)',
+        desc: '기생이 대부에게 영입되어 전직한 마피아 직업입니다. 매일 밤 대상 1명의 밤 능력을 차단합니다. 버스 기사의 위치 교환을 무시(관통)하고 원래 지목한 대상을 정확히 차단하지만, 버스 기사 본인은 차단할 수 없습니다.',
+        example: '예시: 의사(갈색)를 지목하면 버스 기사가 갈색을 다른 사람과 바꿔놓았더라도 무시하고 갈색의 치료 능력을 정확히 무효화합니다. 단, 버스 기사 본인을 지목하면 차단할 수 없습니다.'
+      },
+      police: {
+        id: 'police', name: '경찰', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 1명 진영 조사 (버스 영향 받음 / 대부는 시민으로 판정)',
+        desc: '매일 밤 대상 1명의 진영을 조사합니다(버스 위치 교환 영향 받음). 시민 팀과 마피아 [대부]는 [시민입니다], 마피아 일원·창부·언더보스는 [마피아 일원입니다], 중립 연쇄살인마는 [정체가 의심스럽습니다]로 판정됩니다.',
+        example: '예시: 대부(빨강)를 조사해도 "시민입니다"로 뜨므로 주의해야 합니다. 언더보스·마피아 일원·창부는 "마피아 일원입니다", 연쇄살인마는 "정체가 의심스럽습니다"로 뜹니다. 조사 대상이 버스를 탔다면 바뀐 상대의 결과가 나옵니다.'
+      },
+      hunter: {
+        id: 'hunter', name: '사냥꾼', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 1명 행동 목적지 추적 (버스 좌표 반영 / 버스 기사 추적 시 2명 모두 표시)',
+        desc: '매일 밤 대상 1명이 누구에게 능력을 사용했는지 추적합니다. 추적 대상이 버스를 탔다면 바뀐 파트너를 추적하며, 목적지 역시 버스 교환이 반영된 최종 좌표를 보여줍니다. 버스 기사를 직접 추적하면 태운 두 명 모두 표시되며, 대부가 영입만 하고 살해 명령을 안 내렸을 때는 [행동 없음]으로 뜹니다.',
+        example: '예시: 주황을 추적했는데 주황이 보라에게 능력을 썼다면 "주황 → 보라"로 뜹니다. 버스 기사(분홍)를 직접 추적하면 태운 두 명 모두("분홍 → A, B") 한 줄에 표시되어 버스 기사임을 바로 알 수 있습니다.'
+      },
+      doctor: {
+        id: 'doctor', name: '의사', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 타인 1명 치료 (버스 스왑 시 자가 치료 가능)',
+        desc: '매일 밤 타인 1명을 치료해 마피아·연쇄살인마·퇴역 군인의 살해로부터 보호합니다(버스 위치 교환 영향 받음). 본인을 직접 지목할 수는 없지만, 본인과 치료 대상이 함께 버스를 타면 결과적으로 자신을 치료하게 됩니다.',
+        example: '예시: 나 자신을 직접 찍을 순 없지만, 내가 남색을 치료하러 갈 때 버스 기사가 나와 남색을 태우면 위치가 바뀌어 결과적으로 나 자신을 치료하게 됩니다. 치료에 성공하면 대상은 습격에서 살아남습니다.'
+      },
+      escort: {
+        id: 'escort', name: '기생', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 1명 능력 차단 (버스 교환 관통 / 버스 기사 지목 시 정체 확인)',
+        desc: '매일 밤 대상 1명의 밤 능력을 차단합니다. 버스 기사의 위치 교환을 무시(관통)하고 원래 지목한 대상을 정확히 차단합니다. 만약 버스 기사 본인을 지목하면 차단에 실패하는 대신 대상이 버스 기사임을 알게 됩니다.',
+        example: '예시: 연쇄살인마(연두)를 지목하면 연두가 버스를 탔더라도 무시하고 그날 밤 살인을 정확히 막아냅니다. 대부를 차단하면 영입과 살해 명령이 모두 무효화됩니다. 버스 기사(민트)를 지목하면 차단에 실패하고 민트가 버스 기사임을 확신하게 됩니다.'
+      },
+      busdriver: {
+        id: 'busdriver', name: '버스 기사', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 타인 2명 위치 교환 (기생·창부 능력 차단 면역)',
+        desc: '매일 밤 자신을 제외한 타인 2명의 위치를 교환합니다. 탑승한 두 사람에게는 밤에 버스를 탔다는 로그가 출력되며, 기생과 창부의 능력 차단에 면역입니다. (단, 기생·창부가 다른 사람을 지목할 때는 버스 위치 교환을 관통합니다.)',
+        example: '예시: 빨강과 파랑을 태우면, 그날 밤 빨강에게 들어올 공격·조사·치료가 파랑에게 대신 들어가고 파랑에게 들어올 행동은 빨강에게 들어갑니다. 기생이나 창부가 나를 지목해도 내 능력은 절대 차단되지 않습니다.'
+      },
+      veteran: {
+        id: 'veteran', name: '퇴역 군인', team: 'citizen', logClass: 'log-citizen',
+        summary: '오직 2번째 밤과 5번째 밤에만 1명 공격 가능 (로드킬 주의)',
+        desc: '오직 2번째 밤과 5번째 밤에만 대상 1명을 살해할 수 있는 시민입니다(나머지 밤에는 행동 불가). 의사 치료는 뚫지 못하며, 자신과 살해 대상이 함께 버스를 타면 로드킬로 사망합니다.',
+        example: '예시: 1·3·4번째 밤에는 능력이 비활성화되며, 오직 2번째 밤과 5번째 밤에만 1명을 공격할 수 있습니다. 내가 공격하러 간 대상과 내가 함께 버스에 타면 내가 나를 공격해 로드킬로 사망하므로 주의하세요.'
+      },
+      recruit: {
+        id: 'recruit', name: '신병', team: 'citizen', logClass: 'log-citizen',
+        summary: '밤 능력 없는 시민 (대부 영입 시 마피아 일원으로 전직)',
+        desc: '밤에 사용할 수 있는 능력이 없는 일반 시민입니다. 밤에 대부에게 영입 권유를 받으면 마피아 팀의 마피아 일원으로 전직합니다.',
+        example: '예시: 평소엔 밤 능력이 없지만, 밤에 대부가 나를 영입 대상으로 지목하면 마피아 일원으로 전직하여 다음 날부터 마피아 비밀 채팅과 밤 살해에 합류합니다.'
+      },
+      serialkiller: {
+        id: 'serialkiller', name: '연쇄살인마', team: 'neutral', logClass: 'log-neutral',
+        summary: '매일 밤 1명 살해 (단독 생존 또는 시민과 1:1 시 승리 / 대부와 1:1 시 무승부)',
+        desc: '혼자서 모든 세력을 제거해야 하는 중립 살인마입니다. 매일 밤 대상 1명을 살해하며(버스 스왑 시 로드킬 주의), 대부는 밤에 죽일 수 없으니 낮 투표로 처형해야 합니다. 혼자 남거나 시민과 1:1이 되면 승리하고, 대부와 1:1로 남으면 무승부가 됩니다.',
+        example: '예시: 매일 밤 1명을 살해합니다. 대부를 밤에 공격하면 대부는 죽지 않고 서로의 정체를 알게 되므로 낮 투표로 몰아야 합니다. 생존자가 나와 시민 1명뿐이거나 나 혼자 남으면 승리하며, 대부와 1:1로 남으면 무승부가 됩니다.'
+      }
+    };
+
+    const CONFIGURABLE_ROLE_KEYS = [
+      'godfather', 'underboss', 'mafioso', 'consort',
+      'police', 'hunter', 'doctor', 'escort', 'busdriver', 'veteran', 'recruit',
+      'serialkiller'
+    ];
+
+    /*************************************************************************
+     * 2. 전역 상태 관리
+     *************************************************************************/
+    let db = null;
+    let roomRef = null;
+    let realPlayerId = localStorage.getItem('mafia_player_id') || ('p_' + Math.random().toString(36).substring(2, 10));
+    localStorage.setItem('mafia_player_id', realPlayerId);
+    let myPlayerId = realPlayerId;
+
+    let selectedLandingColor = 'red';
+    let currentRoomCode = null;
+    let currentRoomData = null;
+    let currentChatTab = 'all';
+    let timerInterval = null;
+    let isResolvingPhase = false;
+    let resolvedPhaseKey = null;
+
+    // 밤 행동 임시 선택 상태 & 테스트 모드 상태
+    let selectedTargets = [];
+    let godfatherMode = 'recruit'; // 'recruit' | 'kill'
+    let isTestModeEnabled = false;
+    let isRoleBannerExpanded = true;
+
+    /*************************************************************************
+     * 3. 초기화, 세션 자동 재접속 및 Firebase 연동
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLandingColors();
+      renderRulesModal();
+      initFirebaseFromStorage();
+      tryAutoRejoinSession();
+    });
+
+    // 게임 진행 중 실수 새로고침/탭 닫기 방지
+    window.addEventListener('beforeunload', (e) => {
+      if (currentRoomData && currentRoomData.status === 'playing' && currentRoomData.phase !== 'gameover') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    function saveSessionState(code) {
+      if (!code) {
+        sessionStorage.removeItem('awesome_mafia_session');
+        return;
+      }
+      sessionStorage.setItem('awesome_mafia_session', JSON.stringify({
+        code,
+        realPlayerId,
+        myPlayerId
+      }));
+    }
+
+    async function tryAutoRejoinSession() {
+      if (!db) return;
+      const raw = sessionStorage.getItem('awesome_mafia_session');
+      if (!raw) return;
+      try {
+        const sess = JSON.parse(raw);
+        if (!sess.code || !sess.realPlayerId) return;
+        const snap = await db.ref('rooms/' + sess.code).once('value');
+        if (!snap.exists()) {
+          saveSessionState(null);
+          return;
+        }
+        const data = snap.val();
+        if (data.players && data.players[sess.realPlayerId]) {
+          realPlayerId = sess.realPlayerId;
+          myPlayerId = (sess.myPlayerId && data.players[sess.myPlayerId]) ? sess.myPlayerId : realPlayerId;
+          subscribeRoom(sess.code);
+        } else {
+          saveSessionState(null);
+        }
+      } catch (e) {
+        console.error('Auto rejoin error:', e);
+      }
+    }
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBzYbPS50kz5zOmmHyoCNp9iKN-Ec80dIY",
+      authDomain: "awesomemafia.firebaseapp.com",
+      databaseURL: "https://awesomemafia-default-rtdb.firebaseio.com",
+      projectId: "awesomemafia",
+      storageBucket: "awesomemafia.firebasestorage.app",
+      messagingSenderId: "555739973382",
+      appId: "1:555739973382:web:065ac778851d3e28560087",
+      measurementId: "G-JYK1QMQMFL"
+    };
+
+    function initFirebaseFromStorage() {
+      const saved = localStorage.getItem('awesome_mafia_fb_config');
+      if (saved) {
+        try {
+          const cfg = JSON.parse(saved);
+          connectFirebase(cfg);
+          return;
+        } catch (e) {
+          console.error('Saved config parse error', e);
+        }
+      }
+      connectFirebase(DEFAULT_FIREBASE_CONFIG);
+    }
+
+    function connectFirebase(cfg) {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.database();
+        document.getElementById('connStatusText').innerHTML = '<span class="text-emerald-400">Firebase 연결됨</span>';
+      } catch (err) {
+        alert('Firebase 초기화 오류: ' + err.message);
+      }
+    }
+
+    function openConfigModal() {
+      const saved = localStorage.getItem('awesome_mafia_fb_config');
+      if (saved) document.getElementById('firebaseConfigInput').value = saved;
+      document.getElementById('modalConfig').classList.remove('hidden');
+    }
+    function closeConfigModal() {
+      document.getElementById('modalConfig').classList.add('hidden');
+    }
+    function saveFirebaseConfig() {
+      let raw = document.getElementById('firebaseConfigInput').value.trim();
+      try {
+        // JS 객체 형태 붙여넣기 대응
+        if (raw.includes('=')) raw = raw.substring(raw.indexOf('=') + 1).replace(/;$/, '').trim();
+        const jsonStr = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        const cfg = JSON.parse(jsonStr);
+        if (!cfg.databaseURL) {
+          alert('databaseURL 항목이 반드시 포함되어야 합니다! (예: https://awesomemafia-default-rtdb.firebaseio.com)');
+          return;
+        }
+        localStorage.setItem('awesome_mafia_fb_config', JSON.stringify(cfg));
+        connectFirebase(cfg);
+        closeConfigModal();
+      } catch (e) {
+        alert('올바른 JSON/Config 형식이 아닙니다. Firebase 콘솔의 firebaseConfig 객체를 그대로 복사해 붙여넣어 주세요.');
+      }
+    }
+
+    /*************************************************************************
+     * 4. 입장 및 대기실 (Lobby) 로직
+     *************************************************************************/
+    function getColorObj(colorId) {
+      return PLAYER_COLORS.find(c => c.id === colorId) || PLAYER_COLORS[0];
+    }
+
+    function formatPlayerBadge(player) {
+      if (!player) return '알 수 없음';
+      const c = getColorObj(player.color);
+      return `<span class="inline-flex items-center gap-1 font-bold">
+        <span class="inline-block w-3 h-3 rounded-sm border border-white/30 shrink-0" style="background:${c.hex}"></span>
+        <span style="color:${c.hex}">(${c.name})</span>
+        <span class="text-slate-100">${escapeHtml(player.name)}</span>
+      </span>`;
+    }
+
+    function formatColorOnly(player) {
+      if (!player) return '알 수 없음';
+      const c = getColorObj(player.color);
+      return `<span class="inline-flex items-center gap-1 font-bold">
+        <span class="inline-block w-3 h-3 rounded-sm border border-white/30 shrink-0" style="background:${c.hex}"></span>
+        <span style="color:${c.hex}">(${c.name})</span>
+      </span>`;
+    }
+
+    function renderLandingColors() {
+      const grid = document.getElementById('landingColorGrid');
+      grid.innerHTML = PLAYER_COLORS.map(c => `
+        <button type="button" onclick="selectLandingColor('${c.id}')"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition ${selectedLandingColor === c.id ? 'bg-slate-800 border-white text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">
+          <span class="w-3 h-3 rounded-sm shrink-0" style="background:${c.hex}"></span>
+          <span>${c.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectLandingColor(colorId) {
+      selectedLandingColor = colorId;
+      renderLandingColors();
+    }
+
+    function checkDbReady() {
+      if (!db) {
+        alert('먼저 우측 상단의 [Firebase 설정] 버튼을 눌러 databaseURL이 포함된 설정을 등록해 주세요!');
+        openConfigModal();
+        return false;
+      }
+      return true;
+    }
+
+    async function createRoom() {
+      if (!checkDbReady()) return;
+      const nick = document.getElementById('inputNickname').value.trim();
+      if (!nick) return alert('닉네임을 입력해 주세요.');
+
+      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const initialData = {
+        code,
+        hostId: myPlayerId,
+        status: 'lobby',
+        settings: {
+          dayTime: 90,
+          nightTime: 35,
+          roles: {
+            godfather: 1, underboss: 0, mafioso: 1, consort: 0,
+            police: 1, hunter: 1, doctor: 1, escort: 1, busdriver: 1, veteran: 0, recruit: 1,
+            serialkiller: 1
+          }
+        },
+        players: {
+          [myPlayerId]: {
+            id: myPlayerId,
+            name: nick,
+            color: selectedLandingColor,
+            alive: true,
+            role: null,
+            journal: []
+          }
+        }
+      };
+
+      await db.ref('rooms/' + code).set(initialData);
+      subscribeRoom(code);
+    }
+
+    async function joinRoom() {
+      if (!checkDbReady()) return;
+      const nick = document.getElementById('inputNickname').value.trim();
+      const code = document.getElementById('inputRoomCode').value.trim().toUpperCase();
+      if (!nick) return alert('닉네임을 입력해 주세요.');
+      if (!code) return alert('방 코드를 입력해 주세요.');
+
+      const snap = await db.ref('rooms/' + code).once('value');
+      if (!snap.exists()) return alert('존재하지 않는 방 코드입니다.');
+
+      const data = snap.val();
+      const existingPlayers = Object.values(data.players || {});
+      const isAlreadyIn = Boolean(data.players && data.players[realPlayerId]);
+
+      if (!isAlreadyIn && existingPlayers.length >= 16) {
+        return alert('방 정원(최대 16명)이 가득 찼습니다.');
+      }
+      if (data.status !== 'lobby' && !isAlreadyIn) {
+        return alert('이미 게임이 진행 중인 방입니다.');
+      }
+
+      // 중복 색상 회피
+      const usedColors = existingPlayers.filter(p => p.id !== realPlayerId).map(p => p.color);
+      let finalColor = selectedLandingColor;
+      if (usedColors.includes(finalColor)) {
+        const avail = PLAYER_COLORS.find(c => !usedColors.includes(c.id));
+        if (avail) finalColor = avail.id;
+      }
+
+      if (!isAlreadyIn) {
+        await db.ref(`rooms/${code}/players/${realPlayerId}`).set({
+          id: realPlayerId,
+          name: nick,
+          color: finalColor,
+          alive: true,
+          role: null,
+          journal: []
+        });
+      }
+
+      myPlayerId = realPlayerId;
+      subscribeRoom(code);
+    }
+
+    function subscribeRoom(code) {
+      if (roomRef) roomRef.off();
+      currentRoomCode = code;
+      saveSessionState(code);
+      roomRef = db.ref('rooms/' + code);
+
+      roomRef.on('value', (snap) => {
+        if (!snap.exists()) {
+          saveSessionState(null);
+          alert('방이 종료되었습니다.');
+          location.reload();
+          return;
+        }
+        currentRoomData = snap.val();
+        renderRoomState();
+      });
+    }
+
+    async function leaveRoom() {
+      if (!currentRoomCode || !currentRoomData) return;
+      if (currentRoomData.hostId === realPlayerId) {
+        if (confirm('방장이 나가면 방이 삭제됩니다. 나가시겠습니까?')) {
+          saveSessionState(null);
+          await db.ref('rooms/' + currentRoomCode).remove();
+          location.reload();
+        }
+      } else {
+        saveSessionState(null);
+        await db.ref(`rooms/${currentRoomCode}/players/${realPlayerId}`).remove();
+        location.reload();
+      }
+    }
+
+    function copyRoomCode() {
+      navigator.clipboard.writeText(currentRoomCode);
+      alert('방 코드가 복사되었습니다: ' + currentRoomCode);
+    }
+
+    function renderRoomState() {
+      const data = currentRoomData;
+      if (!data) return;
+
+      if (data.status === 'lobby') {
+        document.getElementById('screenLanding').classList.add('hidden');
+        document.getElementById('screenGame').classList.add('hidden');
+        document.getElementById('screenLobby').classList.remove('hidden');
+        renderLobby();
+      } else {
+        document.getElementById('screenLanding').classList.add('hidden');
+        document.getElementById('screenLobby').classList.add('hidden');
+        document.getElementById('screenGame').classList.remove('hidden');
+        renderGame();
+      }
+    }
+
+    function renderLobby() {
+      const data = currentRoomData;
+      const isHost = data.hostId === myPlayerId;
+      const players = Object.values(data.players || {});
+
+      document.getElementById('lobbyRoomCode').textContent = data.code;
+      document.getElementById('lobbyPlayerCount').textContent = players.length;
+      document.getElementById('targetPlayerCount').textContent = players.length;
+
+      // 참가자 리스트
+      document.getElementById('lobbyPlayerList').innerHTML = players.map(p => `
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+          <div>${formatPlayerBadge(p)}</div>
+          <div class="flex items-center gap-1.5">
+            ${p.id === data.hostId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">방장</span>' : ''}
+            ${p.id === myPlayerId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">나</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // 색상 선택기
+      const usedColors = players.filter(p => p.id !== myPlayerId).map(p => p.color);
+      const myColor = data.players[myPlayerId]?.color;
+      document.getElementById('lobbyColorPicker').innerHTML = PLAYER_COLORS.map(c => {
+        const disabled = usedColors.includes(c.id);
+        const active = myColor === c.id;
+        return `
+          <button type="button" ${disabled ? 'disabled' : `onclick="changeLobbyColor('${c.id}')"`}
+            class="flex items-center justify-center gap-1 py-1.5 rounded-lg border text-[11px] font-bold transition
+            ${active ? 'border-white bg-slate-800 text-white' : disabled ? 'border-slate-900 bg-slate-950 text-slate-700 cursor-not-allowed line-through' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'}">
+            <span class="w-2.5 h-2.5 rounded-sm" style="background:${c.hex}"></span>${c.name}
+          </button>
+        `;
+      }).join('');
+
+      // 방장 전용 테스트 모드 토글 UI 동기화
+      const hasBots = players.some(p => p.isBot);
+      if (hasBots && !isTestModeEnabled) isTestModeEnabled = true;
+      const hostTestControls = document.getElementById('hostTestModeControls');
+      hostTestControls.classList.toggle('hidden', !isHost);
+      if (isHost) {
+        const btnToggle = document.getElementById('btnToggleTestMode');
+        btnToggle.innerHTML = isTestModeEnabled
+          ? '<i class="fa-solid fa-flask mr-1 text-amber-300"></i>테스트 모드: ON'
+          : '<i class="fa-solid fa-flask mr-1 text-slate-400"></i>테스트 모드: OFF';
+        btnToggle.className = isTestModeEnabled
+          ? 'text-[11px] bg-amber-600/30 hover:bg-amber-600/40 text-amber-200 font-bold px-2.5 py-1 rounded-lg border border-amber-500/60 transition'
+          : 'text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-400 font-bold px-2.5 py-1 rounded-lg border border-slate-700 transition';
+        document.getElementById('btnAddBot').classList.toggle('hidden', !isTestModeEnabled);
+        document.getElementById('btnClearBots').classList.toggle('hidden', !isTestModeEnabled || !hasBots);
+      }
+
+      // 타이머 동기화
+      const dayInput = document.getElementById('settingDayTime');
+      const nightInput = document.getElementById('settingNightTime');
+      dayInput.value = data.settings.dayTime;
+      nightInput.value = data.settings.nightTime;
+      dayInput.disabled = !isHost;
+      nightInput.disabled = !isHost;
+      document.getElementById('btnAutoPreset').classList.toggle('hidden', !isHost);
+
+      // 직업 수 설정 (현재 참가 인원수 상한 제한 + 0 vs 1+ 명확한 시각 구분)
+      const roleCounts = data.settings.roles || {};
+      const totalRoles = CONFIGURABLE_ROLE_KEYS.reduce((sum, k) => sum + (roleCounts[k] || 0), 0);
+      const canAddMore = totalRoles < players.length;
+
+      document.getElementById('roleConfigGrid').innerHTML = CONFIGURABLE_ROLE_KEYS.map(rKey => {
+        const r = ROLES[rKey];
+        const cnt = roleCounts[rKey] || 0;
+        const isActive = cnt > 0;
+        const teamColor = r.team === 'mafia' ? 'text-rose-400' : r.team === 'neutral' ? 'text-pink-400' : 'text-emerald-400';
+        const activeCardStyle = r.team === 'mafia'
+          ? 'bg-rose-950/25 border-rose-500/60 shadow-sm'
+          : r.team === 'neutral'
+            ? 'bg-pink-950/25 border-pink-500/60 shadow-sm'
+            : 'bg-emerald-950/25 border-emerald-500/60 shadow-sm';
+        const badgeStyle = r.team === 'mafia'
+          ? 'bg-rose-600 text-white'
+          : r.team === 'neutral'
+            ? 'bg-pink-600 text-white'
+            : 'bg-emerald-600 text-white';
+
+        return `
+          <div class="flex items-center justify-between rounded-xl px-3 py-2 border transition ${isActive ? activeCardStyle : 'bg-slate-950/50 border-slate-900 opacity-45'}">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${isActive ? (r.team === 'mafia' ? 'bg-rose-400' : r.team === 'neutral' ? 'bg-pink-400' : 'bg-emerald-400') : 'bg-slate-700'}"></span>
+              <span class="text-xs font-bold ${isActive ? teamColor : 'text-slate-500'}">${r.name}</span>
+              <span class="text-[10px] ${isActive ? 'text-slate-400' : 'text-slate-600'}">(${r.team === 'mafia' ? '마피아' : r.team === 'neutral' ? '중립' : '시민'})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${isHost ? `<button onclick="adjustRoleCount('${rKey}', -1)" ${cnt <= 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold text-white">-</button>` : ''}
+              <span class="min-w-[26px] text-center text-xs font-black px-1.5 py-0.5 rounded ${isActive ? badgeStyle : 'bg-slate-900 text-slate-600'}">${cnt}</span>
+              ${isHost ? `<button onclick="adjustRoleCount('${rKey}', 1)" ${(!canAddMore || cnt >= 5) ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold text-white">+</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('totalAssignedRoles').textContent = totalRoles;
+
+      const btnStart = document.getElementById('btnStartGame');
+      const errMsg = document.getElementById('startErrorMsg');
+      if (!isHost) {
+        btnStart.classList.add('hidden');
+        errMsg.textContent = '방장이 게임을 시작할 때까지 대기해 주세요.';
+      } else {
+        btnStart.classList.remove('hidden');
+        if (players.length < 3) {
+          btnStart.disabled = true;
+          errMsg.textContent = '최소 3명 이상 모여야 시작할 수 있습니다.';
+        } else if (totalRoles !== players.length) {
+          btnStart.disabled = true;
+          errMsg.textContent = `배정된 직업 수(${totalRoles}명)와 참가자 수(${players.length}명)가 일치해야 합니다.`;
+        } else {
+          btnStart.disabled = false;
+          errMsg.textContent = '';
+        }
+      }
+    }
+
+    async function changeLobbyColor(colorId) {
+      await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}/color`).set(colorId);
+    }
+
+    async function updateRoomSettings() {
+      if (currentRoomData.hostId !== myPlayerId) return;
+      const dayTime = Math.max(15, parseInt(document.getElementById('settingDayTime').value) || 90);
+      const nightTime = Math.max(10, parseInt(document.getElementById('settingNightTime').value) || 35);
+      await db.ref(`rooms/${currentRoomCode}/settings`).update({ dayTime, nightTime });
+    }
+
+    async function adjustRoleCount(roleKey, delta) {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      const playersCount = Object.keys(currentRoomData.players || {}).length;
+      const rolesObj = currentRoomData.settings.roles || {};
+      const totalRoles = CONFIGURABLE_ROLE_KEYS.reduce((sum, k) => sum + (rolesObj[k] || 0), 0);
+      if (delta > 0 && totalRoles >= playersCount) return;
+
+      const cur = rolesObj[roleKey] || 0;
+      const next = Math.max(0, Math.min(5, cur + delta));
+      await db.ref(`rooms/${currentRoomCode}/settings/roles/${roleKey}`).set(next);
+    }
+
+    async function toggleTestMode() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      isTestModeEnabled = !isTestModeEnabled;
+      if (!isTestModeEnabled) {
+        await clearTestBots();
+      } else {
+        renderLobby();
+      }
+    }
+
+    async function addTestBot() {
+      if (currentRoomData.hostId !== realPlayerId || !isTestModeEnabled) return;
+      const players = Object.values(currentRoomData.players || {});
+      if (players.length >= 16) return alert('최대 16명까지 추가할 수 있습니다.');
+
+      const usedColors = players.map(p => p.color);
+      const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
+      const botNum = players.filter(p => p.isBot).length + 1;
+      const botId = 'bot_' + Math.random().toString(36).substring(2, 8);
+
+      await db.ref(`rooms/${currentRoomCode}/players/${botId}`).set({
+        id: botId,
+        name: `봇${botNum}`,
+        color: availColor.id,
+        alive: true,
+        role: null,
+        journal: [],
+        isBot: true
+      });
+    }
+
+    async function clearTestBots() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      const players = currentRoomData.players || {};
+      const updates = {};
+      Object.values(players).forEach(p => {
+        if (p.isBot) updates[`players/${p.id}`] = null;
+      });
+      myPlayerId = realPlayerId;
+      saveSessionState(currentRoomCode);
+      if (Object.keys(updates).length > 0) {
+        await db.ref('rooms/' + currentRoomCode).update(updates);
+      } else {
+        renderLobby();
+      }
+    }
+
+    function switchControlledPlayer(targetId) {
+      myPlayerId = targetId;
+      selectedTargets = [];
+      godfatherMode = 'recruit';
+      saveSessionState(currentRoomCode);
+      renderGame();
+    }
+
+    async function applyRecommendedPreset() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      const n = Object.keys(currentRoomData.players || {}).length;
+      const preset = {
+        godfather: 0, underboss: 0, mafioso: 0, consort: 0,
+        police: 0, hunter: 0, doctor: 0, escort: 0, busdriver: 0, veteran: 0, recruit: 0,
+        serialkiller: 0
+      };
+      if (n <= 2) {
+        if (n >= 1) preset.godfather = 1;
+        if (n >= 2) preset.police = 1;
+      } else if (n <= 4) {
+        preset.godfather = 1; preset.police = 1; preset.doctor = 1;
+        if (n === 4) preset.recruit = 1;
+      } else if (n <= 6) {
+        preset.godfather = 1; preset.mafioso = 1;
+        preset.police = 1; preset.doctor = 1; preset.busdriver = 1;
+        if (n === 6) preset.serialkiller = 1;
+      } else if (n <= 8) {
+        preset.godfather = 1; preset.underboss = 1;
+        preset.police = 1; preset.hunter = 1; preset.doctor = 1; preset.escort = 1; preset.busdriver = 1;
+        if (n === 8) preset.serialkiller = 1;
+      } else if (n <= 12) {
+        preset.godfather = 1; preset.underboss = 1; preset.mafioso = 1;
+        preset.police = 1; preset.hunter = 1; preset.doctor = 1; preset.escort = 1; preset.busdriver = 1; preset.veteran = 1;
+        if (n >= 10) preset.serialkiller = 1;
+        while (Object.values(preset).reduce((a, b) => a + b, 0) < n) {
+          preset.recruit += 1;
+        }
+      } else {
+        // 13~16인 확장 프리셋
+        preset.godfather = 1; preset.underboss = 1; preset.mafioso = 2;
+        preset.police = 1; preset.hunter = 1; preset.doctor = 1; preset.escort = 1; preset.busdriver = 1; preset.veteran = 1;
+        preset.serialkiller = 1;
+        while (Object.values(preset).reduce((a, b) => a + b, 0) < n) {
+          preset.recruit += 1;
+        }
+      }
+      await db.ref(`rooms/${currentRoomCode}/settings/roles`).set(preset);
+    }
+
+    /*************************************************************************
+     * 5. 게임 시작 및 세력 균형 날씨 계산
+     *************************************************************************/
+    async function startGame() {
+      const data = currentRoomData;
+      const players = Object.values(data.players || {});
+      const rolePool = [];
+      for (const [rKey, cnt] of Object.entries(data.settings.roles || {})) {
+        for (let i = 0; i < cnt; i++) rolePool.push(rKey);
+      }
+      // 셔플
+      for (let i = rolePool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rolePool[i], rolePool[j]] = [rolePool[j], rolePool[i]];
+      }
+
+      const updatedPlayers = {};
+      players.forEach((p, idx) => {
+        updatedPlayers[p.id] = {
+          ...p,
+          alive: true,
+          role: rolePool[idx],
+          journal: []
+        };
+      });
+
+      const weather = calculateWeather(Object.values(updatedPlayers));
+      const now = Date.now();
+      resolvedPhaseKey = null;
+
+      await db.ref('rooms/' + currentRoomCode).update({
+        status: 'playing',
+        phase: 'day', // 'day' | 'night' | 'gameover'
+        dayCount: 1,
+        phaseEndTime: now + (data.settings.dayTime * 1000),
+        players: updatedPlayers,
+        weather,
+        votes: {},
+        nightActions: {},
+        mafiaOrder: null,
+        winner: null,
+        publicLogs: [
+          { time: now, text: '1번째 날 아침이 밝았습니다. 서로의 정체를 추리하고 토론을 시작하세요!', cls: 'log-system' }
+        ],
+        chats: {
+          all: {},
+          mafia: {},
+          ghost: {}
+        }
+      });
+    }
+
+    // 7단계 날씨 계산 로직
+    function calculateWeather(playerList) {
+      const alive = playerList.filter(p => p.alive);
+      const total = alive.length;
+      if (total === 0) return { icon: '❄️', name: '눈', desc: '유리한 세력이 없습니다.' };
+
+      const mafiaCnt = alive.filter(p => ROLES[p.role]?.team === 'mafia').length;
+      const neutralCnt = alive.filter(p => ROLES[p.role]?.team === 'neutral').length;
+      const citizenCnt = alive.filter(p => ROLES[p.role]?.team === 'citizen').length;
+
+      // 1. 중립 우세 체크 (생존자가 적거나 중립 비율이 높을 때)
+      if (neutralCnt > 0) {
+        if (total <= 3) {
+          return { icon: '🌫️', name: '짙은 안개', desc: '중립 세력이 승리에 매우 유리한 고지를 점했습니다.' };
+        }
+        if (neutralCnt >= mafiaCnt && total <= 5) {
+          return { icon: '🌁', name: '약한 안개', desc: '중립 세력에게 약간 유리한 기운이 감돕니다.' };
+        }
+      }
+
+      // 2. 마피아 우세 체크 (과반수 근접도)
+      const mafiaRatio = mafiaCnt / total;
+      if (mafiaRatio >= 0.42) {
+        return { icon: '⛈️', name: '강한 비', desc: '폭우가 쏟아집니다. 마피아 세력이 우세합니다.' };
+      }
+      if (mafiaRatio >= 0.30) {
+        return { icon: '🌧️', name: '약한 비', desc: '빗방울이 떨어집니다. 마피아 세력이 약간 우세합니다.' };
+      }
+
+      // 3. 시민 우세 vs 균형
+      const citizenRatio = citizenCnt / total;
+      if (citizenRatio >= 0.70 && mafiaCnt <= 1 && neutralCnt === 0) {
+        return { icon: '☀️', name: '맑음', desc: '화창한 날씨입니다. 시민 팀이 유리합니다.' };
+      }
+      if (mafiaCnt + neutralCnt >= citizenCnt - 1) {
+        return { icon: '☁️', name: '흐림', desc: '구름이 끼었습니다. 시민 팀이 약간 불리합니다.' };
+      }
+
+      return { icon: '❄️', name: '눈', desc: '고요히 눈이 내립니다. 현재 특별히 유리한 세력이 없습니다.' };
+    }
+
+    // 승리 조건 체크
+    function checkWinCondition(playerList) {
+      const alive = playerList.filter(p => p.alive);
+      const total = alive.length;
+      const mafiaAlive = alive.filter(p => ROLES[p.role]?.team === 'mafia');
+      const mafiaCnt = mafiaAlive.length;
+      const neutralCnt = alive.filter(p => ROLES[p.role]?.team === 'neutral').length;
+      const citizenCnt = alive.filter(p => ROLES[p.role]?.team === 'citizen').length;
+
+      // 1. 시민 팀 승리: 마피아와 중립이 모두 사망
+      if (mafiaCnt === 0 && neutralCnt === 0) {
+        return { team: 'citizen', title: '시민 팀 승리!', desc: '모든 마피아 세력과 중립 세력을 처단하고 마을에 평화를 되찾았습니다.' };
+      }
+
+      // 2. 중립 팀(연쇄살인마) 승리: 혼자 남거나 시민과 1:1 상황
+      if (neutralCnt > 0 && mafiaCnt === 0 && citizenCnt <= 1) {
+        return { team: 'neutral', title: '연쇄살인마(중립) 승리!', desc: '어둠 속에서 최후의 승자가 되어 살아남았습니다.' };
+      }
+
+      // 3. 대부(살해 불가) 1명 vs 연쇄살인마(대부 살해 불가) 1명만 남은 영구 교착 상태 -> 무승부
+      if (total === 2 && mafiaCnt === 1 && neutralCnt === 1 && mafiaAlive[0].role === 'godfather') {
+        return { team: 'draw', title: '무승부 (교착 상태)', desc: '밤에 서로를 해칠 수 없는 대부와 연쇄살인마 단둘만 남아 승부를 가릴 수 없습니다.' };
+      }
+
+      // 4. 마피아 팀 승리: 중립이 없는 상태에서 마피아 생존자가 전체의 절반 이상(1:1 동수 포함)
+      if (neutralCnt === 0 && mafiaCnt >= total / 2) {
+        return { team: 'mafia', title: '마피아 팀 승리!', desc: '마피아 조직이 마을의 주도권을 완전히 장악했습니다.' };
+      }
+
+      return null;
+    }
+
+    /*************************************************************************
+     * 6. 인게임 UI 렌더링 & 인터랙션
+     *************************************************************************/
+    function renderGame() {
+      const data = currentRoomData;
+      if (!data.players[myPlayerId]) myPlayerId = realPlayerId;
+      const isHost = data.hostId === realPlayerId;
+      const me = data.players[myPlayerId];
+      const myRole = ROLES[me.role];
+      const players = Object.values(data.players || {});
+
+      // 1인 테스트 시점 전환 바 렌더링 (봇이 1명이라도 있으면 표시)
+      const hasBots = players.some(p => p.isBot);
+      const testBar = document.getElementById('testControlBar');
+      testBar.classList.toggle('hidden', !hasBots);
+      if (hasBots) {
+        document.getElementById('testPlayerSwitcher').innerHTML = players.map(p => {
+          const c = getColorObj(p.color);
+          const active = p.id === myPlayerId;
+          const rName = ROLES[p.role]?.name || '';
+          return `
+            <button onclick="switchControlledPlayer('${p.id}')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition ${active ? 'bg-amber-500 text-slate-950 border-white shadow' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400'} ${!p.alive ? 'opacity-50 line-through' : ''}">
+              <span class="w-2.5 h-2.5 rounded-sm border border-black/30" style="background:${c.hex}"></span>
+              <span>${escapeHtml(p.name)}</span>
+              <span class="opacity-75">(${rName})</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 방장 강제 진행 버튼
+      document.getElementById('btnHostForceNext').classList.toggle('hidden', !isHost || data.phase === 'gameover');
+
+      // 상단 페이즈 표시
+      const phaseIcon = document.getElementById('phaseIconBox');
+      const phaseTitle = document.getElementById('phaseTitle');
+      const phaseSub = document.getElementById('phaseSubtitle');
+
+      if (data.phase === 'day') {
+        phaseIcon.textContent = '☀️';
+        phaseIcon.className = 'w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl';
+        phaseTitle.textContent = `${data.dayCount}번째 낮`;
+        phaseSub.textContent = '자유 토론 및 처형 투표 진행 중';
+      } else if (data.phase === 'night') {
+        phaseIcon.textContent = '🌙';
+        phaseIcon.className = 'w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl';
+        phaseTitle.textContent = `${data.dayCount}번째 밤`;
+        phaseSub.textContent = '각 직업의 은밀한 밤 행동 시간';
+      } else {
+        phaseIcon.textContent = '🏆';
+        phaseTitle.textContent = '게임 종료';
+        phaseSub.textContent = '최종 결과 발표';
+      }
+
+      // 날씨 표시
+      if (data.weather) {
+        document.getElementById('weatherIcon').textContent = data.weather.icon;
+        document.getElementById('weatherName').textContent = data.weather.name;
+        document.getElementById('weatherDesc').textContent = data.weather.desc;
+      }
+
+      // 내 정보 및 상시 노출형 내 직업/상세 예시 배너 표시
+      document.getElementById('myProfileHeader').innerHTML = formatPlayerBadge(me);
+      const roleEl = document.getElementById('myRoleName');
+      roleEl.textContent = myRole ? myRole.name : '-';
+      roleEl.className = `font-black text-sm ${myRole ? myRole.logClass : 'text-slate-300'}`;
+
+      if (myRole) {
+        const banner = document.getElementById('myRoleCardBanner');
+        const teamTag = document.getElementById('myRoleTeamTag');
+        const bTitle = document.getElementById('myRoleBannerTitle');
+        const bSummary = document.getElementById('myRoleBannerSummary');
+
+        if (myRole.team === 'mafia') {
+          banner.className = 'bg-slate-900/95 border-2 border-rose-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          teamTag.textContent = '마피아 진영';
+          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700';
+        } else if (myRole.team === 'neutral') {
+          banner.className = 'bg-slate-900/95 border-2 border-pink-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          teamTag.textContent = '중립 진영';
+          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700';
+        } else {
+          banner.className = 'bg-slate-900/95 border-2 border-emerald-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          teamTag.textContent = '시민 진영';
+          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700';
+        }
+
+        bTitle.textContent = myRole.name;
+        bTitle.className = `font-black text-sm ${myRole.logClass}`;
+        bSummary.textContent = `— ${myRole.summary}`;
+        document.getElementById('myRoleDescText').textContent = myRole.desc;
+        document.getElementById('myRoleExampleText').textContent = myRole.example;
+      }
+
+      const aliveBadge = document.getElementById('myAliveBadge');
+      if (me.alive) {
+        aliveBadge.textContent = '생존';
+        aliveBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800';
+      } else {
+        aliveBadge.textContent = '사망 (유령)';
+        aliveBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800';
+      }
+
+      // 게임 종료 배너
+      const overBanner = document.getElementById('gameOverBanner');
+      if (data.phase === 'gameover' && data.winner) {
+        overBanner.classList.remove('hidden');
+        document.getElementById('winnerTitle').textContent = data.winner.title;
+        document.getElementById('winnerDesc').textContent = data.winner.desc;
+        document.getElementById('btnReturnLobby').classList.toggle('hidden', !isHost);
+        document.getElementById('finalRoleRevealList').innerHTML = players.map(p => {
+          const r = ROLES[p.role];
+          return `<div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs flex items-center gap-2">
+            ${formatPlayerBadge(p)}
+            <span class="font-black ${r.logClass}">[${r.name}]</span>
+            <span class="text-[10px] text-slate-500">${p.alive ? '생존' : '사망'}</span>
+          </div>`;
+        }).join('');
+      } else {
+        overBanner.classList.add('hidden');
+      }
+
+      // 좌측 액션 패널 렌더링
+      renderActionPanel(data, me, players);
+
+      // 중앙 공지 로그
+      const pubLogs = data.publicLogs || [];
+      const logBox = document.getElementById('publicEventLogs');
+      logBox.innerHTML = pubLogs.map(l => `<div class="${l.cls || 'log-system'} leading-relaxed">• ${l.text}</div>`).join('');
+      logBox.scrollTop = logBox.scrollHeight;
+
+      // 채팅 탭 권한 및 메시지 렌더링
+      renderChatArea(data, me);
+
+      // 우측 개인 밤 일지 렌더링
+      renderPersonalJournal(me);
+
+      // 타이머 동기화
+      startClientTimer();
+    }
+
+    function toggleMyRoleDesc() {
+      isRoleBannerExpanded = !isRoleBannerExpanded;
+      document.getElementById('myRoleDescBody').classList.toggle('hidden', !isRoleBannerExpanded);
+      document.getElementById('btnToggleRoleBannerBody').innerHTML = isRoleBannerExpanded
+        ? '상세 설명 접기 <i class="fa-solid fa-chevron-up ml-1"></i>'
+        : '상세 설명 펼치기 <i class="fa-solid fa-chevron-down ml-1"></i>';
+    }
+
+    /*************************************************************************
+     * 7. 좌측 타겟팅 패널 (낮 투표 / 밤 직업 능력)
+     *************************************************************************/
+    function renderActionPanel(data, me, players) {
+      const titleEl = document.getElementById('actionPanelTitle');
+      const nightGuide = document.getElementById('nightActionGuide');
+      const gfBox = document.getElementById('godfatherActionBox');
+      const nightFooter = document.getElementById('nightActionFooter');
+      const cardsBox = document.getElementById('gamePlayerCards');
+
+      // 낮 투표 집계 (무효표 '__INVALID__' 포함)
+      const votes = data.votes || {};
+      const voteCounts = {};
+      Object.entries(votes).forEach(([voterId, targetId]) => {
+        if (data.players[voterId]?.alive && targetId) {
+          voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+        }
+      });
+      const myVote = votes[myPlayerId] || null;
+
+      if (data.phase === 'day') {
+        titleEl.textContent = '생존자 목록 및 처형 투표';
+        nightGuide.classList.add('hidden');
+        gfBox.classList.add('hidden');
+        nightFooter.classList.add('hidden');
+
+        const playerCardsHtml = players.map(p => {
+          const vCnt = voteCounts[p.id] || 0;
+          const isVotedByMe = myVote === p.id;
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl border ${!p.alive ? 'bg-slate-950/40 border-slate-900 opacity-50' : isVotedByMe ? 'bg-rose-950/30 border-rose-500' : 'bg-slate-950 border-slate-800'}">
+              <div class="flex items-center gap-2">
+                ${formatPlayerBadge(p)}
+                ${!p.alive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">사망</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                ${p.alive ? `<span class="text-xs font-bold text-amber-400">${vCnt}표</span>` : ''}
+                ${(me.alive && p.alive && p.id !== myPlayerId) ? `
+                  <button onclick="castDayVote('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isVotedByMe ? 'bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                    ${isVotedByMe ? '투표 취소' : '처형 투표'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 무효표(기권) 전용 칸
+        const invalidCnt = voteCounts['__INVALID__'] || 0;
+        const isInvalidByMe = myVote === '__INVALID__';
+        const invalidCardHtml = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border mt-2 ${isInvalidByMe ? 'bg-sky-950/40 border-sky-400' : 'bg-slate-950/90 border-slate-700/80'}">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-slate-800 border border-slate-600 flex items-center justify-center text-[11px] text-slate-300"><i class="fa-solid fa-ban"></i></span>
+              <span class="text-xs font-black text-slate-200">무효표 (처형 기권)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-sky-400">${invalidCnt}표</span>
+              ${me.alive ? `
+                <button onclick="castDayVote('__INVALID__')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isInvalidByMe ? 'bg-sky-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                  ${isInvalidByMe ? '투표 취소' : '무효표 투표'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        cardsBox.innerHTML = playerCardsHtml + invalidCardHtml;
+        return;
+      }
+
+      if (data.phase === 'night') {
+        titleEl.textContent = '밤 특수 능력 대상 선택';
+        const myAction = (data.nightActions && data.nightActions[myPlayerId]) || null;
+        const canAct = me.alive && canRoleActTonight(me.role, data.dayCount);
+        const hasAliveMafioso = players.some(p => p.alive && p.role === 'mafioso');
+
+        // 마피아 일원이 없으면 대부 모드를 강제로 영입 모드로 고정
+        if (me.role === 'godfather' && !hasAliveMafioso && godfatherMode === 'kill') {
+          godfatherMode = 'recruit';
+        }
+
+        nightGuide.classList.remove('hidden');
+        gfBox.classList.toggle('hidden', !(me.alive && me.role === 'godfather'));
+
+        const hasAnySelection = Boolean(myAction) || selectedTargets.length > 0 || (me.role === 'godfather' && Boolean(data.mafiaOrder));
+        nightFooter.classList.toggle('hidden', !(canAct && hasAnySelection));
+
+        // 마피아 일원 공유 살해 타겟 확인 (가장 마지막 지목자 기준)
+        const latestMafiosoPick = getLatestMafiosoTarget(data, players);
+
+        if (!me.alive) {
+          document.getElementById('nightActionInstruction').textContent = '사망 상태이므로 밤 능력을 사용할 수 없습니다.';
+          document.getElementById('nightSelectionStatus').textContent = '';
+        } else if (!canAct) {
+          document.getElementById('nightActionInstruction').textContent = getNoActReason(me.role, data.dayCount);
+          document.getElementById('nightSelectionStatus').textContent = '';
+        } else {
+          document.getElementById('nightActionInstruction').textContent = getNightInstruction(me.role);
+          const statusParts = [];
+          if (myAction && myAction.targets && myAction.targets.length > 0) {
+            const tNames = myAction.targets.map(tid => getColorObj(data.players[tid]?.color).name).join(', ');
+            statusParts.push(`✅ ${me.role === 'godfather' ? '영입 대상' : '대상'} 확정: ${tNames}`);
+          } else if (selectedTargets.length > 0) {
+            const tNames = selectedTargets.map(tid => getColorObj(data.players[tid]?.color).name).join(', ');
+            statusParts.push(`🚌 1번째 탑승 선택: ${tNames} (탑승할 1명을 더 지목하세요)`);
+          }
+
+          if (me.role === 'godfather' && data.mafiaOrder) {
+            statusParts.push(`🗡️ 살해 명령 확정: ${getColorObj(data.players[data.mafiaOrder]?.color).name}`);
+          }
+          if (me.role === 'mafioso') {
+            if (data.mafiaOrder) {
+              statusParts.push(`⚠️ 대부의 살해 명령(${getColorObj(data.players[data.mafiaOrder]?.color).name})이 최우선 적용됩니다`);
+            } else if (latestMafiosoPick) {
+              statusParts.push(`🗡️ 현재 마피아 팀 살해 타겟: ${getColorObj(data.players[latestMafiosoPick.targetId]?.color).name} (${getColorObj(data.players[latestMafiosoPick.actorId]?.color).name} 지목)`);
+            }
+          }
+
+          document.getElementById('nightSelectionStatus').textContent = statusParts.length > 0
+            ? statusParts.join(' / ')
+            : '대상을 지목하면 즉시 확정됩니다.';
+        }
+
+        if (me.role === 'godfather') {
+          const orderId = data.mafiaOrder;
+          document.getElementById('mafiaKillOrderStatus').textContent = !hasAliveMafioso
+            ? '살해 명령 불가 (생존 일원 없음)'
+            : orderId
+              ? `살해 명령: ${getColorObj(data.players[orderId]?.color).name}`
+              : '살해 명령: 없음';
+
+          const btnRecruit = document.getElementById('btnGfModeRecruit');
+          const btnKill = document.getElementById('btnGfModeKill');
+          btnRecruit.className = godfatherMode === 'recruit'
+            ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-600 text-white border border-rose-400'
+            : 'py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+
+          if (!hasAliveMafioso) {
+            btnKill.disabled = true;
+            btnKill.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-950 text-slate-600 border border-slate-900 cursor-not-allowed';
+            btnKill.title = '살아있는 마피아 일원이 없어 살해 명령을 내릴 수 없습니다.';
+          } else {
+            btnKill.disabled = false;
+            btnKill.title = '';
+            btnKill.className = godfatherMode === 'kill'
+              ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400'
+              : 'py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+          }
+        }
+
+        cardsBox.innerHTML = players.map(p => {
+          const isMafiaAlly = ROLES[me.role]?.team === 'mafia' && ROLES[p.role]?.team === 'mafia';
+          const selectable = canAct && p.alive && isTargetAllowed(me.role, p.id, myPlayerId, data.players);
+          const isConfirmedTarget = myAction && (myAction.targets || []).includes(p.id);
+          const isTempSelected = selectedTargets.includes(p.id);
+          const isGfKillOrder = me.role === 'godfather' && data.mafiaOrder === p.id;
+          const isSelected = isConfirmedTarget || isTempSelected || isGfKillOrder;
+
+          let btnLabel = '지목';
+          if (isGfKillOrder) btnLabel = '살해명령됨';
+          else if (isTempSelected && me.role === 'busdriver') btnLabel = '1번째 탑승 (1명 더 선택)';
+          else if (isConfirmedTarget || isTempSelected) btnLabel = '확정됨';
+
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl border ${!p.alive ? 'bg-slate-950/40 border-slate-900 opacity-50' : isSelected ? 'bg-indigo-950/50 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+              <div class="flex items-center gap-2">
+                ${formatPlayerBadge(p)}
+                ${isMafiaAlly ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">${ROLES[p.role].name}</span>` : ''}
+                ${!p.alive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">사망</span>' : ''}
+              </div>
+              <div>
+                ${selectable ? `
+                  <button onclick="toggleNightTarget('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isGfKillOrder ? 'bg-amber-600 text-white' : isTempSelected ? 'bg-sky-600 text-white' : isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                    ${btnLabel}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 마피아 일원 2명 이상일 때 가장 최근에 지목한 일원의 타겟 반환
+    function getLatestMafiosoTarget(data, players) {
+      const actions = data.nightActions || {};
+      let latest = null;
+      players.forEach(p => {
+        if (p.alive && p.role === 'mafioso') {
+          const act = actions[p.id];
+          if (act && act.targets && act.targets[0] && data.players[act.targets[0]]?.alive) {
+            const ts = act.updatedAt || 0;
+            if (!latest || ts >= latest.updatedAt) {
+              latest = { actorId: p.id, targetId: act.targets[0], updatedAt: ts };
+            }
+          }
+        }
+      });
+      return latest;
+    }
+
+    function canRoleActTonight(role, dayCount) {
+      if (role === 'recruit') return false;
+      if (role === 'veteran') return dayCount === 2 || dayCount === 5;
+      return true;
+    }
+
+    function getNoActReason(role, dayCount) {
+      if (role === 'recruit') return '신병은 밤에 사용할 수 있는 능력이 없습니다. 대부의 영입을 기다리세요.';
+      if (role === 'veteran') return `퇴역 군인은 2번째 밤과 5번째 밤에만 공격할 수 있습니다. (현재 ${dayCount}번째 밤)`;
+      return '오늘 밤은 사용할 수 있는 능력이 없습니다.';
+    }
+
+    function getNightInstruction(role) {
+      const map = {
+        godfather: '영입 권유할 대상 1명을 선택하세요. (상단 버튼으로 일원 살해 명령도 지정 가능)',
+        underboss: '정확한 직업을 조사할 대상 1명을 선택하세요.',
+        mafioso: '살해할 대상 1명을 선택하세요. (대부의 명령이 있으면 명령이 우선됩니다)',
+        consort: '밤 능력을 차단할 대상 1명을 선택하세요.',
+        police: '진영을 조사할 대상 1명을 선택하세요.',
+        hunter: '누구에게 행동했는지 추적할 대상 1명을 선택하세요.',
+        doctor: '치료하여 보호할 타인 1명을 선택하세요. (자신 직접 지목 불가)',
+        escort: '밤 능력을 차단할 대상 1명을 선택하세요.',
+        busdriver: '위치를 교환할 서로 다른 타인 2명을 선택하세요. (자신 탑승 불가)',
+        veteran: '오늘 밤 처단할 대상 1명을 선택하세요!',
+        serialkiller: '오늘 밤 살해할 대상 1명을 선택하세요.'
+      };
+      return map[role] || '';
+    }
+
+    function isTargetAllowed(role, targetId, selfId, allPlayers) {
+      // 모든 밤 능력은 자기 자신을 직접 지목할 수 없음
+      if (targetId === selfId) return false;
+      // 마피아 일원/대부 살해 명령은 같은 마피아 팀 제외 (대부 영입 권유는 타인 전체 가능)
+      if (role === 'mafioso' && ROLES[allPlayers[targetId]?.role]?.team === 'mafia') return false;
+      if (role === 'godfather' && godfatherMode === 'kill' && ROLES[allPlayers[targetId]?.role]?.team === 'mafia') return false;
+      return true;
+    }
+
+    function setGodfatherMode(mode) {
+      const players = Object.values(currentRoomData?.players || {});
+      const hasAliveMafioso = players.some(p => p.alive && p.role === 'mafioso');
+      if (mode === 'kill' && !hasAliveMafioso) return;
+      godfatherMode = mode;
+      selectedTargets = [];
+      renderGame();
+    }
+
+    async function toggleNightTarget(targetId) {
+      const me = currentRoomData.players[myPlayerId];
+      const players = Object.values(currentRoomData.players || {});
+
+      // 대부 살해 명령 모드: 지목 즉시 살해 명령 확정
+      if (me.role === 'godfather' && godfatherMode === 'kill') {
+        const hasAliveMafioso = players.some(p => p.alive && p.role === 'mafioso');
+        if (!hasAliveMafioso) return;
+        const nextOrder = currentRoomData.mafiaOrder === targetId ? null : targetId;
+        await db.ref(`rooms/${currentRoomCode}/mafiaOrder`).set(nextOrder);
+        return;
+      }
+
+      // 버스 기사: 서로 다른 2명 지목 시 즉시 확정
+      if (me.role === 'busdriver') {
+        const confirmed = (currentRoomData.nightActions?.[myPlayerId]?.targets) || [];
+        let working = selectedTargets.length > 0 ? [...selectedTargets] : [...confirmed];
+        if (working.includes(targetId)) {
+          working = working.filter(id => id !== targetId);
+        } else {
+          if (working.length >= 2) working = [targetId];
+          else working.push(targetId);
+        }
+
+        if (working.length === 2) {
+          selectedTargets = [];
+          await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).set({
+            role: me.role,
+            targets: working
+          });
+        } else {
+          selectedTargets = working;
+          if (confirmed.length > 0) {
+            await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).remove();
+          } else {
+            renderGame();
+          }
+        }
+        return;
+      }
+
+      // 일반 1인 타겟 능력: 지목 즉시 확정 (이미 확정된 대상 재클릭 시 취소)
+      const currentConfirmed = currentRoomData.nightActions?.[myPlayerId]?.targets?.[0] || null;
+      selectedTargets = [];
+      if (currentConfirmed === targetId) {
+        await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).remove();
+      } else {
+        await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).set({
+          role: me.role,
+          targets: [targetId],
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    async function clearNightAction() {
+      const me = currentRoomData.players[myPlayerId];
+      selectedTargets = [];
+      const updates = {};
+      updates[`nightActions/${myPlayerId}`] = null;
+      if (me && me.role === 'godfather') {
+        updates['mafiaOrder'] = null;
+      }
+      await db.ref('rooms/' + currentRoomCode).update(updates);
+    }
+
+    async function castDayVote(targetId) {
+      const cur = (currentRoomData.votes && currentRoomData.votes[myPlayerId]) || null;
+      const next = cur === targetId ? null : targetId;
+      await db.ref(`rooms/${currentRoomCode}/votes/${myPlayerId}`).set(next);
+    }
+
+    /*************************************************************************
+     * 8. 실시간 분할 채팅 (전체 / 마피아 비밀 / 유령)
+     *************************************************************************/
+    function renderChatArea(data, me) {
+      const isMafia = ROLES[me.role]?.team === 'mafia';
+      const isDead = !me.alive;
+
+      const tabAll = document.getElementById('tabChatAll');
+      const tabMafia = document.getElementById('tabChatMafia');
+      const tabGhost = document.getElementById('tabChatGhost');
+
+      tabMafia.classList.toggle('hidden', !isMafia);
+      tabGhost.classList.toggle('hidden', !isDead);
+
+      // 밤이 되면 마피아는 자동으로 마피아 채팅 탭, 사망자는 유령 채팅 탭 유도
+      if (currentChatTab === 'mafia' && !isMafia) currentChatTab = 'all';
+      if (currentChatTab === 'ghost' && !isDead) currentChatTab = 'all';
+
+      tabAll.className = `px-3 py-1 rounded-lg text-xs font-bold ${currentChatTab === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}`;
+      tabMafia.className = `${!isMafia ? 'hidden' : ''} px-3 py-1 rounded-lg text-xs font-bold ${currentChatTab === 'mafia' ? 'bg-rose-600 text-white' : 'bg-rose-950/60 text-rose-300 border border-rose-800/50'}`;
+      tabGhost.className = `${!isDead ? 'hidden' : ''} px-3 py-1 rounded-lg text-xs font-bold ${currentChatTab === 'ghost' ? 'bg-purple-600 text-white' : 'bg-purple-950/60 text-purple-300 border border-purple-800/50'}`;
+
+      // 입력 가능 여부 체크
+      const chatInput = document.getElementById('chatInput');
+      const btnSend = document.getElementById('btnSendChat');
+      let canType = false;
+      let placeholder = '';
+
+      if (data.phase === 'gameover') {
+        canType = true;
+        placeholder = '게임 종료! 자유롭게 대화하세요.';
+      } else if (currentChatTab === 'all') {
+        if (isDead) {
+          canType = false;
+          placeholder = '사망자는 전체 채팅을 칠 수 없습니다. [유령 채팅]을 이용하세요.';
+        } else if (data.phase === 'night') {
+          canType = false;
+          placeholder = '밤에는 전체 채팅이 제한됩니다.';
+        } else {
+          canType = true;
+          placeholder = '생존자 전체에게 메시지 보내기...';
+        }
+      } else if (currentChatTab === 'mafia') {
+        if (isDead) {
+          canType = false;
+          placeholder = '사망한 마피아는 비밀 채팅에 참여할 수 없습니다.';
+        } else if (data.phase !== 'night') {
+          canType = false;
+          placeholder = '마피아 비밀 채팅은 밤 시간에만 열립니다.';
+        } else {
+          canType = true;
+          placeholder = '마피아 동료들에게 비밀 메시지 보내기...';
+        }
+      } else if (currentChatTab === 'ghost') {
+        canType = isDead;
+        placeholder = '유령끼리 자유롭게 대화하세요...';
+      }
+
+      chatInput.disabled = !canType;
+      btnSend.disabled = !canType;
+      chatInput.placeholder = placeholder;
+
+      // 메시지 출력
+      const msgsObj = (data.chats && data.chats[currentChatTab]) || {};
+      const msgs = Object.values(msgsObj).sort((a, b) => a.time - b.time);
+      const box = document.getElementById('chatMessagesBox');
+
+      box.innerHTML = msgs.map(m => {
+        const sender = data.players[m.senderId];
+        return `
+          <div class="leading-relaxed">
+            ${formatPlayerBadge(sender)}: <span class="text-slate-200">${escapeHtml(m.text)}</span>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function switchChatTab(tab) {
+      currentChatTab = tab;
+      renderChatArea(currentRoomData, currentRoomData.players[myPlayerId]);
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text || input.disabled) return;
+
+      input.value = '';
+      await db.ref(`rooms/${currentRoomCode}/chats/${currentChatTab}`).push({
+        senderId: myPlayerId,
+        text,
+        time: Date.now()
+      });
+    }
+
+    /*************************************************************************
+     * 9. 개인 밤 행동 일지 (Night Journal)
+     *************************************************************************/
+    function renderPersonalJournal(me) {
+      const list = me.journal || [];
+      const box = document.getElementById('personalJournalList');
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-xs text-slate-600 text-center py-8">아직 기록된 밤 일지가 없습니다.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(entry => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-indigo-400">[${entry.night}번째 밤]</span>
+            <span class="text-[10px] text-slate-500">${entry.actionSummary}</span>
+          </div>
+          <div class="${entry.cls || 'log-system'} font-medium leading-relaxed">
+            ${entry.resultHtml}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function copyJournalToClipboard() {
+      const me = currentRoomData.players[myPlayerId];
+      const list = me.journal || [];
+      if (list.length === 0) return alert('복사할 일지 내용이 없습니다.');
+      const plain = list.map(e => `[${e.night}밤] ${e.plainText}`).join('\n');
+      navigator.clipboard.writeText(plain);
+      alert('밤 행동 일지가 클립보드에 복사되었습니다!');
+    }
+
+    /*************************************************************************
+     * 10. 타이머 및 페이즈 전환 / 핵심 밤 판정 엔진 (방장 실행)
+     *************************************************************************/
+    function startClientTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      const updateTick = () => {
+        const data = currentRoomData;
+        const timerEl = document.getElementById('timerDisplay');
+        if (!data || data.status !== 'playing') {
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          return;
+        }
+        if (data.phase === 'gameover') {
+          timerEl.textContent = 'END';
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          return;
+        }
+
+        const phaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
+        const remainMs = Math.max(0, (data.phaseEndTime || 0) - Date.now());
+        const sec = Math.ceil(remainMs / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        timerEl.textContent = `${mm}:${ss}`;
+
+        // 방장만 시간 종료 시 동일 페이즈에 대해 단 1회만 정산 트리거
+        if (remainMs <= 0 && data.hostId === realPlayerId && !isResolvingPhase && resolvedPhaseKey !== phaseKey) {
+          resolvedPhaseKey = phaseKey;
+          if (data.phase === 'day') resolveDayPhase();
+          else if (data.phase === 'night') resolveNightPhase();
+        }
+      };
+
+      updateTick();
+      timerInterval = setInterval(updateTick, 250);
+    }
+
+    async function hostForceNextPhase() {
+      const data = currentRoomData;
+      if (!data || data.hostId !== realPlayerId || isResolvingPhase) return;
+      const phaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
+      if (resolvedPhaseKey === phaseKey) return;
+      resolvedPhaseKey = phaseKey;
+      if (data.phase === 'day') await resolveDayPhase();
+      else if (data.phase === 'night') await resolveNightPhase();
+    }
+
+    // 낮 종료 -> 최다 득표자 처형 (직업 비공개) -> 승리 체크 -> 밤 전환
+    async function resolveDayPhase() {
+      isResolvingPhase = true;
+      try {
+        const data = currentRoomData;
+        const players = JSON.parse(JSON.stringify(data.players));
+        const votes = data.votes || {};
+        const logs = [...(data.publicLogs || [])];
+        const now = Date.now();
+
+        const tally = {};
+        let invalidVotes = 0;
+        Object.entries(votes).forEach(([voterId, targetId]) => {
+          if (!players[voterId]?.alive || !targetId) return;
+          if (targetId === '__INVALID__') {
+            invalidVotes += 1;
+          } else if (players[targetId]?.alive) {
+            tally[targetId] = (tally[targetId] || 0) + 1;
+          }
+        });
+
+        let maxVotes = 0;
+        let topCandidates = [];
+        for (const [tid, cnt] of Object.entries(tally)) {
+          if (cnt > maxVotes) {
+            maxVotes = cnt;
+            topCandidates = [tid];
+          } else if (cnt === maxVotes) {
+            topCandidates.push(tid);
+          }
+        }
+
+        if (maxVotes > 0 && topCandidates.length === 1 && maxVotes > invalidVotes) {
+          const executedId = topCandidates[0];
+          const executedPlayer = players[executedId];
+          executedPlayer.alive = false;
+
+          logs.push({
+            time: now,
+            text: `낮 투표 결과 ${formatPlayerBadge(executedPlayer)} 님이 처형되었습니다. (직업 비공개)`,
+            cls: 'log-warning'
+          });
+
+          // 대부가 낮 투표로 처형되면 언더보스가 대부로 승격!
+          if (executedPlayer.role === 'godfather') {
+            const underboss = Object.values(players).find(p => p.alive && p.role === 'underboss');
+            if (underboss) {
+              underboss.role = 'godfather';
+              underboss.journal = underboss.journal || [];
+              underboss.journal.push({
+                night: data.dayCount,
+                actionSummary: '조직 승계',
+                resultHtml: '기존 대부가 처형되어 당신이 새로운 <strong>대부</strong>로 승격되었습니다!',
+                plainText: '기존 대부 처형으로 새로운 대부로 승격됨',
+                cls: 'log-mafia'
+              });
+            }
+          }
+        } else {
+          logs.push({
+            time: now,
+            text: '과반수 또는 최다 득표자가 결정되지 않아 아무도 처형되지 않았습니다.',
+            cls: 'log-system'
+          });
+        }
+
+        const win = checkWinCondition(Object.values(players));
+        if (win) {
+          await db.ref('rooms/' + currentRoomCode).update({
+            phase: 'gameover',
+            players,
+            publicLogs: logs,
+            winner: win
+          });
+          return;
+        }
+
+        logs.push({
+          time: now + 1,
+          text: `${data.dayCount}번째 밤이 찾아왔습니다. 특수 능력을 가진 직업은 대상을 선택하세요.`,
+          cls: 'log-system'
+        });
+
+        selectedTargets = [];
+        godfatherMode = 'recruit';
+
+        await db.ref('rooms/' + currentRoomCode).update({
+          phase: 'night',
+          phaseEndTime: Date.now() + (data.settings.nightTime * 1000),
+          players,
+          votes: {},
+          nightActions: {},
+          mafiaOrder: null,
+          publicLogs: logs
+        });
+      } finally {
+        isResolvingPhase = false;
+      }
+    }
+
+    // 핵심 밤 정산 파이프라인 (차단 -> 버스 -> 영입/살해/치료 -> 조사 -> 아침 날씨 & 로그 출력)
+    async function resolveNightPhase() {
+      isResolvingPhase = true;
+      try {
+        const data = currentRoomData;
+        const nightNum = data.dayCount;
+        const players = JSON.parse(JSON.stringify(data.players));
+        const actions = data.nightActions || {};
+        const logs = [...(data.publicLogs || [])];
+        const now = Date.now();
+
+        const aliveIds = Object.keys(players).filter(id => players[id].alive);
+        const personalResults = {}; // playerId -> [{ text, plain, cls, summary }]
+        aliveIds.forEach(id => { personalResults[id] = []; });
+
+        const cName = (id) => formatColorOnly(players[id]);
+        const cPlain = (id) => `(${getColorObj(players[id]?.color).name})`;
+
+        // -----------------------------------------------------------------
+        // 1단계: 기생 / 창부 역할 차단 (버스 위치 교환 무시, 버스 기사 면역)
+        // -----------------------------------------------------------------
+        const blockedSet = new Set();
+        aliveIds.forEach(id => {
+          const p = players[id];
+          const act = actions[id];
+          if ((p.role === 'escort' || p.role === 'consort') && act && act.targets && act.targets[0]) {
+            const targetId = act.targets[0];
+            if (players[targetId]?.alive) {
+              if (players[targetId].role === 'busdriver') {
+                // 버스 기사 지목 시 차단 실패 + 대상이 버스 기사임을 알게 됨
+                personalResults[id].push({
+                  summary: `${cPlain(targetId)} 차단 시도`,
+                  text: `${cName(targetId)}에게 능력을 사용했으나 통하지 않았습니다! 대상은 <strong>버스 기사</strong>입니다.`,
+                  plain: `${cPlain(targetId)} 차단 실패 -> 대상은 버스 기사임`,
+                  cls: 'log-citizen'
+                });
+              } else {
+                blockedSet.add(targetId);
+                personalResults[id].push({
+                  summary: `${cPlain(targetId)} 능력 차단`,
+                  text: `${cName(targetId)}의 밤 능력을 성공적으로 무효화했습니다.`,
+                  plain: `${cPlain(targetId)}의 밤 능력을 무효화함`,
+                  cls: p.role === 'consort' ? 'log-mafia' : 'log-citizen'
+                });
+                personalResults[targetId].push({
+                  summary: '능력 차단당함',
+                  text: '누군가의 유혹에 빠져 오늘 밤 능력을 사용할 수 없었습니다!',
+                  plain: '능력을 차단당해 행동 실패',
+                  cls: 'log-warning'
+                });
+              }
+            }
+          }
+        });
+
+        // -----------------------------------------------------------------
+        // 2단계: 버스 기사 위치 교환 확정 (탑승자 2명에게 버스 탑승 로그 출력)
+        // -----------------------------------------------------------------
+        const swapMap = {}; // id -> swappedId
+        aliveIds.forEach(id => { swapMap[id] = id; });
+
+        aliveIds.forEach(id => {
+          const p = players[id];
+          const act = actions[id];
+          if (p.role === 'busdriver' && act && act.targets && act.targets.length === 2) {
+            const [a, b] = act.targets;
+            if (players[a]?.alive && players[b]?.alive && a !== b && a !== id && b !== id) {
+              swapMap[a] = b;
+              swapMap[b] = a;
+
+              personalResults[id].push({
+                summary: `${cPlain(a)} ↔ ${cPlain(b)} 운행`,
+                text: `${cName(a)}와(과) ${cName(b)}의 위치를 성공적으로 바꿨습니다.`,
+                plain: `${cPlain(a)}와 ${cPlain(b)}의 위치를 교환함`,
+                cls: 'log-citizen'
+              });
+
+              [a, b].forEach(riderId => {
+                personalResults[riderId].push({
+                  summary: '버스 탑승',
+                  text: '밤사이 버스 기사의 버스를 타고 다른 곳으로 이동했습니다!',
+                  plain: '밤에 버스를 탔음',
+                  cls: 'log-citizen'
+                });
+              });
+            }
+          }
+        });
+
+        const applyBus = (targetId) => swapMap[targetId] || targetId;
+
+        // -----------------------------------------------------------------
+        // 3단계: 의사 치료 확정 (버스 교환 반영 -> 본인과 A가 타면 자가 치료)
+        // -----------------------------------------------------------------
+        const healedSet = new Set();
+        aliveIds.forEach(id => {
+          const p = players[id];
+          const act = actions[id];
+          if (p.role === 'doctor' && !blockedSet.has(id) && act && act.targets && act.targets[0]) {
+            const rawTarget = act.targets[0];
+            if (rawTarget !== id && players[rawTarget]?.alive) {
+              const actualTarget = applyBus(rawTarget);
+              healedSet.add(actualTarget);
+              personalResults[id].push({
+                summary: `${cPlain(rawTarget)} 치료`,
+                text: `${cName(rawTarget)} 님을 치료했습니다.`,
+                plain: `${cPlain(rawTarget)} 님을 치료했습니다.`,
+                cls: 'log-citizen'
+              });
+            }
+          }
+        });
+
+        // -----------------------------------------------------------------
+        // 4단계: 대부 영입 권유 & 마피아 살해 명령 / 킬 판정
+        // -----------------------------------------------------------------
+        const deathsThisNight = new Set();
+        const roleChangeQueue = []; // { id, newRole }
+        const investigatedByHunter = {}; // actorId -> intendedTargetId (사냥꾼 추적용 원시 목적지)
+
+        // 실제 유효한 밤 능력을 사용한 플레이어의 원시 목적지 배열 기록 (버스 기사는 2명, 일반은 1명)
+        aliveIds.forEach(id => {
+          const p = players[id];
+          const act = actions[id];
+          if (!blockedSet.has(id) && canRoleActTonight(p.role, nightNum) && act && Array.isArray(act.targets) && act.targets.length > 0) {
+            if (p.role === 'busdriver' && act.targets.length === 2) {
+              investigatedByHunter[id] = [...act.targets];
+            } else {
+              investigatedByHunter[id] = [act.targets[0]];
+            }
+          }
+        });
+
+        // 4-1. 대부 영입 권유 처리
+        const godfatherId = aliveIds.find(id => players[id].role === 'godfather');
+        if (godfatherId) {
+          const gfAct = actions[godfatherId];
+          if (!blockedSet.has(godfatherId) && gfAct && gfAct.targets && gfAct.targets[0]) {
+            const rawTarget = gfAct.targets[0];
+            const actualTarget = applyBus(rawTarget);
+            const tPlayer = players[actualTarget];
+
+            if (tPlayer && tPlayer.alive) {
+              if (tPlayer.role === 'recruit') {
+                roleChangeQueue.push({ id: actualTarget, newRole: 'mafioso' });
+                personalResults[godfatherId].push({
+                  summary: `${cPlain(rawTarget)} 영입 시도`,
+                  text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
+                  plain: `${cPlain(actualTarget)} 영입 성공`,
+                  cls: 'log-mafia'
+                });
+                personalResults[actualTarget].push({
+                  summary: '조직 영입됨',
+                  text: '대부의 제안을 받아들여 <strong>마피아 일원</strong>이 되었습니다! 이제 밤마다 대부와 비밀 채팅 및 살해가 가능합니다.',
+                  plain: '대부에게 영입되어 마피아 일원으로 전직함',
+                  cls: 'log-mafia'
+                });
+              } else if (tPlayer.role === 'escort') {
+                roleChangeQueue.push({ id: actualTarget, newRole: 'consort' });
+                personalResults[godfatherId].push({
+                  summary: `${cPlain(rawTarget)} 영입 시도`,
+                  text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
+                  plain: `${cPlain(actualTarget)} 영입 성공`,
+                  cls: 'log-mafia'
+                });
+                personalResults[actualTarget].push({
+                  summary: '조직 영입됨',
+                  text: '대부의 제안을 받아들여 마피아 팀의 <strong>창부</strong>가 되었습니다!',
+                  plain: '대부에게 영입되어 창부로 전직함',
+                  cls: 'log-mafia'
+                });
+              } else if (tPlayer.role === 'police') {
+                personalResults[godfatherId].push({
+                  summary: `${cPlain(rawTarget)} 영입 시도`,
+                  text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
+                  plain: `${cPlain(actualTarget)} 영입 실패`,
+                  cls: 'log-system'
+                });
+                personalResults[actualTarget].push({
+                  summary: '대부 접촉 감지',
+                  text: `밤사이 ${cName(godfatherId)} 님이 당신을 영입하려 했습니다! 그 자는 마피아의 <strong>대부</strong>입니다!`,
+                  plain: `${cPlain(godfatherId)}가 대부임을 알아냄`,
+                  cls: 'log-mafia'
+                });
+              } else {
+                personalResults[godfatherId].push({
+                  summary: `${cPlain(rawTarget)} 영입 시도`,
+                  text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
+                  plain: `${cPlain(actualTarget)} 영입 실패`,
+                  cls: 'log-system'
+                });
+              }
+            }
+          }
+        }
+
+        // 4-2. 모든 살해 시도 처리 (마피아 일원, 연쇄살인마, 퇴역 군인)
+        const killAttempts = []; // { killerId, rawTarget }
+
+        // 마피아 일원 (팀 공유 1킬: 대부 살해 명령 최우선, 명령 없을 시 가장 마지막에 지목한 일원 1명만 실행)
+        const mafiosos = aliveIds.filter(id => players[id].role === 'mafioso');
+        const gfOrderValid = Boolean(godfatherId && !blockedSet.has(godfatherId) && data.mafiaOrder && players[data.mafiaOrder]?.alive);
+        if (gfOrderValid && mafiosos.length > 0) {
+          const executorId = mafiosos.find(id => !blockedSet.has(id)) || mafiosos[0];
+          investigatedByHunter[godfatherId] = [data.mafiaOrder];
+          mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
+          if (!blockedSet.has(executorId)) {
+            investigatedByHunter[executorId] = [data.mafiaOrder];
+            killAttempts.push({ killerId: executorId, rawTarget: data.mafiaOrder });
+          }
+        } else if (mafiosos.length > 0) {
+          // 가장 마지막으로 살해 대상을 지목한 일원의 타겟을 팀 공유 타겟으로 채택
+          let chosenPick = null;
+          mafiosos.forEach(mid => {
+            const act = actions[mid];
+            if (act && act.targets && act.targets[0] && players[act.targets[0]]?.alive) {
+              const ts = act.updatedAt || 0;
+              if (!chosenPick || ts >= chosenPick.updatedAt) {
+                chosenPick = { actorId: mid, targetId: act.targets[0], updatedAt: ts };
+              }
+            }
+          });
+          // 나머지 일원들의 개인 지목 기록은 초기화하고 실제 실행자만 추적 기록 유지
+          mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
+          if (chosenPick) {
+            const executorId = !blockedSet.has(chosenPick.actorId)
+              ? chosenPick.actorId
+              : (mafiosos.find(id => !blockedSet.has(id)) || chosenPick.actorId);
+            if (!blockedSet.has(executorId)) {
+              investigatedByHunter[executorId] = [chosenPick.targetId];
+              killAttempts.push({ killerId: executorId, rawTarget: chosenPick.targetId });
+            }
+          }
+        }
+
+        // 연쇄살인마
+        aliveIds.filter(id => players[id].role === 'serialkiller').forEach(skId => {
+          const act = actions[skId];
+          if (!blockedSet.has(skId) && act && act.targets && act.targets[0]) {
+            killAttempts.push({ killerId: skId, rawTarget: act.targets[0] });
+          }
+        });
+
+        // 퇴역 군인 (2밤, 5밤)
+        if (nightNum === 2 || nightNum === 5) {
+          aliveIds.filter(id => players[id].role === 'veteran').forEach(vetId => {
+            const act = actions[vetId];
+            if (!blockedSet.has(vetId) && act && act.targets && act.targets[0]) {
+              killAttempts.push({ killerId: vetId, rawTarget: act.targets[0] });
+            }
+          });
+        }
+
+        // 살해 판정 실행 (로드킬 + 대부 면역/정체교환 + 의사 치료)
+        killAttempts.forEach(({ killerId, rawTarget }) => {
+          const actualTarget = applyBus(rawTarget);
+          const killer = players[killerId];
+          const target = players[actualTarget];
+          if (!target || !target.alive) return;
+
+          // 로드킬 판정: 자신이 죽이러 간 대상과 자신이 버스를 타서 실제 대상이 본인이 된 경우
+          if (actualTarget === killerId) {
+            deathsThisNight.add(killerId);
+            personalResults[killerId].push({
+              summary: `${cPlain(rawTarget)} 공격`,
+              text: '치명적 사고! 공격 대상과 함께 버스에 타면서 <strong>로드킬</strong>로 사망했습니다!',
+              plain: '버스 위치 교환으로 인한 로드킬 사망',
+              cls: 'log-warning'
+            });
+            return;
+          }
+
+          // 대부 면역 판정: 대부는 밤에 절대 죽지 않으며 공격자와 대부가 서로의 정체를 알게 됨
+          if (target.role === 'godfather') {
+            personalResults[killerId].push({
+              summary: `${cPlain(rawTarget)} 공격`,
+              text: `${cName(actualTarget)} 님을 공격했으나 쓰러뜨릴 수 없었습니다! 대상은 마피아의 <strong>대부</strong>입니다!`,
+              plain: `${cPlain(actualTarget)} 공격 실패 -> 대상이 대부임을 확인`,
+              cls: 'log-mafia'
+            });
+            personalResults[actualTarget].push({
+              summary: '습격 방어',
+              text: `밤사이 ${cName(killerId)} 님이 당신을 암살하려 했습니다! 습격자의 정체는 <strong>${ROLES[killer.role].name}</strong>입니다!`,
+              plain: `${cPlain(killerId)} (${ROLES[killer.role].name})의 암살 시도를 방어함`,
+              cls: ROLES[killer.role].logClass
+            });
+            return;
+          }
+
+          // 의사 치료 체크
+          if (healedSet.has(actualTarget)) {
+            personalResults[killerId].push({
+              summary: `${cPlain(rawTarget)} 공격`,
+              text: `${cName(actualTarget)} 님을 공격했으나 누군가의 치료로 인해 살해에 실패했습니다.`,
+              plain: `${cPlain(actualTarget)} 살해 실패 (치료됨)`,
+              cls: 'log-system'
+            });
+            personalResults[actualTarget].push({
+              summary: '생존',
+              text: '밤사이 습격을 받았지만 의사의 치료 덕분에 목숨을 건졌습니다!',
+              plain: '습격을 받았으나 의사의 치료로 생존',
+              cls: 'log-citizen'
+            });
+            return;
+          }
+
+          // 살해 성공
+          deathsThisNight.add(actualTarget);
+          personalResults[killerId].push({
+            summary: `${cPlain(rawTarget)} 처단`,
+            text: `${cName(actualTarget)} 님을 성공적으로 살해했습니다.`,
+            plain: `${cPlain(actualTarget)} 살해 성공`,
+            cls: ROLES[killer.role].logClass
+          });
+        });
+
+        // -----------------------------------------------------------------
+        // 5단계: 정보 조사 정산 (경찰, 사냥꾼, 언더보스) - 모든 버스/차단 반영 후 계산
+        // -----------------------------------------------------------------
+        // 5-1. 경찰 조사
+        aliveIds.filter(id => players[id].role === 'police').forEach(polId => {
+          const act = actions[polId];
+          if (!blockedSet.has(polId) && act && act.targets && act.targets[0]) {
+            const rawTarget = act.targets[0];
+            const actualTarget = applyBus(rawTarget);
+            const tPlayer = players[actualTarget];
+            if (tPlayer) {
+              const tRole = tPlayer.role;
+              const tTeam = ROLES[tRole].team;
+              let verdict = '';
+              let cls = 'log-citizen';
+
+              if (tTeam === 'neutral') {
+                verdict = '정체가 의심스럽습니다.';
+                cls = 'log-neutral';
+              } else if (tRole === 'godfather' || tTeam === 'citizen') {
+                verdict = '시민입니다.';
+                cls = 'log-citizen';
+              } else {
+                // 마피아 일원, 창부, 언더보스
+                verdict = '마피아 일원입니다.';
+                cls = 'log-mafia';
+              }
+
+              personalResults[polId].push({
+                summary: `${cPlain(rawTarget)} 조사`,
+                text: `조사 결과: <strong>${verdict}</strong>`,
+                plain: `${cPlain(rawTarget)} 조사 -> ${verdict}`,
+                cls
+              });
+            }
+          }
+        });
+
+        // 5-2. 언더보스 조사 (정확한 직업명 확인)
+        aliveIds.filter(id => players[id].role === 'underboss').forEach(ubId => {
+          const act = actions[ubId];
+          if (!blockedSet.has(ubId) && act && act.targets && act.targets[0]) {
+            const rawTarget = act.targets[0];
+            const actualTarget = applyBus(rawTarget);
+            const tPlayer = players[actualTarget];
+            if (tPlayer) {
+              const rObj = ROLES[tPlayer.role];
+              personalResults[ubId].push({
+                summary: `${cPlain(rawTarget)} 정밀 조사`,
+                text: `조사 결과: 대상의 직업은 <strong>${rObj.name}</strong>입니다.`,
+                plain: `${cPlain(rawTarget)} 조사 -> 직업: ${rObj.name}`,
+                cls: rObj.logClass
+              });
+            }
+          }
+        });
+
+        // 5-3. 사냥꾼 추적 (버스 기사 추적 시 2명 모두 한 줄 출력 + 대부 영입 단독 시 행동 없음)
+        aliveIds.filter(id => players[id].role === 'hunter').forEach(hunId => {
+          const act = actions[hunId];
+          if (!blockedSet.has(hunId) && act && act.targets && act.targets[0]) {
+            const rawTarget = act.targets[0];
+            // 1) 사냥꾼의 조사 대상이 버스를 탔다면 버스 파트너를 추적
+            const trackedSubjectId = applyBus(rawTarget);
+            // 2) 대부가 영입만 하고 살해 명령을 안 내렸으면 행동 없음
+            let intendedDestList = investigatedByHunter[trackedSubjectId] || [];
+            if (players[trackedSubjectId]?.role === 'godfather') {
+              intendedDestList = (data.mafiaOrder && !blockedSet.has(trackedSubjectId)) ? [data.mafiaOrder] : [];
+            }
+
+            if (!intendedDestList || intendedDestList.length === 0) {
+              personalResults[hunId].push({
+                summary: `${cPlain(rawTarget)} 추적`,
+                text: `추적 결과: ${cName(trackedSubjectId)} 님은 밤사이 아무에게도 행동하지 않았습니다.`,
+                plain: `${cPlain(rawTarget)} 추적 -> 행동 없음`,
+                cls: 'log-citizen'
+              });
+            } else if (players[trackedSubjectId]?.role === 'busdriver' && intendedDestList.length === 2) {
+              // 버스 기사를 직접 추적한 경우 탑승자 2명을 한 줄로 표시
+              const [d1, d2] = intendedDestList;
+              personalResults[hunId].push({
+                summary: `${cPlain(rawTarget)} 추적`,
+                text: `추적 결과: <strong>${cName(trackedSubjectId)} → ${cName(d1)}, ${cName(d2)}</strong>`,
+                plain: `${cPlain(rawTarget)} 추적 -> ${cPlain(trackedSubjectId)} -> ${cPlain(d1)}, ${cPlain(d2)}`,
+                cls: 'log-citizen'
+              });
+            } else {
+              // 3) 추적된 인물이 지목한 목적지 역시 버스 교환 좌표를 기준으로 표시
+              const displayedDestId = applyBus(intendedDestList[0]);
+              personalResults[hunId].push({
+                summary: `${cPlain(rawTarget)} 추적`,
+                text: `추적 결과: <strong>${cName(trackedSubjectId)} → ${cName(displayedDestId)}</strong>`,
+                plain: `${cPlain(rawTarget)} 추적 -> ${cPlain(trackedSubjectId)} -> ${cPlain(displayedDestId)}`,
+                cls: 'log-citizen'
+              });
+            }
+          }
+        });
+
+        // -----------------------------------------------------------------
+        // 6단계: 사망 처리, 전직 적용, 개인 일지 저장 및 아침 브리핑 출력
+        // -----------------------------------------------------------------
+        roleChangeQueue.forEach(({ id, newRole }) => {
+          if (players[id]) players[id].role = newRole;
+        });
+
+        deathsThisNight.forEach(deadId => {
+          if (players[deadId]) players[deadId].alive = false;
+        });
+
+        // 개인 밤 일지 업데이트
+        aliveIds.forEach(id => {
+          const resList = personalResults[id];
+          if (resList && resList.length > 0) {
+            players[id].journal = players[id].journal || [];
+            resList.forEach(item => {
+              players[id].journal.push({
+                night: nightNum,
+                actionSummary: item.summary,
+                resultHtml: item.text,
+                plainText: item.plain,
+                cls: item.cls
+              });
+            });
+          }
+        });
+
+        const nextDay = nightNum + 1;
+        const newWeather = calculateWeather(Object.values(players));
+
+        logs.push({
+          time: now,
+          text: `━━━━━━━━━━━━━━━━━━━━`,
+          cls: 'log-system'
+        });
+        logs.push({
+          time: now + 1,
+          text: `${nextDay}번째 날 아침이 밝았습니다. 오늘의 날씨는 [${newWeather.icon} ${newWeather.name}] 입니다.`,
+          cls: 'log-system'
+        });
+
+        if (deathsThisNight.size === 0) {
+          logs.push({
+            time: now + 2,
+            text: '간밤에는 아무도 사망하지 않았습니다.',
+            cls: 'log-citizen'
+          });
+        } else {
+          deathsThisNight.forEach(deadId => {
+            logs.push({
+              time: now + 3,
+              text: `간밤에 ${formatPlayerBadge(players[deadId])} 님이 싸늘한 주검으로 발견되었습니다. (직업 비공개)`,
+              cls: 'log-warning'
+            });
+          });
+        }
+
+        const win = checkWinCondition(Object.values(players));
+        if (win) {
+          await db.ref('rooms/' + currentRoomCode).update({
+            phase: 'gameover',
+            dayCount: nextDay,
+            weather: newWeather,
+            players,
+            publicLogs: logs,
+            winner: win
+          });
+          return;
+        }
+
+        selectedTargets = [];
+        godfatherMode = 'recruit';
+
+        await db.ref('rooms/' + currentRoomCode).update({
+          phase: 'day',
+          dayCount: nextDay,
+          phaseEndTime: Date.now() + (data.settings.dayTime * 1000),
+          weather: newWeather,
+          players,
+          votes: {},
+          nightActions: {},
+          mafiaOrder: null,
+          publicLogs: logs
+        });
+      } finally {
+        isResolvingPhase = false;
+      }
+    }
+
+    async function returnToLobby() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      myPlayerId = realPlayerId;
+      resolvedPhaseKey = null;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const players = JSON.parse(JSON.stringify(currentRoomData.players));
+      Object.values(players).forEach(p => {
+        p.alive = true;
+        p.role = null;
+        p.journal = [];
+      });
+      await db.ref('rooms/' + currentRoomCode).update({
+        status: 'lobby',
+        phase: null,
+        dayCount: 1,
+        players,
+        votes: {},
+        nightActions: {},
+        mafiaOrder: null,
+        winner: null,
+        publicLogs: [],
+        chats: {}
+      });
+    }
+
+    /*************************************************************************
+     * 11. 직업 도감 모달 및 유틸리티
+     *************************************************************************/
+    function openRulesModal() {
+      document.getElementById('modalRules').classList.remove('hidden');
+    }
+    function closeRulesModal() {
+      document.getElementById('modalRules').classList.add('hidden');
+    }
+
+    function renderRulesModal() {
+      const box = document.getElementById('rulesModalContent');
+      const roleHtml = CONFIGURABLE_ROLE_KEYS.map(k => {
+        const r = ROLES[k];
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="font-black text-sm ${r.logClass}">${r.name}</div>
+            <p class="text-slate-200 leading-relaxed">${r.desc}</p>
+            <p class="text-[11px] text-amber-200/90 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 leading-relaxed">${r.example}</p>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="bg-indigo-950/40 border border-indigo-800/60 rounded-xl p-3 space-y-1.5">
+          <div class="font-black text-indigo-300 text-sm">핵심 시스템 규칙 (최대 16인 · 16색 지원)</div>
+          <p>• <strong>진영별 승리 조건:</strong> 시민 팀(마피아·중립 전멸) / 마피아 팀(중립 전멸 후 생존자 절반 이상, 1:1 동수 포함) / 중립 연쇄살인마(단독 생존 또는 시민과 1:1) / <strong>무승부</strong>(대부 1명 vs 연쇄살인마 1명 교착).</p>
+          <p>• <strong>낮 처형 투표:</strong> 최다 득표가 <strong>무효표</strong>보다 많을 때만 처형이 집행되며, 동률이거나 무효표가 더 많으면 아무도 처형되지 않습니다.</p>
+          <p>• <strong>사망자 직업 비공개:</strong> 낮 처형 및 밤 사망 모두 직업이 공개되지 않으며, 아침 날씨(맑음/흐림/약한 비/강한 비/약한 안개/짙은 안개/눈)로만 세력 균형을 추리합니다.</p>
+          <p>• <strong>밤 정산 우선순위:</strong> ① 기생·창부 차단(버스 위치교환 관통, 버스기사 차단 면역) → ② 버스기사 위치교환 → ③ 의사 치료 및 영입/살해(로드킬, 대부 방어) → ④ 경찰·사냥꾼·언더보스 조사.</p>
+        </div>
+        ${roleHtml}
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
