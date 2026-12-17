@@ -119,7 +119,13 @@
             <h3 class="font-bold text-sm text-white flex items-center gap-2">
               <i class="fa-solid fa-users text-indigo-400"></i> 참가자 (<span id="lobbyPlayerCount">0</span>/16명)
             </h3>
-            <div id="hostTestModeControls" class="hidden flex items-center gap-1.5">
+            <div id="hostTestModeControls" class="hidden flex flex-wrap items-center gap-1.5">
+              <button id="btnAddAi" onclick="addAiPlayer()" class="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg transition" title="자동으로 밤 능력·투표·기본 채팅을 수행하는 규칙 기반 AI 유저를 추가합니다">
+                <i class="fa-solid fa-microchip mr-1"></i>AI 추가
+              </button>
+              <button id="btnClearAi" onclick="clearAiPlayers()" class="hidden text-[11px] bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded-lg border border-emerald-700/60 transition">
+                AI 초기화
+              </button>
               <button id="btnToggleTestMode" onclick="toggleTestMode()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-2.5 py-1 rounded-lg border border-slate-700 transition">
                 <i class="fa-solid fa-flask mr-1 text-amber-400"></i>테스트 모드: OFF
               </button>
@@ -127,7 +133,7 @@
                 <i class="fa-solid fa-robot mr-1"></i>봇 추가
               </button>
               <button id="btnClearBots" onclick="clearTestBots()" class="hidden text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700">
-                초기화
+                봇 초기화
               </button>
             </div>
           </div>
@@ -410,14 +416,21 @@
     </div>
   </div>
 
-  <!-- 직업/규칙 도감 모달 -->
+  <!-- 직업/규칙 도감 모달 (목록 ↔ 상세 보기 지원) -->
   <div id="modalRules" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-        <h3 class="font-black text-base text-white"><i class="fa-solid fa-book text-emerald-400 mr-1.5"></i>직업 및 핵심 규칙 가이드</h3>
-        <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-700">
+        <div class="flex items-center gap-2.5">
+          <button id="btnRulesBack" onclick="backToRulesList()" class="hidden text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 px-3 py-1.5 rounded-lg border border-slate-600 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i> 목록으로
+          </button>
+          <h3 id="rulesModalTitle" class="font-black text-base sm:text-lg text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-book text-emerald-400"></i>직업 및 핵심 규칙 가이드
+          </h3>
+        </div>
+        <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white text-lg px-2 py-1" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="rulesModalContent" class="overflow-y-auto space-y-3 text-xs pr-2"></div>
+      <div id="rulesModalContent" class="overflow-y-auto space-y-3 text-sm pr-1.5 flex-1"></div>
     </div>
   </div>
 
@@ -452,7 +465,7 @@
       godfather: {
         id: 'godfather', name: '대부', team: 'mafia', logClass: 'log-mafia',
         summary: '밤 살해 면역 + 영입 권유 및 일원 살해 명령 + 경찰 조사 시 시민 판정',
-        desc: '마피아 수장입니다. 밤에는 절대 죽지 않으며(공격당하면 방어하고 공격자의 정체를 확인), 매일 밤 ① 영입 권유(신병→마피아 일원, 기생→창부, 경찰 지목 시 실패 및 정체 노출)와 ② 마피아 일원 살해 명령(생존 일원 있을 때)을 모두 내릴 수 있습니다. 경찰 조사 시 [시민입니다]로 뜨며, 영입만 하고 살해 명령을 내리지 않으면 사냥꾼 추적에도 [행동 없음]으로 뜹니다.',
+        desc: '마피아 수장입니다. 밤에는 절대 죽지 않으며 공격받으면 [밤사이 습격을 받았으나 살아남았습니다.]로만 표시됩니다(공격자도 대부 면역인지 의사 치료인지 알 수 없습니다). 매일 밤 ① 영입 권유(신병→마피아 일원, 기생→창부, 경찰 지목 시 실패 및 정체 노출)와 ② 마피아 일원 살해 명령(생존 일원 있을 때)을 모두 내릴 수 있습니다. 경찰 조사 시 [시민입니다]로 뜨며, 영입만 하고 살해 명령을 내리지 않으면 사냥꾼 추적에도 [행동 없음]으로 뜹니다.',
         example: '예시: 신병(빨강)을 영입하면 마피아 일원이 되고, 기생(파랑)을 영입하면 창부가 됩니다. 단, 경찰(노랑)을 영입하려 하면 실패하며 노랑에게 내 정체가 들킵니다. 내가 밤에 빨강을 영입하러 가더라도 살해 명령을 내리지 않았다면 사냥꾼이 나를 추적해도 "행동 없음"으로 뜹니다.'
       },
       underboss: {
@@ -489,7 +502,7 @@
         id: 'doctor', name: '의사', team: 'citizen', logClass: 'log-citizen',
         summary: '매일 밤 타인 1명 치료 (버스 스왑 시 자가 치료 가능)',
         desc: '매일 밤 타인 1명을 치료해 마피아·연쇄살인마·퇴역 군인의 살해로부터 보호합니다(버스 위치 교환 영향 받음). 본인을 직접 지목할 수는 없지만, 본인과 치료 대상이 함께 버스를 타면 결과적으로 자신을 치료하게 됩니다.',
-        example: '예시: 나 자신을 직접 찍을 순 없지만, 내가 남색을 치료하러 갈 때 버스 기사가 나와 남색을 태우면 위치가 바뀌어 결과적으로 나 자신을 치료하게 됩니다. 치료에 성공하면 대상은 습격에서 살아남습니다.'
+        example: '예시: 나 자신을 직접 찍을 순 없지만, 내가 남색을 치료하러 갈 때 버스 기사가 나와 남색을 태우면 위치가 바뀌어 결과적으로 나 자신을 치료하게 됩니다. 치료받은 대상이 공격받으면 [밤사이 습격을 받았으나 살아남았습니다.] 로그를 받게 됩니다.'
       },
       escort: {
         id: 'escort', name: '기생', team: 'citizen', logClass: 'log-citizen',
@@ -519,7 +532,7 @@
         id: 'serialkiller', name: '연쇄살인마', team: 'neutral', logClass: 'log-neutral',
         summary: '매일 밤 1명 살해 (단독 생존 또는 시민과 1:1 시 승리 / 대부와 1:1 시 무승부)',
         desc: '혼자서 모든 세력을 제거해야 하는 중립 살인마입니다. 매일 밤 대상 1명을 살해하며(버스 스왑 시 로드킬 주의), 대부는 밤에 죽일 수 없으니 낮 투표로 처형해야 합니다. 혼자 남거나 시민과 1:1이 되면 승리하고, 대부와 1:1로 남으면 무승부가 됩니다.',
-        example: '예시: 매일 밤 1명을 살해합니다. 대부를 밤에 공격하면 대부는 죽지 않고 서로의 정체를 알게 되므로 낮 투표로 몰아야 합니다. 생존자가 나와 시민 1명뿐이거나 나 혼자 남으면 승리하며, 대부와 1:1로 남으면 무승부가 됩니다.'
+        example: '예시: 매일 밤 1명을 살해합니다. 대부는 밤에 죽지 않지만 공격 실패 시 [살해하지 못했습니다.]로만 떠서 의사 치료인지 대부인지 추리해야 합니다. 생존자가 나와 시민 1명뿐이거나 나 혼자 남으면 승리하며, 대부와 1:1로 남으면 무승부가 됩니다.'
       }
     };
 
@@ -545,6 +558,7 @@
     let timerInterval = null;
     let isResolvingPhase = false;
     let resolvedPhaseKey = null;
+    let aiExecutedPhaseKey = null;
 
     // 밤 행동 임시 선택 상태 & 테스트 모드 상태
     let selectedTargets = [];
@@ -870,6 +884,8 @@
         <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
           <div>${formatPlayerBadge(p)}</div>
           <div class="flex items-center gap-1.5">
+            ${p.isAI ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-microchip mr-0.5"></i>AI</span>' : ''}
+            ${p.isBot ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30"><i class="fa-solid fa-robot mr-0.5"></i>봇</span>' : ''}
             ${p.id === data.hostId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">방장</span>' : ''}
             ${p.id === myPlayerId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">나</span>' : ''}
           </div>
@@ -891,12 +907,14 @@
         `;
       }).join('');
 
-      // 방장 전용 테스트 모드 토글 UI 동기화
+      // 방장 전용 AI & 테스트 모드 토글 UI 동기화
       const hasBots = players.some(p => p.isBot);
+      const hasAi = players.some(p => p.isAI);
       if (hasBots && !isTestModeEnabled) isTestModeEnabled = true;
       const hostTestControls = document.getElementById('hostTestModeControls');
       hostTestControls.classList.toggle('hidden', !isHost);
       if (isHost) {
+        document.getElementById('btnClearAi').classList.toggle('hidden', !hasAi);
         const btnToggle = document.getElementById('btnToggleTestMode');
         btnToggle.innerHTML = isTestModeEnabled
           ? '<i class="fa-solid fa-flask mr-1 text-amber-300"></i>테스트 모드: ON'
@@ -997,6 +1015,46 @@
       const cur = rolesObj[roleKey] || 0;
       const next = Math.max(0, Math.min(5, cur + delta));
       await db.ref(`rooms/${currentRoomCode}/settings/roles/${roleKey}`).set(next);
+    }
+
+    const AI_NAMES_POOL = [
+      '알파', '베타', '감마', '델타', '민수', '지영', '현우', '서연',
+      '도윤', '하은', '지훈', '수빈', '예진', '태양', '하늘', '구름'
+    ];
+
+    async function addAiPlayer() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      const players = Object.values(currentRoomData.players || {});
+      if (players.length >= 16) return alert('최대 16명까지 추가할 수 있습니다.');
+
+      const usedColors = players.map(p => p.color);
+      const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
+      const aiCount = players.filter(p => p.isAI).length;
+      const usedNames = players.map(p => p.name);
+      const chosenName = AI_NAMES_POOL.find(n => !usedNames.includes('AI_' + n)) || `AI${aiCount + 1}`;
+      const aiId = 'ai_' + Math.random().toString(36).substring(2, 8);
+
+      await db.ref(`rooms/${currentRoomCode}/players/${aiId}`).set({
+        id: aiId,
+        name: `AI_${chosenName}`,
+        color: availColor.id,
+        alive: true,
+        role: null,
+        journal: [],
+        isAI: true
+      });
+    }
+
+    async function clearAiPlayers() {
+      if (currentRoomData.hostId !== realPlayerId) return;
+      const players = currentRoomData.players || {};
+      const updates = {};
+      Object.values(players).forEach(p => {
+        if (p.isAI) updates[`players/${p.id}`] = null;
+      });
+      if (Object.keys(updates).length > 0) {
+        await db.ref('rooms/' + currentRoomCode).update(updates);
+      }
     }
 
     async function toggleTestMode() {
@@ -1124,6 +1182,7 @@
       const weather = calculateWeather(Object.values(updatedPlayers));
       const now = Date.now();
       resolvedPhaseKey = null;
+      aiExecutedPhaseKey = null;
 
       await db.ref('rooms/' + currentRoomCode).update({
         status: 'playing',
@@ -1381,6 +1440,229 @@
 
       // 타이머 동기화
       startClientTimer();
+
+      // 방장 전용 규칙 기반 AI 자동 행동 트리거
+      if (isHost && (data.phase === 'day' || data.phase === 'night')) {
+        const aiPhaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
+        if (aiExecutedPhaseKey !== aiPhaseKey && players.some(p => p.isAI && p.alive)) {
+          aiExecutedPhaseKey = aiPhaseKey;
+          scheduleRuleBasedAiActions(data, aiPhaseKey);
+        }
+      }
+    }
+
+    function pickRandom(arr) {
+      if (!arr || arr.length === 0) return null;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function getAiKnownTargetsFromJournal(aiPlayer, playersMap) {
+      const suspicious = [];
+      const investigatedColors = new Set();
+      const journal = aiPlayer.journal || [];
+      journal.forEach(entry => {
+        const txt = entry.plainText || '';
+        const match = txt.match(/\(([^)]+)\)/);
+        if (match && match[1]) {
+          investigatedColors.add(match[1]);
+        }
+        if (txt.includes('마피아 일원입니다') || txt.includes('정체가 의심스럽습니다') || txt.includes('대부임을 알아냄')) {
+          if (match && match[1]) {
+            const target = Object.values(playersMap).find(p => p.alive && getColorObj(p.color).name === match[1]);
+            if (target && target.id !== aiPlayer.id && !suspicious.includes(target.id)) {
+              suspicious.push(target.id);
+            }
+          }
+        }
+      });
+      return { suspicious, investigatedColors };
+    }
+
+    function scheduleRuleBasedAiActions(snapshotData, phaseKey) {
+      const roomCodeAtSchedule = currentRoomCode;
+      const aliveAis = Object.values(snapshotData.players || {}).filter(p => p.isAI && p.alive);
+      if (aliveAis.length === 0) return;
+
+      aliveAis.forEach((ai, idx) => {
+        const delayMs = snapshotData.phase === 'night'
+          ? 1200 + (idx * 700) + Math.floor(Math.random() * 800)
+          : 2500 + (idx * 1600) + Math.floor(Math.random() * 1800);
+
+        setTimeout(async () => {
+          const live = currentRoomData;
+          if (!live || currentRoomCode !== roomCodeAtSchedule || live.status !== 'playing') return;
+          if (live.hostId !== realPlayerId) return;
+          const curPhaseKey = `${live.dayCount}_${live.phase}_${live.phaseEndTime}`;
+          if (curPhaseKey !== phaseKey) return;
+
+          const liveAi = live.players && live.players[ai.id];
+          if (!liveAi || !liveAi.alive) return;
+
+          if (live.phase === 'night') {
+            await performAiNightAction(live, liveAi);
+          } else if (live.phase === 'day') {
+            await performAiDayAction(live, liveAi);
+          }
+        }, delayMs);
+      });
+    }
+
+    async function performAiNightAction(data, ai) {
+      const players = Object.values(data.players || {});
+      const role = ai.role;
+      const team = ROLES[role]?.team;
+      const { investigatedColors } = getAiKnownTargetsFromJournal(ai, data.players);
+
+      // 마피아 비밀 채팅 (밤에 가끔 짧은 한마디)
+      if (team === 'mafia' && Math.random() < 0.35) {
+        const nonMafiaAlive = players.filter(p => p.alive && ROLES[p.role]?.team !== 'mafia');
+        const pick = pickRandom(nonMafiaAlive);
+        const lines = pick
+          ? [
+              `(${getColorObj(pick.color).name})님 한번 노려볼까요?`,
+              '다들 들키지 않게 조심합시다.',
+              `오늘 밤은 (${getColorObj(pick.color).name})님 어때요?`
+            ]
+          : ['조심해서 움직입시다.'];
+        await db.ref(`rooms/${currentRoomCode}/chats/mafia`).push({
+          senderId: ai.id,
+          text: pickRandom(lines),
+          time: Date.now()
+        });
+      }
+
+      if (!canRoleActTonight(role, data.dayCount)) return;
+
+      const othersAlive = players.filter(p => p.alive && p.id !== ai.id);
+      const nonMafiaAlive = othersAlive.filter(p => ROLES[p.role]?.team !== 'mafia');
+      const uninvestigated = othersAlive.filter(p => !investigatedColors.has(getColorObj(p.color).name));
+
+      if (role === 'godfather') {
+        const recruitPool = othersAlive.filter(p => ROLES[p.role]?.team !== 'mafia');
+        const recruitTarget = pickRandom(recruitPool);
+        const updates = {};
+        if (recruitTarget) {
+          updates[`nightActions/${ai.id}`] = { role, targets: [recruitTarget.id], updatedAt: Date.now() };
+        }
+        const hasAliveMafioso = players.some(p => p.alive && p.role === 'mafioso');
+        if (hasAliveMafioso) {
+          const killTarget = pickRandom(nonMafiaAlive);
+          if (killTarget) updates['mafiaOrder'] = killTarget.id;
+        }
+        if (Object.keys(updates).length > 0) {
+          await db.ref('rooms/' + currentRoomCode).update(updates);
+        }
+        return;
+      }
+
+      if (role === 'mafioso') {
+        if (data.mafiaOrder && data.players[data.mafiaOrder]?.alive) return;
+        const target = pickRandom(nonMafiaAlive);
+        if (target) {
+          await db.ref(`rooms/${currentRoomCode}/nightActions/${ai.id}`).set({
+            role, targets: [target.id], updatedAt: Date.now()
+          });
+        }
+        return;
+      }
+
+      if (role === 'busdriver') {
+        if (othersAlive.length < 2) return;
+        const shuffled = [...othersAlive].sort(() => Math.random() - 0.5);
+        await db.ref(`rooms/${currentRoomCode}/nightActions/${ai.id}`).set({
+          role, targets: [shuffled[0].id, shuffled[1].id], updatedAt: Date.now()
+        });
+        return;
+      }
+
+      let pool = othersAlive;
+      if (role === 'underboss' || role === 'consort') {
+        pool = nonMafiaAlive.length > 0 ? nonMafiaAlive : othersAlive;
+      } else if (role === 'police' || role === 'hunter') {
+        pool = uninvestigated.length > 0 ? uninvestigated : othersAlive;
+      }
+
+      const chosen = pickRandom(pool);
+      if (chosen) {
+        await db.ref(`rooms/${currentRoomCode}/nightActions/${ai.id}`).set({
+          role, targets: [chosen.id], updatedAt: Date.now()
+        });
+      }
+    }
+
+    async function performAiDayAction(data, ai) {
+      const players = Object.values(data.players || {});
+      const role = ai.role;
+      const team = ROLES[role]?.team;
+      const othersAlive = players.filter(p => p.alive && p.id !== ai.id);
+      if (othersAlive.length === 0) return;
+
+      const { suspicious } = getAiKnownTargetsFromJournal(ai, data.players);
+
+      // 1. 낮 전체 채팅 (자연스러운 상황별 짧은 멘트)
+      let chatText = null;
+      if (data.dayCount === 1) {
+        if (Math.random() < 0.45) {
+          chatText = pickRandom([
+            '안녕하세요! 첫날이니까 일단 정보 좀 모아봅시다.',
+            '오늘 날씨 체크하고 조심해서 갑시다.',
+            '다들 조용하시네요~ 특이사항 있으신 분?'
+          ]);
+        }
+      } else {
+        if (role === 'police' && suspicious.length > 0) {
+          const targetObj = data.players[suspicious[0]];
+          if (targetObj && targetObj.alive) {
+            chatText = `저 경찰인데 어젯밤 (${getColorObj(targetObj.color).name})님 조사했더니 이상하게 나왔습니다! 투표 부탁드려요.`;
+          }
+        } else if (Math.random() < 0.5) {
+          const pubLogs = data.publicLogs || [];
+          const recentNoDeath = pubLogs.slice(-3).some(l => l.text && l.text.includes('아무도 사망하지 않았습니다'));
+          const wName = data.weather?.name || '';
+          const candidatePool = [];
+          if (recentNoDeath) candidatePool.push('간밤에 아무도 안 죽었네요! 의사가 잘 막았나 봐요.');
+          if (wName.includes('비')) candidatePool.push(`오늘 날씨가 ${wName}네요... 마피아가 아직 건재한가 봅니다.`);
+          if (wName.includes('안개')) candidatePool.push('안개가 꼈네요. 연쇄살인마 조심합시다.');
+          if (wName.includes('맑음')) candidatePool.push('날씨가 맑네요! 조금만 더 추리하면 잡을 수 있겠어요.');
+          const talkTarget = team === 'mafia'
+            ? pickRandom(othersAlive.filter(p => ROLES[p.role]?.team !== 'mafia'))
+            : pickRandom(othersAlive);
+          if (talkTarget) {
+            candidatePool.push(`(${getColorObj(talkTarget.color).name})님 어떻게 생각하세요?`);
+          }
+          candidatePool.push('혹시 조사 결과나 특이사항 있으신 분 계신가요?');
+          chatText = pickRandom(candidatePool);
+        }
+      }
+
+      if (chatText) {
+        await db.ref(`rooms/${currentRoomCode}/chats/all`).push({
+          senderId: ai.id,
+          text: chatText,
+          time: Date.now()
+        });
+      }
+
+      // 2. 낮 처형 투표 (근거 우선 -> 진영 회피 -> 랜덤/무효표)
+      let voteTarget = null;
+      if (role === 'police' && suspicious.length > 0) {
+        voteTarget = suspicious[0];
+      } else {
+        const invalidChance = data.dayCount === 1 ? 0.35 : 0.15;
+        if (Math.random() < invalidChance) {
+          voteTarget = '__INVALID__';
+        } else {
+          const votePool = team === 'mafia'
+            ? othersAlive.filter(p => ROLES[p.role]?.team !== 'mafia')
+            : othersAlive;
+          const picked = pickRandom(votePool.length > 0 ? votePool : othersAlive);
+          voteTarget = picked ? picked.id : '__INVALID__';
+        }
+      }
+
+      if (voteTarget) {
+        await db.ref(`rooms/${currentRoomCode}/votes/${ai.id}`).set(voteTarget);
+      }
     }
 
     function toggleMyRoleDesc() {
@@ -2284,7 +2566,7 @@
           });
         }
 
-        // 살해 판정 실행 (로드킬 + 대부 면역/정체교환 + 의사 치료)
+        // 살해 판정 실행 (로드킬 + 대부 면역/의사 치료 통합 비공개)
         killAttempts.forEach(({ killerId, rawTarget }) => {
           const actualTarget = applyBus(rawTarget);
           const killer = players[killerId];
@@ -2303,36 +2585,19 @@
             return;
           }
 
-          // 대부 면역 판정: 대부는 밤에 절대 죽지 않으며 공격자와 대부가 서로의 정체를 알게 됨
-          if (target.role === 'godfather') {
+          // 대부 면역 또는 의사 치료 판정 (공격자·피격자 모두 생존 이유와 공격자 정체를 알 수 없음)
+          if (target.role === 'godfather' || healedSet.has(actualTarget)) {
             personalResults[killerId].push({
               summary: `${cPlain(rawTarget)} 공격`,
-              text: `${cName(actualTarget)} 님을 공격했으나 쓰러뜨릴 수 없었습니다! 대상은 마피아의 <strong>대부</strong>입니다!`,
-              plain: `${cPlain(actualTarget)} 공격 실패 -> 대상이 대부임을 확인`,
-              cls: 'log-mafia'
-            });
-            personalResults[actualTarget].push({
-              summary: '습격 방어',
-              text: `밤사이 ${cName(killerId)} 님이 당신을 암살하려 했습니다! 습격자의 정체는 <strong>${ROLES[killer.role].name}</strong>입니다!`,
-              plain: `${cPlain(killerId)} (${ROLES[killer.role].name})의 암살 시도를 방어함`,
-              cls: ROLES[killer.role].logClass
-            });
-            return;
-          }
-
-          // 의사 치료 체크
-          if (healedSet.has(actualTarget)) {
-            personalResults[killerId].push({
-              summary: `${cPlain(rawTarget)} 공격`,
-              text: `${cName(actualTarget)} 님을 공격했으나 누군가의 치료로 인해 살해에 실패했습니다.`,
-              plain: `${cPlain(actualTarget)} 살해 실패 (치료됨)`,
+              text: `${cName(actualTarget)} 님을 살해하지 못했습니다.`,
+              plain: `${cPlain(actualTarget)} 님을 살해하지 못했습니다.`,
               cls: 'log-system'
             });
             personalResults[actualTarget].push({
               summary: '생존',
-              text: '밤사이 습격을 받았지만 의사의 치료 덕분에 목숨을 건졌습니다!',
-              plain: '습격을 받았으나 의사의 치료로 생존',
-              cls: 'log-citizen'
+              text: '밤사이 습격을 받았으나 살아남았습니다.',
+              plain: '밤사이 습격을 받았으나 살아남았습니다.',
+              cls: 'log-warning'
             });
             return;
           }
@@ -2540,6 +2805,7 @@
       if (currentRoomData.hostId !== realPlayerId) return;
       myPlayerId = realPlayerId;
       resolvedPhaseKey = null;
+      aiExecutedPhaseKey = null;
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       const players = JSON.parse(JSON.stringify(currentRoomData.players));
       Object.values(players).forEach(p => {
@@ -2562,9 +2828,209 @@
     }
 
     /*************************************************************************
-     * 11. 직업 도감 모달 및 유틸리티
+     * 11. 직업 도감 모달 (목록 ↔ 상세 보기 + 구체적 시나리오 예시)
      *************************************************************************/
+    const ROLE_SCENARIOS = {
+      godfather: [
+        {
+          title: '상황 1: 신병·기생 영입 성공',
+          desc: '밤에 신병(빨강)을 영입 권유하면 마피아 일원으로, 기생(파랑)을 영입 권유하면 창부로 전직합니다. 영입과 별개로 살아있는 마피아 일원에게 살해 명령도 함께 내릴 수 있습니다.',
+          log: '대부: "(빨강) 님 영입에 성공했습니다!" / 대상: "대부의 제안을 받아들여 마피아 일원이 되었습니다!"'
+        },
+        {
+          title: '상황 2: 경찰 영입 시도 시 역노출',
+          desc: '경찰(노랑)을 영입 대상으로 지목하면 영입에 실패하고, 노랑에게 내가 대부라는 사실이 노출됩니다.',
+          log: '대부: "(노랑) 님 영입에 실패했습니다." / 경찰: "밤사이 (대부색) 님이 당신을 영입하려 했습니다! 그 자는 마피아의 대부입니다!"'
+        },
+        {
+          title: '상황 3: 밤에 공격받았을 때 (면역)',
+          desc: '연쇄살인마나 퇴역 군인이 대부를 공격해도 죽지 않습니다. 공격자는 대부 면역인지 의사 치료인지 구분할 수 없으며, 대부도 공격자 정체를 알 수 없습니다.',
+          log: '공격자: "(대부색) 님을 살해하지 못했습니다." / 대부: "밤사이 습격을 받았으나 살아남았습니다."'
+        },
+        {
+          title: '상황 4: 사냥꾼의 추적 & 경찰 조사',
+          desc: '경찰이 대부를 조사해도 시민으로 뜹니다. 또한 영입만 하고 살해 명령을 내리지 않으면 사냥꾼 추적에도 행동 없음으로 뜹니다.',
+          log: '경찰 조사: "시민입니다." / 사냥꾼 추적: "밤사이 아무에게도 행동하지 않았습니다."'
+        }
+      ],
+      underboss: [
+        {
+          title: '상황 1: 정확한 직업 조사',
+          desc: '매일 밤 1명을 지목해 그 사람의 정확한 직업명(예: 의사, 사냥꾼, 연쇄살인마)을 확인합니다.',
+          log: '언더보스: "조사 결과: 대상의 직업은 의사입니다."'
+        },
+        {
+          title: '상황 2: 버스 기사 위치 교환 영향',
+          desc: '초록을 조사했는데 버스 기사가 초록과 분홍을 태웠다면, 위치가 바뀐 분홍의 직업이 조사됩니다.',
+          log: '초록 대신 실제 위치의 분홍 직업명이 표시됩니다.'
+        },
+        {
+          title: '상황 3: 대부 처형 시 자동 승격',
+          desc: '기존 대부가 낮 투표로 처형되면 다음 날부터 자동으로 새로운 대부로 승격됩니다(기존 조사 능력은 잃고 대부 능력을 이어받습니다).',
+          log: '언더보스 일지: "기존 대부가 처형되어 당신이 새로운 대부로 승격되었습니다!"'
+        }
+      ],
+      mafioso: [
+        {
+          title: '상황 1: 팀 공유 1킬 & 대부 명령 우선',
+          desc: '마피아 일원이 여러 명이어도 한 밤에 1명만 공격할 수 있습니다. 대부가 살해 명령을 내리면 최우선 적용되며, 명령이 없으면 가장 늦게 지목한 일원의 대상이 공격됩니다.',
+          log: '성공 시: "(색깔) 님을 성공적으로 살해했습니다."'
+        },
+        {
+          title: '상황 2: 의사 치료·대부 면역으로 실패',
+          desc: '공격 대상이 의사의 치료를 받았거나 대부(또는 차단 등)로 막히면 이유와 무관하게 살해 실패 메시지만 뜹니다.',
+          log: '일원: "(색깔) 님을 살해하지 못했습니다." / 생존자: "밤사이 습격을 받았으나 살아남았습니다."'
+        },
+        {
+          title: '상황 3: 버스 위치 교환으로 인한 로드킬',
+          desc: '내가 하늘을 죽이러 갔는데 버스 기사가 나와 하늘을 태우면, 위치가 바뀌어 내가 나 자신을 공격하게 되어 로드킬로 사망합니다.',
+          log: '일원: "치명적 사고! 공격 대상과 함께 버스에 타면서 로드킬로 사망했습니다!"'
+        }
+      ],
+      consort: [
+        {
+          title: '상황 1: 버스 위치 교환 관통 차단',
+          desc: '의사(갈색)를 지목했는데 버스 기사가 갈색과 다른 사람을 바꿔놓았어도, 위치 교환을 무시하고 원래 지목한 갈색의 능력을 정확히 무효화합니다.',
+          log: '창부: "(갈색)의 밤 능력을 성공적으로 무효화했습니다." / 대상: "누군가의 유혹에 빠져 오늘 밤 능력을 사용할 수 없었습니다!"'
+        },
+        {
+          title: '상황 2: 버스 기사 본인은 차단 불가',
+          desc: '버스 기사는 차단 면역입니다. 버스 기사를 지목하면 능력은 막히지 않지만 대상이 버스 기사임을 알게 됩니다.',
+          log: '창부: "(색깔)에게 능력을 사용했으나 통하지 않았습니다! 대상은 버스 기사입니다."'
+        }
+      ],
+      police: [
+        {
+          title: '상황 1: 진영별 판정 결과',
+          desc: '시민 팀과 마피아 [대부]는 시민으로, 나머지 마피아(언더보스·일원·창부)는 마피아 일원으로, 중립 연쇄살인마는 정체가 의심스러움으로 뜹니다.',
+          log: '"시민입니다." / "마피아 일원입니다." / "정체가 의심스럽습니다."'
+        },
+        {
+          title: '상황 2: 대부 영입 대상이 되었을 때',
+          desc: '대부가 밤에 나를 영입하려고 지목하면 영입이 실패하고 즉시 대부의 색상을 알게 됩니다.',
+          log: '경찰: "밤사이 (대부색) 님이 당신을 영입하려 했습니다! 그 자는 마피아의 대부입니다!"'
+        },
+        {
+          title: '상황 3: 버스 위치 교환 영향',
+          desc: '조사하려는 대상이 버스를 탔다면, 실제로는 위치가 바뀐 파트너의 진영 결과가 출력됩니다.',
+          log: '버스 탑승 여부는 조사자(경찰)에게 별도로 알려주지 않으므로 아침 대화로 조합해야 합니다.'
+        }
+      ],
+      hunter: [
+        {
+          title: '상황 1: 기본 행동 목적지 추적',
+          desc: '밤에 주황을 추적했는데 주황이 보라에게 능력을 썼다면 주황의 이동 경로가 표시됩니다.',
+          log: '사냥꾼: "추적 결과: (주황) → (보라)"'
+        },
+        {
+          title: '상황 2: 버스 기사 직접 추적',
+          desc: '버스 기사(분홍)를 직접 추적하면 태운 두 명 모두 한 줄에 표시되어 버스 기사임을 바로 파악할 수 있습니다.',
+          log: '사냥꾼: "추적 결과: (분홍) → (A색), (B색)"'
+        },
+        {
+          title: '상황 3: 대부 추적 시 주의',
+          desc: '대부가 영입만 하고 살해 명령을 내리지 않았다면 추적 결과에 행동 없음으로 뜹니다.',
+          log: '사냥꾼: "추적 결과: (대부색) 님은 밤사이 아무에게도 행동하지 않았습니다."'
+        }
+      ],
+      doctor: [
+        {
+          title: '상황 1: 타인 치료 성공',
+          desc: '치료한 대상이 그날 밤 마피아·연쇄살인마·퇴역 군인의 공격을 받으면 죽지 않고 살아남습니다.',
+          log: '대상: "밤사이 습격을 받았으나 살아남았습니다." / 공격자: "(색깔) 님을 살해하지 못했습니다."'
+        },
+        {
+          title: '상황 2: 버스 위치 교환으로 자가 치료',
+          desc: '본인을 직접 지목할 수는 없지만, 내가 남색을 치료하러 갈 때 버스 기사가 나와 남색을 태우면 위치가 바뀌어 결과적으로 나 자신을 치료하게 됩니다.',
+          log: '일지에는 원래 지목한 대상 치료 로그와 함께 버스 탑승 로그가 남습니다.'
+        },
+        {
+          title: '상황 3: 치료 이유 비공개',
+          desc: '치료가 실제로 공격을 막았는지 의사에게는 별도로 알려주지 않으며, 당사자가 아침에 살아남은 로그로 알 수 있습니다.',
+          log: '의사: "(색깔) 님을 치료했습니다."'
+        }
+      ],
+      escort: [
+        {
+          title: '상황 1: 버스 교환 관통 차단',
+          desc: '연쇄살인마(연두)를 차단하면 연두가 버스를 탔더라도 무시하고 그날 밤 살해를 정확히 막아냅니다. 대부를 차단하면 영입과 살해 명령이 모두 무효화됩니다.',
+          log: '기생: "(연두)의 밤 능력을 성공적으로 무효화했습니다."'
+        },
+        {
+          title: '상황 2: 버스 기사 지목 시 정체 확인',
+          desc: '버스 기사는 차단에 면역이라 능력을 막을 수 없는 대신, 대상이 버스 기사임을 확신할 수 있습니다.',
+          log: '기생: "(민트)에게 능력을 사용했으나 통하지 않았습니다! 대상은 버스 기사입니다."'
+        },
+        {
+          title: '상황 3: 대부에게 영입당했을 때',
+          desc: '대부가 나를 영입 대상으로 지목하면 마피아 팀의 [창부]로 전직하게 됩니다.',
+          log: '기생: "대부의 제안을 받아들여 마피아 팀의 창부가 되었습니다!"'
+        }
+      ],
+      busdriver: [
+        {
+          title: '상황 1: 기본 위치 교환',
+          desc: '빨강과 파랑을 태우면 그날 밤 빨강에게 들어올 공격·조사·치료가 파랑에게 대신 들어가고, 파랑에게 들어올 행동은 빨강에게 들어갑니다.',
+          log: '탑승한 빨강·파랑: "밤사이 버스 기사의 버스를 타고 다른 곳으로 이동했습니다!"'
+        },
+        {
+          title: '상황 2: 차단 면역',
+          desc: '기생이나 창부가 나를 지목해도 운행은 정상적으로 진행됩니다. 단, 기생·창부는 대상이 버스 기사임을 알게 됩니다.',
+          log: '기생/창부: "(버스기사색)에게 능력을 사용했으나 통하지 않았습니다! 대상은 버스 기사입니다."'
+        },
+        {
+          title: '상황 3: 로드킬 유도',
+          desc: '마피아 일원(초록)이 노랑을 죽이러 갔는데 초록과 노랑을 태우면, 초록이 자기 자신을 공격하게 되어 로드킬로 사망합니다.',
+          log: '공격자: "치명적 사고! 공격 대상과 함께 버스에 타면서 로드킬로 사망했습니다!"'
+        }
+      ],
+      veteran: [
+        {
+          title: '상황 1: 2번째 밤·5번째 밤 한정 공격',
+          desc: '1·3·4번째 밤에는 능력이 잠겨 있으며, 오직 2번째 밤과 5번째 밤에만 1명을 공격할 수 있습니다.',
+          log: '성공: "(색깔) 님을 성공적으로 살해했습니다." / 실패: "(색깔) 님을 살해하지 못했습니다."'
+        },
+        {
+          title: '상황 2: 로드킬 주의',
+          desc: '공격하려는 대상과 내가 함께 버스를 타면 위치가 바뀌어 내가 나 자신을 공격하고 사망합니다.',
+          log: '퇴역 군인: "치명적 사고! 공격 대상과 함께 버스에 타면서 로드킬로 사망했습니다!"'
+        }
+      ],
+      recruit: [
+        {
+          title: '상황 1: 평소에는 능력 없음',
+          desc: '밤에 사용할 수 있는 능력이 없으므로 낮 토론과 투표, 개인 메모를 통해 추리에 집중합니다.',
+          log: '밤 행동 패널: "신병은 밤에 사용할 수 있는 능력이 없습니다. 대부의 영입을 기다리세요."'
+        },
+        {
+          title: '상황 2: 대부에게 영입 시 전직',
+          desc: '대부가 나를 영입 대상으로 지목하면 즉시 마피아 팀의 [마피아 일원]으로 전직하여 다음 날부터 마피아 비밀 채팅과 살해에 합류합니다.',
+          log: '신병: "대부의 제안을 받아들여 마피아 일원이 되었습니다!"'
+        }
+      ],
+      serialkiller: [
+        {
+          title: '상황 1: 대부·의사 치료 공격 실패',
+          desc: '대부는 밤에 죽일 수 없으며 의사가 치료한 대상도 죽지 않습니다. 실패 시 둘 중 어느 쪽인지 구분되지 않아 낮 토론으로 추리해야 합니다.',
+          log: '연쇄살인마: "(색깔) 님을 살해하지 못했습니다."'
+        },
+        {
+          title: '상황 2: 버스 스왑 로드킬 주의',
+          desc: '내가 죽이러 간 대상과 내가 함께 버스를 타면 나 자신을 공격해 로드킬로 사망합니다.',
+          log: '연쇄살인마: "치명적 사고! 공격 대상과 함께 버스에 타면서 로드킬로 사망했습니다!"'
+        },
+        {
+          title: '상황 3: 승리 및 무승부 조건',
+          desc: '마피아가 전멸한 상태에서 혼자 남거나 시민과 1:1이 되면 승리합니다. 만약 대부와 단둘이 1:1로 남으면 무승부가 됩니다.',
+          log: '대부 1명 vs 연쇄살인마 1명 교착 시: "무승부 (교착 상태)"'
+        }
+      ]
+    };
+
+    let rulesModalScrollPos = 0;
+
     function openRulesModal() {
+      renderRulesList();
       document.getElementById('modalRules').classList.remove('hidden');
     }
     function closeRulesModal() {
@@ -2572,28 +3038,124 @@
     }
 
     function renderRulesModal() {
+      renderRulesList();
+    }
+
+    function renderRulesList() {
       const box = document.getElementById('rulesModalContent');
-      const roleHtml = CONFIGURABLE_ROLE_KEYS.map(k => {
+      document.getElementById('btnRulesBack').classList.add('hidden');
+      document.getElementById('rulesModalTitle').innerHTML = '<i class="fa-solid fa-book text-emerald-400"></i>직업 및 핵심 규칙 가이드';
+
+      const roleCardsHtml = CONFIGURABLE_ROLE_KEYS.map(k => {
         const r = ROLES[k];
+        const teamLabel = r.team === 'mafia' ? '마피아' : r.team === 'neutral' ? '중립' : '시민';
+        const badgeCls = r.team === 'mafia'
+          ? 'bg-rose-950 text-rose-300 border-rose-700'
+          : r.team === 'neutral'
+            ? 'bg-pink-950 text-pink-300 border-pink-700'
+            : 'bg-emerald-950 text-emerald-300 border-emerald-700';
+        const borderHover = r.team === 'mafia'
+          ? 'hover:border-rose-500/70'
+          : r.team === 'neutral'
+            ? 'hover:border-pink-500/70'
+            : 'hover:border-emerald-500/70';
+
         return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-            <div class="font-black text-sm ${r.logClass}">${r.name}</div>
-            <p class="text-slate-200 leading-relaxed">${r.desc}</p>
-            <p class="text-[11px] text-amber-200/90 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 leading-relaxed">${r.example}</p>
-          </div>
+          <button type="button" onclick="openRoleDetail('${k}')"
+            class="w-full text-left bg-slate-950/90 border border-slate-700/80 ${borderHover} hover:bg-slate-800/80 rounded-xl p-3.5 transition flex items-center justify-between gap-3 group">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded border ${badgeCls}">${teamLabel}</span>
+                <span class="font-black text-base ${r.logClass}">${r.name}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${r.summary}</p>
+            </div>
+            <span class="text-slate-500 group-hover:text-white text-xs font-bold shrink-0 flex items-center gap-1">
+              상세보기 <i class="fa-solid fa-chevron-right"></i>
+            </span>
+          </button>
         `;
       }).join('');
 
       box.innerHTML = `
-        <div class="bg-indigo-950/40 border border-indigo-800/60 rounded-xl p-3 space-y-1.5">
-          <div class="font-black text-indigo-300 text-sm">핵심 시스템 규칙 (최대 16인 · 16색 지원)</div>
-          <p>• <strong>진영별 승리 조건:</strong> 시민 팀(마피아·중립 전멸) / 마피아 팀(중립 전멸 후 생존자 절반 이상, 1:1 동수 포함) / 중립 연쇄살인마(단독 생존 또는 시민과 1:1) / <strong>무승부</strong>(대부 1명 vs 연쇄살인마 1명 교착).</p>
-          <p>• <strong>낮 처형 투표:</strong> 최다 득표가 <strong>무효표</strong>보다 많을 때만 처형이 집행되며, 동률이거나 무효표가 더 많으면 아무도 처형되지 않습니다.</p>
-          <p>• <strong>사망자 직업 비공개:</strong> 낮 처형 및 밤 사망 모두 직업이 공개되지 않으며, 아침 날씨(맑음/흐림/약한 비/강한 비/약한 안개/짙은 안개/눈)로만 세력 균형을 추리합니다.</p>
-          <p>• <strong>밤 정산 우선순위:</strong> ① 기생·창부 차단(버스 위치교환 관통, 버스기사 차단 면역) → ② 버스기사 위치교환 → ③ 의사 치료 및 영입/살해(로드킬, 대부 방어) → ④ 경찰·사냥꾼·언더보스 조사.</p>
+        <div class="bg-indigo-950/40 border border-indigo-700/60 rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-black text-indigo-300 text-sm sm:text-base">핵심 시스템 규칙 (최대 16인 · 16색 지원)</div>
+          <p class="text-slate-200 leading-relaxed">• <strong>진영별 승리 조건:</strong> 시민 팀(마피아·중립 전멸) / 마피아 팀(중립 전멸 후 생존자 절반 이상, 1:1 동수 포함) / 중립 연쇄살인마(단독 생존 또는 시민과 1:1) / <strong>무승부</strong>(대부 1명 vs 연쇄살인마 1명 교착).</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>낮 처형 투표:</strong> 최다 득표가 <strong>무효표</strong>보다 많을 때만 처형이 집행되며, 동률이거나 무효표가 더 많으면 아무도 처형되지 않습니다.</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>사망자 직업 비공개:</strong> 낮 처형 및 밤 사망 모두 직업이 공개되지 않으며, 아침 날씨(맑음/흐림/약한 비/강한 비/약한 안개/짙은 안개/눈)로만 세력 균형을 추리합니다.</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>밤 정산 우선순위:</strong> ① 기생·창부 차단(버스 위치교환 관통, 버스기사 차단 면역) → ② 버스기사 위치교환 → ③ 의사 치료 및 영입/살해(로드킬, 대부 면역/의사 치료 통합 비공개) → ④ 경찰·사냥꾼·언더보스 조사.</p>
         </div>
-        ${roleHtml}
+        <div class="pt-1 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-400">직업을 클릭하면 상세 설명과 실전 시나리오를 크게 볼 수 있습니다.</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${roleCardsHtml}
+        </div>
       `;
+    }
+
+    function openRoleDetail(roleKey) {
+      const box = document.getElementById('rulesModalContent');
+      rulesModalScrollPos = box.scrollTop;
+
+      const r = ROLES[roleKey];
+      if (!r) return;
+
+      const teamLabel = r.team === 'mafia' ? '마피아 진영' : r.team === 'neutral' ? '중립 진영' : '시민 진영';
+      const badgeCls = r.team === 'mafia'
+        ? 'bg-rose-950 text-rose-300 border-rose-600'
+        : r.team === 'neutral'
+          ? 'bg-pink-950 text-pink-300 border-pink-600'
+          : 'bg-emerald-950 text-emerald-300 border-emerald-600';
+      const cardBorder = r.team === 'mafia'
+        ? 'border-rose-500/60'
+        : r.team === 'neutral'
+          ? 'border-pink-500/60'
+          : 'border-emerald-500/60';
+
+      document.getElementById('btnRulesBack').classList.remove('hidden');
+      document.getElementById('rulesModalTitle').innerHTML = `<span class="${r.logClass}">${r.name}</span> <span class="text-sm font-bold text-slate-400">상세 가이드</span>`;
+
+      const scenarios = ROLE_SCENARIOS[roleKey] || [];
+      const scenariosHtml = scenarios.map(sc => `
+        <div class="bg-slate-950 border border-slate-700 rounded-xl p-4 space-y-2">
+          <div class="font-black text-sm text-amber-300">${sc.title}</div>
+          <p class="text-sm text-slate-200 leading-relaxed">${sc.desc}</p>
+          <div class="bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-sky-200 leading-relaxed">
+            <span class="font-bold text-slate-400 mr-1">뜨는 로그:</span>${sc.log}
+          </div>
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-slate-950/90 border-2 ${cardBorder} rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-xs font-black px-2.5 py-1 rounded-md border ${badgeCls}">${teamLabel}</span>
+              <span class="font-black text-2xl ${r.logClass}">${r.name}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-100">${r.summary}</p>
+            <div class="pt-3 border-t border-slate-800">
+              <div class="text-xs font-bold text-slate-400 mb-1.5">능력 상세 설명</div>
+              <p class="text-sm text-slate-200 leading-relaxed">${r.desc}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-black text-sm text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb text-amber-400"></i> 실전 시나리오 및 출력 로그
+            </h4>
+            ${scenariosHtml}
+          </div>
+        </div>
+      `;
+      box.scrollTop = 0;
+    }
+
+    function backToRulesList() {
+      renderRulesList();
+      const box = document.getElementById('rulesModalContent');
+      box.scrollTop = rulesModalScrollPos;
     }
 
     function escapeHtml(str) {
