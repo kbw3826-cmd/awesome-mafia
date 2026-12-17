@@ -32,27 +32,29 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 네비게이션 -->
-  <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 to-indigo-700 flex items-center justify-center shadow-lg">
-        <i class="fa-solid fa-mask text-white text-lg"></i>
+  <header class="bg-slate-900/90 border-b border-slate-800 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sticky top-0 z-30">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-rose-600 to-indigo-700 flex items-center justify-center shadow-lg shrink-0">
+        <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
-      <div>
-        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS v19</span></h1>
+      <div class="min-w-0">
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v20</span></h1>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="btnSoundToggle" onclick="toggleSoundMute()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5" title="효과음 켜기/끄기">
-        <i id="soundToggleIcon" class="fa-solid fa-volume-high text-sky-400"></i>
-        <span id="soundToggleText" class="hidden sm:inline">효과음 ON</span>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnSoundToggle" onclick="toggleSoundMute()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1 sm:gap-1.5 shrink-0" title="효과음 켜기/끄기">
+        <i id="soundToggleIcon" class="fa-solid fa-volume-high text-sky-400 text-xs sm:text-sm"></i>
+        <span id="soundToggleText" class="hidden md:inline">효과음 ON</span>
       </button>
-      <button onclick="openConfigModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
-        <i class="fa-solid fa-database text-amber-400"></i>
-        <span id="connStatusText">Firebase 설정</span>
+      <button onclick="openConfigModal()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <i class="fa-solid fa-database text-amber-400 text-xs sm:text-sm"></i>
+        <span id="connStatusText" class="hidden sm:inline">Firebase 설정</span>
+        <span class="sm:hidden">DB</span>
       </button>
-      <button onclick="openRulesModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
-        <i class="fa-solid fa-book text-emerald-400"></i>
-        <span>직업/규칙 도감</span>
+      <button onclick="openRulesModal()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <i class="fa-solid fa-book text-emerald-400 text-xs sm:text-sm"></i>
+        <span class="hidden sm:inline">직업/규칙 도감</span>
+        <span class="sm:hidden">도감</span>
       </button>
     </div>
   </header>
@@ -320,12 +322,12 @@
       <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center shadow-lg">
         <!-- 페이즈 & 타이머 & 방장 버튼 -->
         <div class="lg:col-span-5 flex flex-wrap items-center gap-3">
-          <div id="phaseIconBox" class="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-3xl shrink-0">
+          <div id="phaseIconBox" class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
             ☀️
           </div>
-          <div class="min-w-[140px]">
-            <div class="flex items-center gap-2.5">
-              <span id="phaseTitle" class="font-black text-xl text-white tracking-tight">1번째 낮</span>
+          <div class="min-w-0 flex-1 sm:flex-initial sm:min-w-[140px]">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+              <span id="phaseTitle" class="font-black text-base sm:text-xl text-white tracking-tight">1번째 낮</span>
               <span id="timerDisplay" class="font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60">01:30</span>
             </div>
             <p id="phaseSubtitle" class="text-xs font-medium text-slate-300 mt-1">자유 토론 및 처형 투표 시간</p>
@@ -341,8 +343,8 @@
         </div>
 
         <!-- 날씨 판세 브리핑 (인원수 대신 세력 균형 표시) -->
-        <div id="weatherCardBox" class="lg:col-span-4 bg-slate-900/90 border border-slate-600/80 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition">
-          <span id="weatherIcon" class="text-3xl shrink-0">❄️</span>
+        <div id="weatherCardBox" class="lg:col-span-4 bg-slate-900/90 border border-slate-600/80 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2.5 sm:gap-3.5 transition">
+          <span id="weatherIcon" class="text-2xl sm:text-3xl shrink-0">❄️</span>
           <div>
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-bold text-slate-300">오늘의 기상 관측:</span>
@@ -931,6 +933,7 @@
     let memoLoadedRoomCode = null;
     let lastAutoSwitchKey = null;
     let lastAliveState = true;
+    const viewSyncState = {};
 
     // v12: 모바일 미읽음 알림 및 복기 타임라인 상태
     let lastChatTotalCount = 0;
@@ -1583,6 +1586,21 @@
         };
       } else if (nextMode !== 'normal' && currentRoomData.players && currentRoomData.players[realPlayerId]) {
         updates[`players/${realPlayerId}`] = null;
+        const remainingCount = Object.keys(currentRoomData.players).filter(pid => pid !== realPlayerId).length;
+        const curRoles = currentRoomData.settings?.roles || {};
+        let totalR = CONFIGURABLE_ROLE_KEYS.reduce((sum, k) => sum + (curRoles[k] || 0), 0);
+        if (totalR > remainingCount) {
+          const nextRoles = { ...curRoles };
+          const trimOrder = [...CONFIGURABLE_ROLE_KEYS].reverse();
+          for (const rk of trimOrder) {
+            while ((nextRoles[rk] || 0) > 0 && totalR > remainingCount) {
+              nextRoles[rk] -= 1;
+              totalR -= 1;
+            }
+            if (totalR <= remainingCount) break;
+          }
+          updates['settings/roles'] = nextRoles;
+        }
       }
 
       await db.ref('rooms/' + currentRoomCode).update(updates);
@@ -2417,7 +2435,7 @@
       renderPersonalJournal(me);
 
       // 전체 참가자 동기화 효과음 감지 (페이즈 / 신규 공지 / 신규 개인 일지)
-      detectAndPlaySyncedSounds(data, me, pubLogs);
+      detectAndPlaySyncedSounds(data, me, pubLogs, 'game');
 
       // 타이머 동기화
       startClientTimer();
@@ -2437,26 +2455,36 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    function detectAndPlaySyncedSounds(data, me, pubLogs) {
+    function detectAndPlaySyncedSounds(data, me, pubLogs, viewKey = 'game') {
+      const roomScope = `${currentRoomCode || ''}_${viewKey}`;
+      if (!viewSyncState[roomScope]) {
+        viewSyncState[roomScope] = {
+          phaseKey: null,
+          logCount: pubLogs.length,
+          journalCount: (me && me.journal) ? me.journal.length : 0,
+          chatCount: 0
+        };
+      }
+      const st = viewSyncState[roomScope];
       const pKey = `${data.dayCount}_${data.phase}`;
-      const newLogs = pubLogs.slice(lastPublicLogCount);
+      const newLogs = pubLogs.slice(st.logCount);
       const myJournal = (me && me.journal) ? me.journal : [];
-      const newJournal = myJournal.slice(lastJournalCount);
+      const newJournal = myJournal.slice(st.journalCount);
 
-      if (lastSoundPhaseKey !== null && lastSoundPhaseKey !== pKey) {
+      if (st.phaseKey !== null && st.phaseKey !== pKey) {
         if (data.phase === 'gameover') playSound('gameover');
         else if (data.phase === 'day') playSound('day');
         else if (data.phase === 'night') playSound('night');
       }
 
-      if (lastPublicLogCount > 0 && newLogs.length > 0) {
+      if (st.logCount > 0 && newLogs.length > 0) {
         const joined = newLogs.map(l => l.text || '').join(' ');
         if (joined.includes('처형되었습니다') || joined.includes('싸늘한 주검으로 발견되었습니다')) {
           setTimeout(() => playSound('stab'), 120);
         }
       }
 
-      if (lastJournalCount > 0 && newJournal.length > 0) {
+      if (me && st.journalCount > 0 && newJournal.length > 0) {
         if (currentMobileTab !== 'journal') hasUnreadMobileJournal = true;
         const jText = newJournal.map(e => (e.plainText || '') + ' ' + (e.resultHtml || '')).join(' ');
         if (jText.includes('버스를 탔음') || jText.includes('버스 기사의 버스를 타고')) {
@@ -2472,15 +2500,15 @@
       const totalChats = Object.keys(chatsObj.all || {}).length
         + (me && ROLES[me.role]?.team === 'mafia' ? Object.keys(chatsObj.mafia || {}).length : 0)
         + (me && !me.alive ? Object.keys(chatsObj.ghost || {}).length : 0);
-      if ((lastChatTotalCount > 0 && totalChats > lastChatTotalCount) || (lastPublicLogCount > 0 && newLogs.length > 0)) {
+      if (me && ((st.chatCount > 0 && totalChats > st.chatCount) || (st.logCount > 0 && newLogs.length > 0))) {
         if (currentMobileTab !== 'chat') hasUnreadMobileChat = true;
       }
 
-      lastSoundPhaseKey = pKey;
-      lastPublicLogCount = pubLogs.length;
-      lastJournalCount = myJournal.length;
-      lastChatTotalCount = totalChats;
-      updateMobileTabVisibility();
+      st.phaseKey = pKey;
+      st.logCount = pubLogs.length;
+      st.journalCount = myJournal.length;
+      st.chatCount = totalChats;
+      if (me) updateMobileTabVisibility();
     }
 
     function getAiKnownTargetsFromJournal(aiPlayer, playersMap) {
@@ -4672,7 +4700,7 @@
       if (shouldScrollChat) bChatBox.scrollTop = bChatBox.scrollHeight;
 
       // 효과음 동기화 (현황판 스피커용)
-      detectAndPlaySyncedSounds(data, null, pubLogs);
+      detectAndPlaySyncedSounds(data, null, pubLogs, 'board');
 
       // 타이머 시작/유지
       startClientTimer();
@@ -4774,7 +4802,7 @@
       aChatBox.scrollTop = aChatBox.scrollHeight;
 
       // 효과음 동기화 (관리자 화면용)
-      detectAndPlaySyncedSounds(data, null, pubLogs);
+      detectAndPlaySyncedSounds(data, null, pubLogs, 'admin');
 
       // 타이머 및 AI 자동 행동
       startClientTimer();
