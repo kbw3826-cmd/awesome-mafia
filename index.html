@@ -13,8 +13,8 @@
   <style>
     body {
       font-family: 'Noto Sans KR', sans-serif;
-      background-color: #0b0e14;
-      color: #e2e8f0;
+      background-color: #0f172a;
+      color: #f1f5f9;
     }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -196,66 +196,66 @@
         <div id="testPlayerSwitcher" class="flex flex-wrap gap-1.5"></div>
       </div>
       <!-- 상단 상태 바: 일차/페이즈, 날씨 판세, 타이머, 내 직업 -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-        <!-- 페이즈 & 타이머 -->
-        <div class="md:col-span-4 flex items-center gap-3">
-          <div id="phaseIconBox" class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center shadow-lg">
+        <!-- 페이즈 & 타이머 & 방장 버튼 -->
+        <div class="lg:col-span-5 flex flex-wrap items-center gap-3">
+          <div id="phaseIconBox" class="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-3xl shrink-0">
             ☀️
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="phaseTitle" class="font-black text-base text-white">1번째 낮</span>
-              <span id="timerDisplay" class="font-mono font-black text-sm px-2 py-0.5 rounded bg-slate-950 text-amber-400 border border-slate-700">01:30</span>
+          <div class="min-w-[140px]">
+            <div class="flex items-center gap-2.5">
+              <span id="phaseTitle" class="font-black text-xl text-white tracking-tight">1번째 낮</span>
+              <span id="timerDisplay" class="font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60">01:30</span>
             </div>
-            <p id="phaseSubtitle" class="text-xs text-slate-400 mt-0.5">자유 토론 및 처형 투표 시간</p>
+            <p id="phaseSubtitle" class="text-xs font-medium text-slate-300 mt-1">자유 토론 및 처형 투표 시간</p>
           </div>
-          <button id="btnHostForceNext" onclick="hostForceNextPhase()" class="hidden ml-auto text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-700" title="방장 권한으로 즉시 다음 단계로 넘깁니다">
-            다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
-          </button>
+          <div class="ml-auto flex items-center gap-2">
+            <button id="btnHostForceNext" onclick="hostForceNextPhase()" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-amber-300 px-3 py-2 rounded-xl border border-slate-600 transition" title="방장 권한으로 즉시 다음 단계로 넘깁니다">
+              다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
+            </button>
+            <button id="btnHostForceEnd" onclick="hostForceEndGame()" class="hidden text-xs font-bold bg-rose-600/80 hover:bg-rose-500 text-white px-3 py-2 rounded-xl border border-rose-400/60 transition" title="방장 권한으로 게임을 즉시 종료하고 모든 직업을 공개합니다">
+              <i class="fa-solid fa-stop mr-1"></i>게임 종료
+            </button>
+          </div>
         </div>
 
         <!-- 날씨 판세 브리핑 (인원수 대신 세력 균형 표시) -->
-        <div class="md:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-3">
-          <span id="weatherIcon" class="text-2xl">❄️</span>
+        <div id="weatherCardBox" class="lg:col-span-4 bg-slate-900/90 border border-slate-600/80 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition">
+          <span id="weatherIcon" class="text-3xl shrink-0">❄️</span>
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold text-slate-400">오늘의 기상 관측:</span>
-              <span id="weatherName" class="text-xs font-black text-sky-300">눈</span>
+              <span class="text-xs font-bold text-slate-300">오늘의 기상 관측:</span>
+              <span id="weatherName" class="text-sm font-black text-sky-300">눈</span>
             </div>
-            <p id="weatherDesc" class="text-[11px] text-slate-400">현재 어느 세력도 뚜렷한 우위를 점하지 못했습니다.</p>
+            <p id="weatherDesc" class="text-xs text-slate-200 mt-0.5 leading-snug">현재 어느 세력도 뚜렷한 우위를 점하지 못했습니다.</p>
           </div>
         </div>
 
-        <!-- 내 프로필 & 직업 카드 -->
-        <div class="md:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <div>
-            <div id="myProfileHeader" class="text-xs font-bold text-slate-300 flex items-center gap-1.5"></div>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span id="myRoleName" class="font-black text-sm text-emerald-400">직업 확인 중</span>
-              <span id="myAliveBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">생존</span>
-            </div>
+        <!-- 내 프로필 & 직업 카드 (중복 버튼 제거, 크기 확대) -->
+        <div class="lg:col-span-3 bg-slate-900/90 border border-slate-600/80 rounded-xl px-4 py-2.5 flex flex-col justify-center">
+          <div id="myProfileHeader" class="text-sm font-bold text-slate-100 flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="myRoleName" class="font-black text-base text-emerald-400">직업 확인 중</span>
+            <span id="myAliveBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-700">생존</span>
           </div>
-          <button onclick="toggleMyRoleDesc()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">
-            설명 접기/펼치기
-          </button>
         </div>
       </div>
 
       <!-- 상시 노출형 내 직업 & 상세 능력/실전 예시 카드 -->
-      <div id="myRoleCardBanner" class="bg-slate-900/95 border-2 border-emerald-500/40 rounded-2xl px-4 py-3 shadow-lg transition">
+      <div id="myRoleCardBanner" class="bg-slate-800/95 border-2 border-emerald-500/60 rounded-2xl px-4 py-3.5 shadow-lg transition">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span id="myRoleTeamTag" class="text-[11px] font-black px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">시민 진영</span>
-            <span id="myRoleBannerTitle" class="font-black text-sm text-emerald-400">직업명</span>
-            <span id="myRoleBannerSummary" class="text-xs font-bold text-slate-200">핵심 요약</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="myRoleTeamTag" class="text-xs font-black px-2.5 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-600">시민 진영</span>
+            <span id="myRoleBannerTitle" class="font-black text-base text-emerald-400">직업명</span>
+            <span id="myRoleBannerSummary" class="text-sm font-bold text-slate-100">핵심 요약</span>
           </div>
-          <button id="btnToggleRoleBannerBody" onclick="toggleMyRoleDesc()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">
+          <button id="btnToggleRoleBannerBody" onclick="toggleMyRoleDesc()" class="text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 px-3 py-1 rounded-lg border border-slate-500 transition">
             상세 설명 접기 <i class="fa-solid fa-chevron-up ml-1"></i>
           </button>
         </div>
-        <div id="myRoleDescBody" class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
-          <p id="myRoleDescText" class="text-slate-200 leading-relaxed"></p>
-          <p id="myRoleExampleText" class="text-amber-200/90 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 leading-relaxed"></p>
+        <div id="myRoleDescBody" class="mt-2.5 pt-2.5 border-t border-slate-700 space-y-2 text-sm">
+          <p id="myRoleDescText" class="text-slate-100 leading-relaxed"></p>
+          <p id="myRoleExampleText" class="text-amber-200 bg-slate-900/95 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed"></p>
         </div>
       </div>
 
@@ -274,13 +274,13 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[540px]">
 
         <!-- 좌측 컬럼 (4칸): 플레이어 목록 & 투표 / 밤 능력 타겟팅 -->
-        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="lg:col-span-4 bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col gap-3 shadow-md">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+            <h3 class="font-black text-sm text-white flex items-center gap-2">
               <i class="fa-solid fa-crosshairs text-rose-400"></i>
               <span id="actionPanelTitle">생존자 및 처형 투표</span>
             </h3>
-            <span class="text-[11px] text-slate-500">사망자 직업 비공개</span>
+            <span class="text-xs font-medium text-slate-300">사망자 직업 비공개</span>
           </div>
 
           <!-- 밤 능력 안내 박스 -->
@@ -317,19 +317,19 @@
         </div>
 
         <!-- 중앙 컬럼 (5칸): 시스템 공지 로그 + 분할 채팅창 -->
-        <div class="lg:col-span-5 flex flex-col gap-3">
-          <!-- 상단: 공개 공지 및 판정 로그 -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col h-52">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+        <div class="lg:col-span-5 flex flex-col gap-3.5">
+          <!-- 상단: 공개 공지 및 판정 로그 (높이 확대 & 가독성 개선) -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col h-72 shadow-md">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="font-black text-sm text-white flex items-center gap-2">
                 <i class="fa-solid fa-bullhorn text-amber-400"></i> 마을 소식 및 아침 브리핑
               </h3>
             </div>
-            <div id="publicEventLogs" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+            <div id="publicEventLogs" class="flex-1 overflow-y-auto space-y-2 text-sm pr-1"></div>
           </div>
 
           <!-- 하단: 상황별 실시간 채팅 (전체 / 마피아 비밀 / 유령) -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col flex-1 min-h-[280px]">
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col flex-1 min-h-[280px] shadow-md">
             <!-- 채팅 채널 탭 -->
             <div class="flex items-center gap-1.5 mb-2 border-b border-slate-800 pb-2">
               <button id="tabChatAll" onclick="switchChatTab('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">
@@ -358,26 +358,26 @@
         </div>
 
         <!-- 우측 컬럼 (3칸): 개인 밤 행동 일지 (Night Journal) -->
-        <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col">
+        <div class="lg:col-span-3 bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col shadow-md">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
+            <h3 class="font-black text-sm text-white flex items-center gap-2">
               <i class="fa-solid fa-book-open text-emerald-400"></i> 개인 행동 일지
             </h3>
-            <button onclick="copyJournalToClipboard()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700" title="일지 전체 복사">
+            <button onclick="copyJournalToClipboard()" class="text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 px-2.5 py-1 rounded-lg border border-slate-600 transition" title="일지 전체 복사">
               <i class="fa-regular fa-copy"></i> 복사
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 mb-2.5">매일 밤 사용한 능력과 아침 판정 결과가 자동 기록됩니다.</p>
+          <p class="text-xs text-slate-300 mb-3">매일 밤 사용한 능력과 아침 판정 결과가 자동 기록됩니다.</p>
 
-          <div id="personalJournalList" class="flex-1 overflow-y-auto space-y-2 pr-1">
-            <div class="text-xs text-slate-600 text-center py-8">아직 기록된 밤 일지가 없습니다.</div>
+          <div id="personalJournalList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+            <div class="text-sm text-slate-400 bg-slate-900/70 border border-slate-700/80 rounded-xl text-center py-8 px-3">아직 기록된 밤 일지가 없습니다.</div>
           </div>
 
           <!-- 개인 추리 메모장 -->
-          <div class="mt-3 pt-2.5 border-t border-slate-800">
-            <label class="block text-[11px] font-bold text-slate-400 mb-1">개인 추리 메모 / 유언장</label>
-            <textarea id="personalMemo" rows="3" placeholder="용의자 색상이나 직업 추리를 자유롭게 적어두세요..."
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          <div class="mt-3 pt-3 border-t border-slate-700">
+            <label class="block text-xs font-bold text-slate-200 mb-1.5">개인 추리 메모 / 유언장</label>
+            <textarea id="personalMemo" rows="4" placeholder="용의자 색상이나 직업 추리를 자유롭게 적어두세요..."
+              class="w-full bg-slate-900 border border-slate-600 rounded-xl p-2.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-400 resize-none"></textarea>
           </div>
         </div>
 
@@ -1251,8 +1251,9 @@
         }).join('');
       }
 
-      // 방장 강제 진행 버튼
+      // 방장 강제 진행 & 게임 종료 버튼
       document.getElementById('btnHostForceNext').classList.toggle('hidden', !isHost || data.phase === 'gameover');
+      document.getElementById('btnHostForceEnd').classList.toggle('hidden', !isHost || data.phase === 'gameover');
 
       // 상단 페이즈 표시
       const phaseIcon = document.getElementById('phaseIconBox');
@@ -1275,11 +1276,22 @@
         phaseSub.textContent = '최종 결과 발표';
       }
 
-      // 날씨 표시
+      // 날씨 표시 (날씨별 은은한 배경 포인트 적용)
       if (data.weather) {
         document.getElementById('weatherIcon').textContent = data.weather.icon;
         document.getElementById('weatherName').textContent = data.weather.name;
         document.getElementById('weatherDesc').textContent = data.weather.desc;
+        const wBox = document.getElementById('weatherCardBox');
+        const wName = data.weather.name || '';
+        if (wName.includes('맑음')) {
+          wBox.className = 'lg:col-span-4 bg-sky-950/60 border border-sky-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition';
+        } else if (wName.includes('비')) {
+          wBox.className = 'lg:col-span-4 bg-indigo-950/60 border border-indigo-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition';
+        } else if (wName.includes('안개')) {
+          wBox.className = 'lg:col-span-4 bg-purple-950/60 border border-purple-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition';
+        } else {
+          wBox.className = 'lg:col-span-4 bg-slate-900/90 border border-slate-600/80 rounded-xl px-4 py-2.5 flex items-center gap-3.5 transition';
+        }
       }
 
       // 내 정보 및 상시 노출형 내 직업/상세 예시 배너 표시
@@ -1295,21 +1307,21 @@
         const bSummary = document.getElementById('myRoleBannerSummary');
 
         if (myRole.team === 'mafia') {
-          banner.className = 'bg-slate-900/95 border-2 border-rose-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          banner.className = 'bg-slate-800/95 border-2 border-rose-500/70 rounded-2xl px-4 py-3.5 shadow-lg transition';
           teamTag.textContent = '마피아 진영';
-          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700';
+          teamTag.className = 'text-xs font-black px-2.5 py-0.5 rounded-md bg-rose-950 text-rose-300 border border-rose-600';
         } else if (myRole.team === 'neutral') {
-          banner.className = 'bg-slate-900/95 border-2 border-pink-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          banner.className = 'bg-slate-800/95 border-2 border-pink-500/70 rounded-2xl px-4 py-3.5 shadow-lg transition';
           teamTag.textContent = '중립 진영';
-          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700';
+          teamTag.className = 'text-xs font-black px-2.5 py-0.5 rounded-md bg-pink-950 text-pink-300 border border-pink-600';
         } else {
-          banner.className = 'bg-slate-900/95 border-2 border-emerald-500/50 rounded-2xl px-4 py-3 shadow-lg transition';
+          banner.className = 'bg-slate-800/95 border-2 border-emerald-500/70 rounded-2xl px-4 py-3.5 shadow-lg transition';
           teamTag.textContent = '시민 진영';
-          teamTag.className = 'text-[11px] font-black px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700';
+          teamTag.className = 'text-xs font-black px-2.5 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-600';
         }
 
         bTitle.textContent = myRole.name;
-        bTitle.className = `font-black text-sm ${myRole.logClass}`;
+        bTitle.className = `font-black text-base ${myRole.logClass}`;
         bSummary.textContent = `— ${myRole.summary}`;
         document.getElementById('myRoleDescText').textContent = myRole.desc;
         document.getElementById('myRoleExampleText').textContent = myRole.example;
@@ -1346,10 +1358,19 @@
       // 좌측 액션 패널 렌더링
       renderActionPanel(data, me, players);
 
-      // 중앙 공지 로그
+      // 중앙 공지 로그 (점선 구분자 대신 깔끔한 분할선 + 카드형 가독성)
       const pubLogs = data.publicLogs || [];
       const logBox = document.getElementById('publicEventLogs');
-      logBox.innerHTML = pubLogs.map(l => `<div class="${l.cls || 'log-system'} leading-relaxed">• ${l.text}</div>`).join('');
+      logBox.innerHTML = pubLogs.map(l => {
+        if (l.text && l.text.includes('━━━')) {
+          return `<div class="border-t border-slate-600/80 my-2"></div>`;
+        }
+        const isMorningHeader = l.text && l.text.includes('번째 날 아침이 밝았습니다');
+        const bgClass = isMorningHeader
+          ? 'bg-amber-950/40 border border-amber-500/40 rounded-lg px-3 py-1.5 font-bold'
+          : 'bg-slate-900/70 border border-slate-700/60 rounded-lg px-3 py-1.5';
+        return `<div class="${bgClass} ${l.cls || 'log-system'} leading-relaxed">${l.text}</div>`;
+      }).join('');
       logBox.scrollTop = logBox.scrollHeight;
 
       // 채팅 탭 권한 및 메시지 렌더링
@@ -1795,21 +1816,32 @@
       const list = me.journal || [];
       const box = document.getElementById('personalJournalList');
       if (list.length === 0) {
-        box.innerHTML = '<div class="text-xs text-slate-600 text-center py-8">아직 기록된 밤 일지가 없습니다.</div>';
+        box.innerHTML = '<div class="text-sm text-slate-400 bg-slate-900/70 border border-slate-700/80 rounded-xl text-center py-8 px-3">아직 기록된 밤 일지가 없습니다.</div>';
         return;
       }
 
-      box.innerHTML = list.map(entry => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-indigo-400">[${entry.night}번째 밤]</span>
-            <span class="text-[10px] text-slate-500">${entry.actionSummary}</span>
+      const borderMap = {
+        'log-mafia': 'border-l-rose-500',
+        'log-citizen': 'border-l-emerald-500',
+        'log-neutral': 'border-l-pink-500',
+        'log-warning': 'border-l-amber-500',
+        'log-system': 'border-l-slate-400'
+      };
+
+      box.innerHTML = list.map(entry => {
+        const leftBorder = borderMap[entry.cls] || 'border-l-indigo-400';
+        return `
+          <div class="bg-slate-900/95 border border-slate-700 border-l-4 ${leftBorder} rounded-xl p-3 space-y-1.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-indigo-300">[${entry.night}번째 밤]</span>
+              <span class="text-[11px] font-bold text-slate-300">${entry.actionSummary}</span>
+            </div>
+            <div class="${entry.cls || 'log-system'} text-sm font-medium leading-relaxed">
+              ${entry.resultHtml}
+            </div>
           </div>
-          <div class="${entry.cls || 'log-system'} font-medium leading-relaxed">
-            ${entry.resultHtml}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1850,6 +1882,11 @@
         const mm = String(Math.floor(sec / 60)).padStart(2, '0');
         const ss = String(sec % 60).padStart(2, '0');
         timerEl.textContent = `${mm}:${ss}`;
+        if (sec <= 30 && data.phase !== 'gameover') {
+          timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-rose-600/30 text-rose-300 border border-rose-400 animate-pulse';
+        } else {
+          timerEl.className = 'font-mono font-black text-base px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60';
+        }
 
         // 방장만 시간 종료 시 동일 페이즈에 대해 단 1회만 정산 트리거
         if (remainMs <= 0 && data.hostId === realPlayerId && !isResolvingPhase && resolvedPhaseKey !== phaseKey) {
@@ -1871,6 +1908,27 @@
       resolvedPhaseKey = phaseKey;
       if (data.phase === 'day') await resolveDayPhase();
       else if (data.phase === 'night') await resolveNightPhase();
+    }
+
+    async function hostForceEndGame() {
+      const data = currentRoomData;
+      if (!data || data.hostId !== realPlayerId || data.phase === 'gameover') return;
+      if (!confirm('정말로 게임을 강제 종료하시겠습니까?\n모든 플레이어의 직업이 공개됩니다.')) return;
+      const logs = [...(data.publicLogs || [])];
+      logs.push({
+        time: Date.now(),
+        text: '방장이 게임을 강제 종료했습니다. 모든 플레이어의 직업이 공개됩니다.',
+        cls: 'log-warning'
+      });
+      await db.ref('rooms/' + currentRoomCode).update({
+        phase: 'gameover',
+        publicLogs: logs,
+        winner: {
+          team: 'draw',
+          title: '방장 강제 종료 (무승부)',
+          desc: '방장이 게임을 중간에 종료했습니다. 아래에서 모든 플레이어의 직업을 확인할 수 있습니다.'
+        }
+      });
     }
 
     // 낮 종료 -> 최다 득표자 처형 (직업 비공개) -> 승리 체크 -> 밤 전환
