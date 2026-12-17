@@ -38,7 +38,7 @@
         <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v20</span></h1>
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v22</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -260,12 +260,12 @@
             <div class="grid grid-cols-2 gap-3 mb-4 bg-slate-950 p-3 rounded-xl border border-slate-800">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">낮 토론/투표 시간 (초)</label>
-                <input type="number" id="settingDayTime" min="15" max="300" value="90" onchange="updateRoomSettings()"
+                <input type="number" id="settingDayTime" min="15" max="300" value="90" oninput="updateRoomSettings()" onchange="updateRoomSettings()"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white" />
               </div>
               <div>
                 <label class="block text-xs text-slate-400 mb-1">밤 행동 시간 (초)</label>
-                <input type="number" id="settingNightTime" min="10" max="180" value="35" onchange="updateRoomSettings()"
+                <input type="number" id="settingNightTime" min="10" max="180" value="35" oninput="updateRoomSettings()" onchange="updateRoomSettings()"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white" />
               </div>
               <div class="col-span-2 pt-2 border-t border-slate-800 flex flex-wrap items-center gap-4">
@@ -1870,8 +1870,8 @@
       const pubVoteInput = document.getElementById('settingPublicVote');
       const aiChatInput = document.getElementById('settingAiChat');
       const allowDay1Input = document.getElementById('settingAllowDay1Exec');
-      dayInput.value = data.settings.dayTime;
-      nightInput.value = data.settings.nightTime;
+      if (document.activeElement !== dayInput) dayInput.value = data.settings.dayTime;
+      if (document.activeElement !== nightInput) nightInput.value = data.settings.nightTime;
       pubVoteInput.checked = data.settings.publicVote !== false;
       aiChatInput.checked = data.settings.aiChatEnabled !== false;
       allowDay1Input.checked = data.settings.allowDay1Execution !== false;
@@ -2431,8 +2431,8 @@
       // 채팅 탭 권한 및 메시지 렌더링
       renderChatArea(data, me);
 
-      // 우측 개인 밤 일지 렌더링
-      renderPersonalJournal(me);
+      // 우측 개인 밤 일지 / 사망자 전체 직업 & 활동 로그 렌더링
+      renderPersonalJournal(me, data);
 
       // 전체 참가자 동기화 효과음 감지 (페이즈 / 신규 공지 / 신규 개인 일지)
       detectAndPlaySyncedSounds(data, me, pubLogs, 'game');
@@ -2818,11 +2818,13 @@
         const playerCardsHtml = players.map(p => {
           const vCnt = voteCounts[p.id] || 0;
           const isVotedByMe = myVote === p.id;
+          const isMafiaAllyDay = ROLES[me.role]?.team === 'mafia' && ROLES[p.role]?.team === 'mafia' && p.id !== myPlayerId;
           return `
             <div class="p-2.5 rounded-xl border ${!p.alive ? 'bg-slate-950/40 border-slate-900 opacity-50' : isVotedByMe ? 'bg-rose-950/30 border-rose-500' : 'bg-slate-950 border-slate-800'}">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   ${formatPlayerBadge(p)}
+                  ${isMafiaAllyDay ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/70">${ROLES[p.role].name}</span>` : ''}
                   ${!p.alive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">사망</span>' : ''}
                 </div>
                 <div class="flex items-center gap-2">
@@ -2905,8 +2907,12 @@
             statusParts.push(`🚌 1번째 탑승 선택: ${tNames} (탑승할 1명을 더 지목하세요)`);
           }
 
-          if (me.role === 'godfather' && data.mafiaOrder) {
-            statusParts.push(`🗡️ 살해 명령 확정: ${getColorObj(data.players[data.mafiaOrder]?.color).name}`);
+          if (me.role === 'godfather') {
+            if (data.mafiaOrder) {
+              statusParts.push(`🗡️ 살해 명령 확정: ${getColorObj(data.players[data.mafiaOrder]?.color).name}`);
+            } else if (latestMafiosoPick) {
+              statusParts.push(`👀 일원 살해 타겟: ${getColorObj(data.players[latestMafiosoPick.targetId]?.color).name} (${getColorObj(data.players[latestMafiosoPick.actorId]?.color).name} 지목)`);
+            }
           }
           if (me.role === 'mafioso') {
             if (data.mafiaOrder) {
@@ -3222,9 +3228,50 @@
     /*************************************************************************
      * 9. 개인 밤 행동 일지 (Night Journal)
      *************************************************************************/
-    function renderPersonalJournal(me) {
-      const list = me.journal || [];
+    function renderPersonalJournal(me, roomData = currentRoomData) {
       const box = document.getElementById('personalJournalList');
+      if (!box) return;
+
+      // 사망자(!me.alive)는 전체 직업 현황 + 지금까지 진행된 밤/낮 활동 로그를 한 줄 컬러 로그로 열람 가능
+      if (me && !me.alive && roomData && roomData.status === 'playing') {
+        const allPlayers = Object.values(roomData.players || {});
+        const rosterHtml = allPlayers.map(p => {
+          const r = ROLES[p.role];
+          return `
+            <div class="flex items-center justify-between gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs">
+              <div class="min-w-0 truncate">${formatPlayerBadge(p)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-black ${r ? r.logClass : 'text-slate-400'}">[${r ? r.name : '-'}]</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded ${p.alive ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">${p.alive ? '생존' : '사망'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const pastLogsHtml = formatColoredReplayHtml(roomData.replayLogs || []);
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-slate-900/95 border border-purple-500/50 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-purple-300"><i class="fa-solid fa-users-viewfinder mr-1"></i>전체 직업 현황</span>
+                <span class="text-[10px] text-slate-400">${allPlayers.length}명</span>
+              </div>
+              <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${rosterHtml}</div>
+            </div>
+            <div class="bg-slate-900/95 border border-sky-500/40 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-sky-300"><i class="fa-solid fa-list-ul mr-1"></i>진행된 활동 로그</span>
+                <span class="text-[10px] text-slate-400">1~${roomData.dayCount || 1}일차 누적</span>
+              </div>
+              <div class="space-y-1.5">${pastLogsHtml}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = (me && me.journal) ? me.journal : [];
       if (list.length === 0) {
         box.innerHTML = '<div class="text-sm text-slate-400 bg-slate-900/70 border border-slate-700/80 rounded-xl text-center py-8 px-3">아직 기록된 밤 일지가 없습니다.</div>';
         return;
@@ -3343,19 +3390,43 @@
       }
     }
 
+    function colorizeColorNamesInText(rawText) {
+      if (!rawText) return '';
+      let safe = escapeHtml(rawText);
+      const sortedColors = [...PLAYER_COLORS].sort((a, b) => b.name.length - a.name.length);
+      sortedColors.forEach(c => {
+        const re = new RegExp(`\(${c.name}\)`, 'g');
+        safe = safe.replace(re, `<span class="inline-flex items-center gap-0.5 font-black" style="color:${c.hex}"><span class="inline-block w-2.5 h-2.5 rounded-sm border border-white/30" style="background:${c.hex}"></span>(${c.name})</span>`);
+      });
+      safe = safe.replace(/→/g, '<span class="text-sky-300 font-black mx-1">→</span>');
+      return safe;
+    }
+
+    function formatColoredReplayHtml(replayLogs) {
+      if (!replayLogs || replayLogs.length === 0) {
+        return '<div class="text-slate-400 text-center py-3">아직 기록된 행동 로그가 없습니다.</div>';
+      }
+      return replayLogs.map(item => {
+        const parts = String(item.detail || '')
+          .split(' · ')
+          .map(s => s.trim())
+          .filter(Boolean);
+        const linesHtml = parts.length > 0
+          ? parts.map(p => `<div class="pl-2 border-l-2 border-slate-700 text-slate-100 py-0.5">${colorizeColorNamesInText(p)}</div>`).join('')
+          : `<div class="pl-2 border-l-2 border-slate-700 text-slate-300 py-0.5">${colorizeColorNamesInText(item.detail || '')}</div>`;
+        return `
+          <div class="bg-slate-900/95 border border-slate-700/90 rounded-xl px-3 py-2 space-y-1">
+            <div class="font-black text-amber-300 text-xs">[${escapeHtml(item.label)}]</div>
+            <div class="space-y-0.5 text-xs leading-relaxed">${linesHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderReplayTimeline(replayLogs) {
       const box = document.getElementById('replayTimelineBox');
       if (!box) return;
-      if (!replayLogs || replayLogs.length === 0) {
-        box.innerHTML = '<div class="text-slate-400 text-center py-3">기록된 복기 타임라인이 없습니다.</div>';
-        return;
-      }
-      box.innerHTML = replayLogs.map(item => `
-        <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed">
-          <span class="font-black text-amber-300 mr-1.5">[${escapeHtml(item.label)}]</span>
-          <span class="text-slate-200">${escapeHtml(item.detail)}</span>
-        </div>
-      `).join('');
+      box.innerHTML = formatColoredReplayHtml(replayLogs);
     }
 
     /*************************************************************************
@@ -4591,15 +4662,7 @@
         document.getElementById('boardWinnerTitle').textContent = data.winner.title;
         document.getElementById('boardWinnerDesc').textContent = data.winner.desc;
         const rBox = document.getElementById('boardReplayBox');
-        const rLogs = data.replayLogs || [];
-        rBox.innerHTML = rLogs.length === 0
-          ? '<div class="text-slate-400 text-center py-2">기록된 복기 타임라인이 없습니다.</div>'
-          : rLogs.map(item => `
-            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed">
-              <span class="font-black text-amber-300 mr-1.5">[${escapeHtml(item.label)}]</span>
-              <span class="text-slate-200">${escapeHtml(item.detail)}</span>
-            </div>
-          `).join('');
+        rBox.innerHTML = formatColoredReplayHtml(data.replayLogs || []);
       } else {
         overBanner.classList.add('hidden');
       }
@@ -4776,15 +4839,7 @@
         return `<div class="${l.cls || 'log-system'} leading-relaxed">${l.text}</div>`;
       }).join('');
 
-      const rLogs = data.replayLogs || [];
-      document.getElementById('adminReplayLogs').innerHTML = rLogs.length === 0
-        ? '<div class="text-slate-500 text-center py-4">아직 기록된 판정 로그가 없습니다.</div>'
-        : rLogs.map(item => `
-          <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
-            <span class="font-black text-amber-300 mr-1">[${escapeHtml(item.label)}]</span>
-            <span class="text-slate-200">${escapeHtml(item.detail)}</span>
-          </div>
-        `).join('');
+      document.getElementById('adminReplayLogs').innerHTML = formatColoredReplayHtml(data.replayLogs || []);
 
       // 채팅 3개 탭 전환 스타일 & 메시지 출력
       ['all', 'mafia', 'ghost'].forEach(t => {
