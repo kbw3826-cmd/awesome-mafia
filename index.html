@@ -38,7 +38,7 @@
         <i class="fa-solid fa-mask text-white text-lg"></i>
       </div>
       <div>
-        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS v16</span></h1>
+        <h1 class="font-black text-lg tracking-tight text-white">AWESOME MAFIA <span class="text-xs font-medium text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 ml-1">WC3 UMS v19</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -159,6 +159,15 @@
           <button onclick="copyBoardLink()" class="text-xs bg-sky-600/80 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg border border-sky-400/60 transition" title="전자칠판에서 바로 현황판을 여는 링크 복사">
             <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
           </button>
+          <div id="lobbyHostModeControl" class="hidden flex items-center gap-1.5 bg-slate-950 border border-amber-500/50 rounded-lg px-2.5 py-1">
+            <span class="text-[11px] font-bold text-amber-300"><i class="fa-solid fa-arrows-rotate mr-1"></i>대기실 모드:</span>
+            <select id="lobbyHostModeSelect" onchange="changeHostMode(this.value)"
+              class="bg-slate-900 text-xs font-bold text-white rounded px-2 py-1 border border-slate-700 focus:outline-none focus:border-amber-400">
+              <option value="normal">일반 방장 (참가)</option>
+              <option value="admin">관리자 모드 (사회자)</option>
+              <option value="hostBoard">현황판 모드 (전자칠판)</option>
+            </select>
+          </div>
           <span id="lobbyHostModeBadge" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-950/60 text-amber-300 border border-amber-600/60"></span>
         </div>
         <div class="flex items-center gap-2">
@@ -614,6 +623,7 @@
                 <span id="boardWeatherIcon">❄️</span>
                 <span id="boardWeatherName">눈</span>
               </div>
+              <p id="boardWeatherDesc" class="text-[11px] sm:text-xs text-slate-300 mt-1 leading-snug px-1">현재 특별히 유리한 세력이 없습니다.</p>
               <div class="flex items-center justify-center gap-3 mt-2 text-xs font-black">
                 <span class="text-emerald-400">생존 <span id="boardAliveCount">0</span>명</span>
                 <span class="text-slate-600">|</span>
@@ -1537,6 +1547,50 @@
       copyTextWithFallback(url, '전자칠판 현황판 링크가 복사되었습니다!');
     }
 
+    async function changeHostMode(nextMode) {
+      if (!currentRoomCode || !currentRoomData || !db) return;
+      if (currentRoomData.hostId !== realPlayerId) {
+        return showToast('방장만 방 모드를 변경할 수 있습니다.', 'warning');
+      }
+      if (currentRoomData.status !== 'lobby') {
+        return showToast('대기실에서만 방 모드를 변경할 수 있습니다.', 'warning');
+      }
+      if (!['normal', 'admin', 'hostBoard'].includes(nextMode)) return;
+
+      playSound('click');
+      isSpectatorBoard = false;
+      myPlayerId = realPlayerId;
+
+      const updates = {
+        hostMode: nextMode,
+        lastActivity: Date.now()
+      };
+
+      if (nextMode === 'normal' && !(currentRoomData.players && currentRoomData.players[realPlayerId])) {
+        const existingPlayers = Object.values(currentRoomData.players || {});
+        if (existingPlayers.length >= 16) {
+          return showToast('방 정원(16명)이 가득 차서 일반 참가자로 전환할 수 없습니다.', 'warning');
+        }
+        const usedColors = existingPlayers.map(p => p.color);
+        const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
+        updates[`players/${realPlayerId}`] = {
+          id: realPlayerId,
+          name: '방장',
+          color: availColor.id,
+          alive: true,
+          role: null,
+          journal: []
+        };
+      } else if (nextMode !== 'normal' && currentRoomData.players && currentRoomData.players[realPlayerId]) {
+        updates[`players/${realPlayerId}`] = null;
+      }
+
+      await db.ref('rooms/' + currentRoomCode).update(updates);
+      saveSessionState(currentRoomCode);
+      const labelMap = { normal: '일반 방장', admin: '관리자 모드', hostBoard: '현황판 모드' };
+      showToast(`'${labelMap[nextMode]}'(으)로 변경되었습니다.`, 'success');
+    }
+
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
@@ -1700,8 +1754,12 @@
       document.getElementById('lobbyPlayerCount').textContent = players.length;
       document.getElementById('targetPlayerCount').textContent = players.length;
 
-      // 방장 모드 배지 & QR 코드 패널
+      // 방장 모드 배지/선택기 & QR 코드 패널 (대기실 전용)
       const hostMode = data.hostMode || 'normal';
+      const modeCtrl = document.getElementById('lobbyHostModeControl');
+      const modeSel = document.getElementById('lobbyHostModeSelect');
+      if (modeCtrl) modeCtrl.classList.toggle('hidden', !(isHost && data.status === 'lobby'));
+      if (modeSel) modeSel.value = hostMode;
       const modeBadge = document.getElementById('lobbyHostModeBadge');
       const qrBanner = document.getElementById('lobbyQrBanner');
       if (hostMode === 'admin') {
@@ -4494,6 +4552,8 @@
       if (data.weather) {
         document.getElementById('boardWeatherIcon').textContent = data.weather.icon;
         document.getElementById('boardWeatherName').textContent = data.weather.name;
+        const bWeatherDesc = document.getElementById('boardWeatherDesc');
+        if (bWeatherDesc && data.weather.desc) bWeatherDesc.textContent = data.weather.desc;
       }
 
       // 게임 종료 배너 & 복기
