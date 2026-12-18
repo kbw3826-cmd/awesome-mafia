@@ -51,7 +51,7 @@
         <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v24</span></h1>
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v27</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -141,25 +141,20 @@
           </div>
         </div>
 
-        <!-- 기존 방 입장 / 현황판 관전 -->
+        <!-- 기존 방 입장 -->
         <div class="pt-4 border-t border-slate-800 space-y-2.5">
           <div class="text-xs font-black text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-            <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> 기존 방 입장 / 현황판 관전
+            <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> 기존 방 입장
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" id="inputRoomCode" maxlength="6" placeholder="방 코드 4~6자리 입력"
+              onkeydown="if(event.key==='Enter'){joinRoom();}"
               class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold uppercase tracking-widest text-white focus:outline-none focus:border-emerald-500" />
-            <button onclick="joinRoom()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition shrink-0">
-              <i class="fa-solid fa-gamepad mr-1"></i>참가하기
-            </button>
-            <button onclick="joinAsSpectatorBoard()" class="px-5 py-3 rounded-xl bg-sky-600/90 hover:bg-sky-500 font-bold text-sm text-white transition shrink-0">
-              <i class="fa-solid fa-tv mr-1"></i>현황판 관전
-            </button>
-            <button onclick="joinAsObserver()" class="px-5 py-3 rounded-xl bg-purple-600/90 hover:bg-purple-500 font-bold text-sm text-white transition shrink-0">
-              <i class="fa-solid fa-binoculars mr-1"></i>옵저버 관전
+            <button onclick="joinRoom()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition shrink-0">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i>참가하기
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">※ <strong>[현황판 관전]</strong>은 스포일러 없는 전자칠판 화면이며, <strong>[옵저버 관전]</strong>(최대 8명)은 플레이어 16명과 별도 자리로 입장해 모든 직업·로그·채팅을 실시간으로 볼 수 있습니다.</p>
+          <p class="text-[11px] text-slate-400">※ 입장 후 대기실에서 <strong>옵저버(관전자)</strong>로 전환하거나, 방장이 기기를 <strong>현황판</strong>·<strong>옵저버</strong>·<strong>플레이어</strong>로 자유롭게 배치할 수 있습니다.</p>
         </div>
       </div>
     </section>
@@ -280,6 +275,15 @@
               <span class="text-[10px] text-slate-400">전 직업·로그 열람 (인원수 제외)</span>
             </div>
             <div id="lobbyObserverList" class="space-y-1.5 max-h-[140px] overflow-y-auto pr-1"></div>
+          </div>
+          <div id="lobbyBoardSection" class="mt-4 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-xs text-sky-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-tv"></i> 현황판 기기 (<span id="lobbyBoardCount">0</span>대)
+              </h4>
+              <span class="text-[10px] text-slate-400">스포일러 차단 (인원수 제외)</span>
+            </div>
+            <div id="lobbyBoardList" class="space-y-1.5 max-h-[120px] overflow-y-auto pr-1"></div>
           </div>
           <div id="lobbyObserverProfileBox" class="hidden mt-3 pt-3 border-t border-purple-800/50 space-y-2">
             <p class="text-xs font-bold text-purple-300">내 관전자 닉네임 변경</p>
@@ -625,6 +629,9 @@
           </button>
           <button id="btnBoardForceEnd" onclick="hostForceEndGame()" class="hidden text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-stop mr-1"></i>게임 종료
+          </button>
+          <button id="btnBoardReturnToPlayer" onclick="switchSelfToPlayer()" class="hidden text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition" title="현황판 기기를 다시 플레이어 자리로 돌립니다">
+            <i class="fa-solid fa-gamepad mr-1"></i>플레이어로 전환
           </button>
           <button id="btnBoardReturnLobby" onclick="returnToLobby()" class="hidden text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-rotate-left mr-1"></i>대기실로
@@ -1012,6 +1019,7 @@
     let bgmGainNode = null;
     let bgmOscillators = [];
     let bgmActiveMode = null; // 'day' | 'night' | null
+    let bgmAudioElement = null;
     let lastMafiaChatCount = 0;
     let unreadMafiaCount = 0;
     let titleBlinkTimer = null;
@@ -1039,6 +1047,7 @@
     const MAX_OBSERVERS = 8;
     let isSpectatorBoard = false;
     let isObserverMode = false;
+    let isBoardMemberMode = false;
     let adminChatTab = 'all';
     let isBoardReplayExpanded = false;
 
@@ -1175,7 +1184,7 @@
       }
     }
 
-    function stopAmbientBgm(clearMode = false) {
+    function stopSynthBgmOnly() {
       if (bgmOscillators.length > 0) {
         bgmOscillators.forEach(o => {
           try { o.stop(); o.disconnect(); } catch (e) {}
@@ -1186,49 +1195,100 @@
         try { bgmGainNode.disconnect(); } catch (e) {}
         bgmGainNode = null;
       }
+    }
+
+    function stopAmbientBgm(clearMode = false) {
+      stopSynthBgmOnly();
+      if (bgmAudioElement) {
+        try {
+          bgmAudioElement.pause();
+          bgmAudioElement.currentTime = 0;
+        } catch (e) {}
+        bgmAudioElement = null;
+      }
       if (clearMode) bgmActiveMode = null;
     }
 
-    // 낮/밤 은은한 배경음 (타이머 틱보다 훨씬 작은 볼륨)
+    function startSynthFallbackBgm(mode) {
+      if (isBgmMuted || bgmActiveMode !== mode) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const buildNodes = () => {
+        if (isBgmMuted || bgmActiveMode !== mode) return;
+        stopSynthBgmOnly();
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
+        master.gain.exponentialRampToValueAtTime(mode === 'night' ? 0.11 : 0.09, ctx.currentTime + 1.2);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(mode === 'night' ? 1200 : 1650, ctx.currentTime);
+        master.connect(filter);
+        filter.connect(ctx.destination);
+        bgmGainNode = master;
+
+        const freqs = mode === 'night'
+          ? [146.83, 174.61, 220.0, 261.63]
+          : [261.63, 329.63, 392.0, 493.88];
+
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = mode === 'night' ? (idx === 0 ? 'sawtooth' : 'triangle') : 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime);
+          const oscGain = ctx.createGain();
+          oscGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.25, ctx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(master);
+          osc.start();
+          bgmOscillators.push(osc);
+        });
+      };
+
+      if (ctx.state !== 'running') {
+        ctx.resume().then(buildNodes).catch(() => {});
+      } else {
+        buildNodes();
+      }
+    }
+
+    // 낮/밤 배경음: day.mp3 / night.mp3 반복 재생 (파일 미존재 또는 재생 차단 시 합성음 폴백)
     function startAmbientBgm(mode) {
       if (mode !== 'day' && mode !== 'night') {
         bgmActiveMode = null;
         stopAmbientBgm(true);
         return;
       }
-      if (bgmActiveMode === mode && bgmOscillators.length > 0 && !isBgmMuted) return;
+      const hasActiveMp3 = Boolean(bgmAudioElement && bgmActiveMode === mode && !bgmAudioElement.paused);
+      if (bgmActiveMode === mode && (hasActiveMp3 || bgmOscillators.length > 0) && !isBgmMuted) return;
+
       bgmActiveMode = mode;
       stopAmbientBgm(false);
       if (isBgmMuted) return;
-      const ctx = getAudioCtx();
-      if (!ctx || ctx.state !== 'running') return;
 
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.gain.exponentialRampToValueAtTime(mode === 'night' ? 0.014 : 0.011, ctx.currentTime + 1.5);
+      const srcFile = mode === 'night' ? './night.mp3' : './day.mp3';
+      const audio = new Audio(srcFile);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = mode === 'night' ? 0.26 : 0.22;
+      bgmAudioElement = audio;
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(mode === 'night' ? 360 : 580, ctx.currentTime);
-      master.connect(filter);
-      filter.connect(ctx.destination);
-      bgmGainNode = master;
+      audio.addEventListener('error', () => {
+        if (bgmAudioElement === audio) {
+          bgmAudioElement = null;
+          startSynthFallbackBgm(mode);
+        }
+      }, { once: true });
 
-      const freqs = mode === 'night'
-        ? [73.42, 87.31, 110.0, 130.81] // 비장한 D단조 낮은 드론
-        : [130.81, 164.81, 196.0, 246.94]; // 잔잔한 Cmaj7 따뜻한 패드
-
-      freqs.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        osc.type = mode === 'night' ? (idx === 0 ? 'sawtooth' : 'triangle') : 'sine';
-        osc.frequency.setValueAtTime(f, ctx.currentTime);
-        const oscGain = ctx.createGain();
-        oscGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.25, ctx.currentTime);
-        osc.connect(oscGain);
-        oscGain.connect(master);
-        osc.start();
-        bgmOscillators.push(osc);
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.catch(() => {
+          if (bgmAudioElement === audio && !isBgmMuted && bgmActiveMode === mode) {
+            bgmAudioElement = null;
+            startSynthFallbackBgm(mode);
+          }
+        });
+      }
     }
 
     function startTitleBlink(alertText) {
@@ -1439,7 +1499,8 @@
         realPlayerId,
         myPlayerId,
         isSpectatorBoard,
-        isObserverMode
+        isObserverMode,
+        isBoardMemberMode
       }));
     }
 
@@ -1460,17 +1521,27 @@
         if (sess.isSpectatorBoard) {
           isSpectatorBoard = true;
           isObserverMode = false;
+          isBoardMemberMode = false;
+          subscribeRoom(sess.code);
+        } else if (sess.isBoardMemberMode || (data.boards && data.boards[sess.realPlayerId])) {
+          realPlayerId = sess.realPlayerId;
+          myPlayerId = realPlayerId;
+          isSpectatorBoard = false;
+          isObserverMode = false;
+          isBoardMemberMode = true;
           subscribeRoom(sess.code);
         } else if (sess.isObserverMode || (data.observers && data.observers[sess.realPlayerId])) {
           realPlayerId = sess.realPlayerId;
           myPlayerId = realPlayerId;
           isSpectatorBoard = false;
           isObserverMode = true;
+          isBoardMemberMode = false;
           subscribeRoom(sess.code);
         } else if (isHostOfRoom || (data.players && data.players[sess.realPlayerId])) {
           realPlayerId = sess.realPlayerId;
           myPlayerId = (sess.myPlayerId && data.players && data.players[sess.myPlayerId]) ? sess.myPlayerId : realPlayerId;
           isObserverMode = false;
+          isBoardMemberMode = false;
           subscribeRoom(sess.code);
         } else {
           saveSessionState(null);
@@ -1647,6 +1718,7 @@
             if (nextHost === realPlayerId) {
               await db.ref(`rooms/${currentRoomCode}`).update({
                 hostId: realPlayerId,
+                hostMode: 'normal',
                 hostLastSeen: now,
                 lastActivity: now
               }).catch(() => {});
@@ -1696,7 +1768,8 @@
           }
         },
         players: playersObj,
-        observers: {}
+        observers: {},
+        boards: {}
       };
 
       myPlayerId = realPlayerId;
@@ -1852,16 +1925,18 @@
       };
 
       if (nextMode === 'normal' && !(currentRoomData.players && currentRoomData.players[realPlayerId])) {
-        const existingPlayers = Object.values(currentRoomData.players || {});
+        const snap = await db.ref('rooms/' + currentRoomCode).once('value');
+        const fresh = snap.val() || currentRoomData;
+        const existingPlayers = Object.values(fresh.players || {});
         if (existingPlayers.length >= 16) {
           return showToast('방 정원(16명)이 가득 차서 일반 참가자로 전환할 수 없습니다.', 'warning');
         }
-        const usedColors = existingPlayers.map(p => p.color);
-        const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
+        const availColorId = getFirstAvailableColorId(fresh.players, realPlayerId);
+        const hostName = getUniqueNickname('방장', fresh, realPlayerId);
         updates[`players/${realPlayerId}`] = {
           id: realPlayerId,
-          name: '방장',
-          color: availColor.id,
+          name: hostName,
+          color: availColorId,
           alive: true,
           role: null,
           journal: []
@@ -1959,6 +2034,9 @@
         }
       } else {
         saveSessionState(null);
+        if (currentRoomData.boards && currentRoomData.boards[realPlayerId]) {
+          await db.ref(`rooms/${currentRoomCode}/boards/${realPlayerId}`).remove();
+        }
         if (currentRoomData.observers && currentRoomData.observers[realPlayerId]) {
           await db.ref(`rooms/${currentRoomCode}/observers/${realPlayerId}`).remove();
         }
@@ -2021,8 +2099,23 @@
       const isHost = data.hostId === realPlayerId;
       const hostMode = data.hostMode || 'normal';
 
-      // 관전자 현황판은 대기실·게임·종료 모두 screenBoard 사용
-      if (isSpectatorBoard) {
+      // Firebase 상태 기준으로 현재 기기의 실제 역할 동기화
+      const inBoards = Boolean(data.boards && data.boards[realPlayerId]);
+      const inObservers = Boolean(data.observers && data.observers[realPlayerId]);
+      const inPlayers = Boolean(data.players && data.players[realPlayerId]);
+      if (inBoards) {
+        isBoardMemberMode = true;
+        isObserverMode = false;
+      } else if (inObservers) {
+        isBoardMemberMode = false;
+        isObserverMode = true;
+      } else if (inPlayers) {
+        isBoardMemberMode = false;
+        isObserverMode = false;
+      }
+
+      // 관전자 현황판 또는 방장이 현황판으로 지정한 기기는 대기실·게임·종료 모두 screenBoard 사용
+      if (isSpectatorBoard || inBoards) {
         hideAllScreens();
         document.getElementById('screenBoard').classList.remove('hidden');
         renderBoardScreen();
@@ -2039,7 +2132,7 @@
       }
 
       // 게임 진행 / 종료 상태: 모드별 분기
-      const amIObserver = isObserverMode || Boolean(data.observers && data.observers[realPlayerId]);
+      const amIObserver = inObservers || isObserverMode;
       if (amIObserver) {
         hideAllScreens();
         document.getElementById('screenAdmin').classList.remove('hidden');
@@ -2131,17 +2224,48 @@
         obsListEl.innerHTML = observers.length === 0
           ? '<div class="text-[11px] text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2 text-center">현재 입장한 관전자가 없습니다. (최대 8명)</div>'
           : observers.map(o => `
-            <div class="flex items-center justify-between bg-purple-950/25 border border-purple-700/40 rounded-lg px-3 py-1.5 text-xs">
-              <span class="font-bold text-purple-200 flex items-center gap-1.5"><i class="fa-solid fa-binoculars text-purple-400"></i>${escapeHtml(o.name)}</span>
-              <div class="flex items-center gap-1.5">
-                ${o.id === realPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">나</span>' : '<span class="text-[10px] text-slate-400">관전 중</span>'}
-                ${isHost ? `<button onclick="hostKickObserver('${o.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="관전자 내보내기">내보내기</button>` : ''}
+            <div class="flex items-center justify-between gap-2 bg-purple-950/25 border border-purple-700/40 rounded-lg px-3 py-1.5 text-xs">
+              <span class="font-bold text-purple-200 flex items-center gap-1.5 min-w-0 truncate"><i class="fa-solid fa-binoculars text-purple-400 shrink-0"></i>${escapeHtml(o.name)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${o.id === realPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">나</span>' : ''}
+                ${isHost ? `
+                  <select onchange="hostMoveMemberRole('${o.id}', 'observer', this.value); this.value='';" class="bg-slate-900 text-[10px] font-bold text-slate-200 rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none">
+                    <option value="">역할 이동</option>
+                    <option value="player">플레이어로</option>
+                    <option value="board">현황판으로</option>
+                  </select>
+                  <button onclick="hostKickObserver('${o.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="관전자 내보내기">내보내기</button>
+                ` : '<span class="text-[10px] text-slate-400">관전 중</span>'}
               </div>
             </div>
           `).join('');
       }
 
-      // 참가자 리스트 (방장 전용 위임·내보내기 버튼 포함)
+      const boards = Object.values(data.boards || {});
+      const boardCountEl = document.getElementById('lobbyBoardCount');
+      if (boardCountEl) boardCountEl.textContent = boards.length;
+      const boardListEl = document.getElementById('lobbyBoardList');
+      if (boardListEl) {
+        boardListEl.innerHTML = boards.length === 0
+          ? '<div class="text-[11px] text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2 text-center">지정된 현황판 기기가 없습니다.</div>'
+          : boards.map(b => `
+            <div class="flex items-center justify-between gap-2 bg-sky-950/25 border border-sky-700/40 rounded-lg px-3 py-1.5 text-xs">
+              <span class="font-bold text-sky-200 flex items-center gap-1.5 min-w-0 truncate"><i class="fa-solid fa-tv text-sky-400 shrink-0"></i>${escapeHtml(b.name)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isHost ? `
+                  <select onchange="hostMoveMemberRole('${b.id}', 'board', this.value); this.value='';" class="bg-slate-900 text-[10px] font-bold text-slate-200 rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none">
+                    <option value="">역할 이동</option>
+                    <option value="player">플레이어로</option>
+                    <option value="observer">옵저버로</option>
+                  </select>
+                  <button onclick="hostKickBoard('${b.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="현황판 기기 내보내기">내보내기</button>
+                ` : '<span class="text-[10px] text-sky-300/80">현황판</span>'}
+              </div>
+            </div>
+          `).join('');
+      }
+
+      // 참가자 리스트 (방장 전용 역할 이동 드롭다운 · 위임 · 내보내기 버튼 포함)
       document.getElementById('lobbyPlayerList').innerHTML = players.map(p => `
         <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
           <div class="min-w-0 truncate">${formatPlayerBadge(p)}</div>
@@ -2150,7 +2274,14 @@
             ${p.isBot ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30">봇</span>' : ''}
             ${p.id === data.hostId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">방장</span>' : ''}
             ${p.id === myPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">나</span>' : ''}
-            ${(isHost && p.id !== realPlayerId && !p.isBot && !p.isAI) ? `<button onclick="hostTransferTo('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 hover:bg-amber-800 text-amber-300 border border-amber-700/60" title="방장 권한 넘기기">위임</button>` : ''}
+            ${(isHost && p.id !== realPlayerId && !p.isBot && !p.isAI) ? `
+              <select onchange="hostMoveMemberRole('${p.id}', 'player', this.value); this.value='';" class="bg-slate-900 text-[10px] font-bold text-slate-200 rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none">
+                <option value="">역할 이동</option>
+                <option value="observer">옵저버로</option>
+                <option value="board">현황판으로</option>
+              </select>
+              <button onclick="hostTransferTo('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 hover:bg-amber-800 text-amber-300 border border-amber-700/60" title="방장 권한 넘기기">위임</button>
+            ` : ''}
             ${(isHost && p.id !== realPlayerId) ? `<button onclick="hostKickPlayer('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="참가자 내보내기">내보내기</button>` : ''}
           </div>
         </div>
@@ -2332,7 +2463,7 @@
         isAI: true
       });
       playSound('click');
-      showToast(`AI_${chosenName} 참가자가 추가되었습니다.`, 'success');
+      showToast(`${finalAiName} 참가자가 추가되었습니다.`, 'success');
     }
 
     async function clearAiPlayers() {
@@ -2514,6 +2645,13 @@
         }
       });
 
+      const cleanBoards = {};
+      Object.values(data.boards || {}).forEach(b => {
+        if (b && !updatedPlayers[b.id] && !cleanObservers[b.id]) {
+          cleanBoards[b.id] = b;
+        }
+      });
+
       const weather = calculateWeather(Object.values(updatedPlayers));
       const now = Date.now();
       resolvedPhaseKey = null;
@@ -2540,6 +2678,7 @@
         phaseEndTime: now + (data.settings.dayTime * 1000),
         players: updatedPlayers,
         observers: cleanObservers,
+        boards: cleanBoards,
         timerPaused: false,
         pausedRemainingMs: null,
         weather,
@@ -3979,6 +4118,8 @@
       });
       await db.ref('rooms/' + currentRoomCode).update({
         phase: 'gameover',
+        timerPaused: false,
+        pausedRemainingMs: null,
         publicLogs: logs,
         winner: {
           team: 'draw',
@@ -4649,6 +4790,8 @@
         status: 'lobby',
         phase: null,
         dayCount: 1,
+        timerPaused: false,
+        pausedRemainingMs: null,
         lastActivity: Date.now(),
         players,
         votes: {},
@@ -5033,6 +5176,9 @@
       document.getElementById('boardHostBadge').classList.toggle('hidden', !isHostBoard);
       document.getElementById('btnBoardForceNext').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase === 'gameover');
       document.getElementById('btnBoardForceEnd').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase === 'gameover');
+      const amIBoardMember = Boolean(data.boards && data.boards[realPlayerId]);
+      const btnReturnPlayer = document.getElementById('btnBoardReturnToPlayer');
+      if (btnReturnPlayer) btnReturnPlayer.classList.toggle('hidden', !(amIBoardMember && data.status === 'lobby'));
       document.getElementById('btnBoardReturnLobby').classList.toggle('hidden', !isHostBoard || data.status !== 'playing' || data.phase !== 'gameover');
 
       // 대기실 뷰 (관전자용 QR 코드 & 참가자 목록)
@@ -5365,7 +5511,9 @@
       const inPlayers = Object.values(data.players || {}).some(p => p && p.id !== excludeId && normalizeNick(p.name) === target);
       if (inPlayers) return true;
       const inObs = Object.values(data.observers || {}).some(o => o && o.id !== excludeId && normalizeNick(o.name) === target);
-      return inObs;
+      if (inObs) return true;
+      const inBoards = Object.values(data.boards || {}).some(b => b && b.id !== excludeId && normalizeNick(b.name) === target);
+      return inBoards;
     }
 
     function getUniqueNickname(baseName, data, excludeId = null) {
@@ -5431,10 +5579,13 @@
         return showToast('플레이어 정원(최대 16명)이 가득 찼습니다.', 'warning');
       }
       const myO = fresh.observers && fresh.observers[realPlayerId];
-      const nextName = getUniqueNickname(myO ? myO.name : `플레이어${playersList.length + 1}`, fresh, realPlayerId);
+      const myB = fresh.boards && fresh.boards[realPlayerId];
+      const prevName = (myO && myO.name) || (myB && myB.name) || `플레이어${playersList.length + 1}`;
+      const nextName = getUniqueNickname(prevName, fresh, realPlayerId);
       const colorId = getFirstAvailableColorId(fresh.players, realPlayerId);
       const updates = {};
       updates[`observers/${realPlayerId}`] = null;
+      updates[`boards/${realPlayerId}`] = null;
       updates[`players/${realPlayerId}`] = {
         id: realPlayerId,
         name: nextName,
@@ -5444,12 +5595,80 @@
         journal: []
       };
       isObserverMode = false;
+      isBoardMemberMode = false;
       isSpectatorBoard = false;
       myPlayerId = realPlayerId;
       await db.ref('rooms/' + currentRoomCode).update(updates);
       saveSessionState(currentRoomCode);
       playSound('click');
       showToast('플레이어 자리로 전환되었습니다.', 'success');
+    }
+
+    async function hostMoveMemberRole(targetId, fromRole, toRole) {
+      if (!toRole || fromRole === toRole) return;
+      if (!currentRoomCode || !currentRoomData || currentRoomData.hostId !== realPlayerId) return;
+      if (currentRoomData.status !== 'lobby') return showToast('대기실에서만 역할을 이동할 수 있습니다.', 'warning');
+      if (targetId === realPlayerId) return;
+
+      const snap = await db.ref('rooms/' + currentRoomCode).once('value');
+      if (!snap.exists()) return;
+      const fresh = snap.val();
+
+      const fromKey = fromRole === 'player' ? 'players' : fromRole === 'observer' ? 'observers' : 'boards';
+      const targetObj = fresh[fromKey] && fresh[fromKey][targetId];
+      if (!targetObj) return;
+
+      if (toRole === 'player' && Object.keys(fresh.players || {}).length >= 16) {
+        return showToast('플레이어 정원(최대 16명)이 가득 찼습니다.', 'warning');
+      }
+      if (toRole === 'observer' && Object.keys(fresh.observers || {}).length >= MAX_OBSERVERS) {
+        return showToast(`관전자 정원(최대 ${MAX_OBSERVERS}명)이 가득 찼습니다.`, 'warning');
+      }
+
+      const updates = {};
+      updates[`players/${targetId}`] = null;
+      updates[`observers/${targetId}`] = null;
+      updates[`boards/${targetId}`] = null;
+
+      const nextName = getUniqueNickname(targetObj.name, fresh, targetId);
+      if (toRole === 'player') {
+        const colorId = getFirstAvailableColorId(fresh.players, targetId);
+        updates[`players/${targetId}`] = {
+          id: targetId,
+          name: nextName,
+          color: colorId,
+          alive: true,
+          role: null,
+          journal: []
+        };
+      } else if (toRole === 'observer') {
+        updates[`observers/${targetId}`] = {
+          id: targetId,
+          name: nextName,
+          joinedAt: Date.now()
+        };
+      } else if (toRole === 'board') {
+        updates[`boards/${targetId}`] = {
+          id: targetId,
+          name: nextName,
+          joinedAt: Date.now()
+        };
+      }
+
+      await db.ref('rooms/' + currentRoomCode).update(updates);
+      playSound('click');
+      const roleLabel = toRole === 'player' ? '플레이어' : toRole === 'observer' ? '옵저버' : '현황판';
+      showToast(`'${nextName}' 님을 ${roleLabel} 자리로 이동했습니다.`, 'success');
+    }
+
+    async function hostKickBoard(targetId) {
+      if (!currentRoomCode || !currentRoomData || currentRoomData.hostId !== realPlayerId) return;
+      const target = currentRoomData.boards?.[targetId];
+      if (!target) return;
+      if (!confirm(`현황판 기기 '${target.name}'을(를) 대기실에서 내보내시겠습니까?`)) return;
+      await db.ref(`rooms/${currentRoomCode}/boards/${targetId}`).remove();
+      playSound('click');
+      showToast(`현황판 기기 '${target.name}'을(를) 내보냈습니다.`, 'info');
     }
 
     async function hostKickPlayer(targetId) {
@@ -5553,23 +5772,32 @@
       const prog = computePhaseProgress(data);
       const isPaused = Boolean(data.timerPaused);
       const isPlaying = data.status === 'playing' && data.phase !== 'gameover';
+      const isNight = data.phase === 'night';
 
-      const applyBadge = (id) => {
+      const applyBadge = (id, allowNightCount) => {
         const el = document.getElementById(id);
         if (!el) return;
         if (prog && isPlaying) {
           el.classList.remove('hidden');
-          el.textContent = prog.allDone ? `✅ ${prog.label} (전원 완료)` : prog.label;
-          el.className = prog.allDone
-            ? 'text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-400/70'
-            : 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60';
+          if (isNight && !allowNightCount) {
+            // 스포일러 방지: 밤 행동 인원수 비공개, 완료 여부 색상/문구만 표시
+            el.textContent = prog.allDone ? '✅ 밤 행동 완료' : '🌙 밤 행동 진행 중';
+            el.className = prog.allDone
+              ? 'text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-400/70'
+              : 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-indigo-950/80 text-indigo-200 border border-indigo-600/60';
+          } else {
+            el.textContent = prog.allDone ? `✅ ${prog.label} (전원 완료)` : prog.label;
+            el.className = prog.allDone
+              ? 'text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-400/70'
+              : 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60';
+          }
         } else {
           el.classList.add('hidden');
         }
       };
-      applyBadge('hostProgressBadge');
-      applyBadge('boardProgressBadge');
-      applyBadge('adminProgressBadge');
+      applyBadge('hostProgressBadge', false);
+      applyBadge('boardProgressBadge', false);
+      applyBadge('adminProgressBadge', true);
 
       const applyPauseBtn = (id) => {
         const el = document.getElementById(id);
