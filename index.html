@@ -27,6 +27,19 @@
     .log-neutral { color: #f472b6; } /* 분홍색 */
     .log-system { color: #cbd5e1; }
     .log-warning { color: #fbbf24; }
+    @keyframes mafiaPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.0); border-color: rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 14px 2px rgba(244, 63, 94, 0.65); border-color: rgba(251, 113, 133, 1); }
+    }
+    .mafia-blink {
+      animation: mafiaPulse 1.1s ease-in-out infinite;
+    }
+    body.phase-night {
+      background: linear-gradient(180deg, #0b1024 0%, #0f172a 100%);
+    }
+    body.phase-day {
+      background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -38,10 +51,14 @@
         <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v23</span></h1>
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v24</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnBgmToggle" onclick="toggleBgmMute()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1 sm:gap-1.5 shrink-0" title="배경음악(BGM) 켜기/끄기">
+        <i id="bgmToggleIcon" class="fa-solid fa-music text-indigo-400 text-xs sm:text-sm"></i>
+        <span id="bgmToggleText" class="hidden md:inline">BGM ON</span>
+      </button>
       <button id="btnSoundToggle" onclick="toggleSoundMute()" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1 sm:gap-1.5 shrink-0" title="효과음 켜기/끄기">
         <i id="soundToggleIcon" class="fa-solid fa-volume-high text-sky-400 text-xs sm:text-sm"></i>
         <span id="soundToggleText" class="hidden md:inline">효과음 ON</span>
@@ -155,18 +172,20 @@
             <span class="text-xs text-slate-400 block">방 코드</span>
             <span id="lobbyRoomCode" class="text-xl font-black tracking-widest text-indigo-400">----</span>
           </div>
-          <button onclick="copyRoomCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">
-            <i class="fa-regular fa-copy mr-1"></i>코드 복사
+          <button onclick="copyRoomCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-lg border border-slate-700">
+            <i class="fa-regular fa-copy mr-1"></i>코드
           </button>
-          <button onclick="copyInviteLink()" class="text-xs bg-indigo-600/80 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-lg border border-indigo-400/60 transition">
-            <i class="fa-solid fa-link mr-1"></i>초대 링크
-          </button>
-          <button onclick="copyBoardLink()" class="text-xs bg-sky-600/80 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg border border-sky-400/60 transition" title="전자칠판에서 바로 현황판을 여는 링크 복사">
-            <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
-          </button>
-          <button onclick="copyObserverLink()" class="text-xs bg-purple-600/80 hover:bg-purple-500 text-white font-bold px-3 py-2 rounded-lg border border-purple-400/60 transition" title="모든 직업과 로그를 볼 수 있는 옵저버(최대 8명) 초대 링크 복사">
-            <i class="fa-solid fa-binoculars mr-1"></i>옵저버 링크 복사
-          </button>
+          <div class="inline-flex items-center rounded-lg overflow-hidden border border-slate-700 divide-x divide-slate-700">
+            <button onclick="copyInviteLink()" class="text-[11px] sm:text-xs bg-indigo-600/80 hover:bg-indigo-500 text-white font-bold px-2.5 py-2 transition" title="참가자 초대 링크 복사">
+              <i class="fa-solid fa-link mr-1"></i>초대
+            </button>
+            <button onclick="copyBoardLink()" class="text-[11px] sm:text-xs bg-sky-600/80 hover:bg-sky-500 text-white font-bold px-2.5 py-2 transition" title="전자칠판 현황판 링크 복사">
+              <i class="fa-solid fa-tv mr-1"></i>현황판
+            </button>
+            <button onclick="copyObserverLink()" class="text-[11px] sm:text-xs bg-purple-600/80 hover:bg-purple-500 text-white font-bold px-2.5 py-2 transition" title="옵저버(최대 8명) 초대 링크 복사">
+              <i class="fa-solid fa-binoculars mr-1"></i>옵저버
+            </button>
+          </div>
           <div id="lobbyHostModeControl" class="hidden flex items-center gap-1.5 bg-slate-950 border border-amber-500/50 rounded-lg px-2.5 py-1">
             <span class="text-[11px] font-bold text-amber-300"><i class="fa-solid fa-arrows-rotate mr-1"></i>대기실 모드:</span>
             <select id="lobbyHostModeSelect" onchange="changeHostMode(this.value)"
@@ -246,6 +265,12 @@
               <p class="text-xs font-bold text-slate-400 mb-2">내 색상 변경하기 (총 16색)</p>
               <div id="lobbyColorPicker" class="grid grid-cols-4 gap-1.5"></div>
             </div>
+            <div class="pt-2 border-t border-slate-800/80">
+              <button type="button" id="btnSwitchToObserver" onclick="switchSelfToObserver()" class="w-full py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/70 text-purple-200 border border-purple-600/60 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-binoculars"></i>
+                <span id="btnSwitchToObserverLabel">관전자(옵저버)로 전환</span>
+              </button>
+            </div>
           </div>
           <div id="lobbyObserverSection" class="mt-4 pt-3 border-t border-slate-800">
             <div class="flex items-center justify-between mb-2">
@@ -267,6 +292,9 @@
               </button>
             </div>
             <p class="text-[11px] text-purple-200/80"><i class="fa-solid fa-circle-info mr-1"></i>게임이 시작되면 모든 플레이어의 직업, 밤/낮 행동 로그, 전체·마피아·유령 채팅을 실시간으로 관전할 수 있습니다.</p>
+            <button type="button" onclick="switchSelfToPlayer()" class="w-full py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 border border-emerald-600/60 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-gamepad"></i> 플레이어로 전환
+            </button>
           </div>
           <div id="lobbyNonPlayerInfo" class="hidden mt-4 pt-3 border-t border-slate-800 text-xs text-amber-200/90 bg-amber-950/30 border border-amber-700/40 rounded-xl p-3">
             <i class="fa-solid fa-circle-info mr-1 text-amber-400"></i>현재 방장은 게임에 참가하지 않는 모드로 인원수에 포함되지 않습니다. 아래 우측에서 규칙 설정 후 게임을 시작하세요.
@@ -359,7 +387,14 @@
             </div>
             <p id="phaseSubtitle" class="text-xs font-medium text-slate-300 mt-1">자유 토론 및 처형 투표 시간</p>
           </div>
-          <div class="ml-auto flex items-center gap-2">
+          <div class="ml-auto flex flex-wrap items-center gap-1.5">
+            <span id="hostProgressBadge" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60"></span>
+            <button id="btnHostPauseTimer" onclick="hostTogglePauseTimer()" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-sky-300 px-2.5 py-2 rounded-xl border border-slate-600 transition" title="타이머 일시정지/재개">
+              <i class="fa-solid fa-pause"></i>
+            </button>
+            <button id="btnHostAddTime" onclick="hostAddTimerSeconds(30)" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-emerald-300 px-2.5 py-2 rounded-xl border border-slate-600 transition" title="타이머 30초 연장">
+              +30초
+            </button>
             <button id="btnHostForceNext" onclick="hostForceNextPhase()" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-amber-300 px-3 py-2 rounded-xl border border-slate-600 transition" title="방장 권한으로 즉시 다음 단계로 넘깁니다">
               다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
             </button>
@@ -504,14 +539,15 @@
           </div>
 
           <!-- 하단: 상황별 실시간 채팅 (전체 / 마피아 비밀 / 유령) -->
-          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col flex-1 min-h-[280px] shadow-md">
+          <div id="gameChatCardBox" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col flex-1 min-h-[280px] shadow-md transition">
             <!-- 채팅 채널 탭 -->
             <div class="flex items-center gap-1.5 mb-2 border-b border-slate-800 pb-2">
               <button id="tabChatAll" onclick="switchChatTab('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">
                 전체 채팅
               </button>
-              <button id="tabChatMafia" onclick="switchChatTab('mafia')" class="hidden px-3 py-1 rounded-lg text-xs font-bold bg-rose-950 text-rose-300 border border-rose-800">
+              <button id="tabChatMafia" onclick="switchChatTab('mafia')" class="hidden relative px-3 py-1 rounded-lg text-xs font-bold bg-rose-950 text-rose-300 border border-rose-800">
                 <i class="fa-solid fa-user-secret mr-1"></i>마피아 비밀
+                <span id="badgeMafiaUnread" class="hidden ml-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-black bg-rose-500 text-white">0</span>
               </button>
               <button id="tabChatGhost" onclick="switchChatTab('ghost')" class="hidden px-3 py-1 rounded-lg text-xs font-bold bg-purple-950 text-purple-300 border border-purple-800">
                 <i class="fa-solid fa-ghost mr-1"></i>유령 채팅
@@ -577,6 +613,13 @@
           <span id="boardHostBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">방장 제어 권한</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <span id="boardProgressBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60"></span>
+          <button id="btnBoardPauseTimer" onclick="hostTogglePauseTimer()" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-sky-300 px-2.5 py-1.5 rounded-lg transition" title="타이머 일시정지/재개">
+            <i class="fa-solid fa-pause"></i>
+          </button>
+          <button id="btnBoardAddTime" onclick="hostAddTimerSeconds(30)" class="hidden text-xs font-bold bg-slate-700 hover:bg-slate-600 text-emerald-300 px-2.5 py-1.5 rounded-lg transition" title="타이머 30초 연장">
+            +30초
+          </button>
           <button id="btnBoardForceNext" onclick="hostForceNextPhase()" class="hidden text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg transition">
             다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
           </button>
@@ -717,6 +760,13 @@
           <button id="btnAdminCopyBoardLink" onclick="copyBoardLink()" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg transition">
             <i class="fa-solid fa-tv mr-1"></i>현황판 링크 복사
           </button>
+          <span id="adminProgressBadge" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60"></span>
+          <button id="btnAdminPauseTimer" onclick="hostTogglePauseTimer()" class="text-xs font-bold bg-slate-700 hover:bg-slate-600 text-sky-300 px-2.5 py-2 rounded-lg transition" title="타이머 일시정지/재개">
+            <i class="fa-solid fa-pause"></i>
+          </button>
+          <button id="btnAdminAddTime" onclick="hostAddTimerSeconds(30)" class="text-xs font-bold bg-slate-700 hover:bg-slate-600 text-emerald-300 px-2.5 py-2 rounded-lg transition" title="타이머 30초 연장">
+            +30초
+          </button>
           <button id="btnAdminForceNext" onclick="hostForceNextPhase()" class="text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg transition">
             다음 단계 <i class="fa-solid fa-forward-step ml-1"></i>
           </button>
@@ -735,9 +785,16 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[540px]">
         <!-- 좌측: 전원 직업 & 생존 & 밤 행동 실시간 현황 -->
         <div class="lg:col-span-5 bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col gap-2.5">
-          <h3 class="font-black text-sm text-white flex items-center gap-2">
-            <i class="fa-solid fa-id-card text-amber-400"></i> 전체 플레이어 직업 및 실시간 행동
-          </h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-id-card text-amber-400"></i> 전체 플레이어 직업 및 실시간 행동
+            </h3>
+            <div class="inline-flex rounded-lg overflow-hidden border border-slate-700 text-[11px] font-bold">
+              <button type="button" id="adminFilterAll" onclick="setAdminPlayerFilter('all')" class="px-2 py-1 bg-indigo-600 text-white">전체</button>
+              <button type="button" id="adminFilterAlive" onclick="setAdminPlayerFilter('alive')" class="px-2 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">생존</button>
+              <button type="button" id="adminFilterDead" onclick="setAdminPlayerFilter('dead')" class="px-2 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">사망</button>
+            </div>
+          </div>
           <div id="adminPlayerList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
         </div>
 
@@ -946,11 +1003,21 @@
     let selectedTargets = [];
     let godfatherMode = 'recruit'; // 'recruit' | 'kill'
     let isTestModeEnabled = false;
-    let isRoleBannerExpanded = true;
+    let isRoleBannerExpanded = window.innerWidth >= 1024;
 
     // v11: 모바일 탭, 효과음, 메모장, 방장 하트비트, 자동 전환 추적 상태
     let currentMobileTab = 'action';
     let isSoundMuted = localStorage.getItem('awesome_mafia_sound_muted') === '1';
+    let isBgmMuted = localStorage.getItem('awesome_mafia_bgm_muted') === '1';
+    let bgmGainNode = null;
+    let bgmOscillators = [];
+    let bgmActiveMode = null; // 'day' | 'night' | null
+    let lastMafiaChatCount = 0;
+    let unreadMafiaCount = 0;
+    let titleBlinkTimer = null;
+    let savedNormalTitle = 'AWESOME MAFIA';
+    let adminPlayerFilter = 'all'; // 'all' | 'alive' | 'dead'
+    let deadJournalFilter = 'all'; // 'all' | 'alive' | 'dead' 
     let audioCtx = null;
     let lastSoundPhaseKey = null;
     let lastPublicLogCount = 0;
@@ -982,6 +1049,15 @@
       renderLandingColors();
       renderRulesModal();
       updateSoundToggleUI();
+      updateBgmToggleUI();
+      document.addEventListener('pointerdown', () => {
+        if (!isBgmMuted && bgmActiveMode) {
+          startAmbientBgm(bgmActiveMode);
+        }
+      }, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && unreadMafiaCount === 0) stopTitleBlink();
+      });
       initFirebaseFromStorage();
       const autoParam = applyInviteCodeFromUrl();
       if (autoParam && autoParam.type === 'board') {
@@ -1073,6 +1149,106 @@
       }
     }
 
+    function toggleBgmMute() {
+      isBgmMuted = !isBgmMuted;
+      localStorage.setItem('awesome_mafia_bgm_muted', isBgmMuted ? '1' : '0');
+      updateBgmToggleUI();
+      if (isBgmMuted) {
+        stopAmbientBgm(true);
+      } else if (bgmActiveMode) {
+        startAmbientBgm(bgmActiveMode);
+      } else if (currentRoomData && (currentRoomData.phase === 'day' || currentRoomData.phase === 'night')) {
+        startAmbientBgm(currentRoomData.phase);
+      }
+    }
+
+    function updateBgmToggleUI() {
+      const icon = document.getElementById('bgmToggleIcon');
+      const text = document.getElementById('bgmToggleText');
+      if (!icon || !text) return;
+      if (isBgmMuted) {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+        text.textContent = 'BGM OFF';
+      } else {
+        icon.className = 'fa-solid fa-music text-indigo-400';
+        text.textContent = 'BGM ON';
+      }
+    }
+
+    function stopAmbientBgm(clearMode = false) {
+      if (bgmOscillators.length > 0) {
+        bgmOscillators.forEach(o => {
+          try { o.stop(); o.disconnect(); } catch (e) {}
+        });
+        bgmOscillators = [];
+      }
+      if (bgmGainNode) {
+        try { bgmGainNode.disconnect(); } catch (e) {}
+        bgmGainNode = null;
+      }
+      if (clearMode) bgmActiveMode = null;
+    }
+
+    // 낮/밤 은은한 배경음 (타이머 틱보다 훨씬 작은 볼륨)
+    function startAmbientBgm(mode) {
+      if (mode !== 'day' && mode !== 'night') {
+        bgmActiveMode = null;
+        stopAmbientBgm(true);
+        return;
+      }
+      if (bgmActiveMode === mode && bgmOscillators.length > 0 && !isBgmMuted) return;
+      bgmActiveMode = mode;
+      stopAmbientBgm(false);
+      if (isBgmMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(mode === 'night' ? 0.014 : 0.011, ctx.currentTime + 1.5);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(mode === 'night' ? 360 : 580, ctx.currentTime);
+      master.connect(filter);
+      filter.connect(ctx.destination);
+      bgmGainNode = master;
+
+      const freqs = mode === 'night'
+        ? [73.42, 87.31, 110.0, 130.81] // 비장한 D단조 낮은 드론
+        : [130.81, 164.81, 196.0, 246.94]; // 잔잔한 Cmaj7 따뜻한 패드
+
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = mode === 'night' ? (idx === 0 ? 'sawtooth' : 'triangle') : 'sine';
+        osc.frequency.setValueAtTime(f, ctx.currentTime);
+        const oscGain = ctx.createGain();
+        oscGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.25, ctx.currentTime);
+        osc.connect(oscGain);
+        oscGain.connect(master);
+        osc.start();
+        bgmOscillators.push(osc);
+      });
+    }
+
+    function startTitleBlink(alertText) {
+      if (titleBlinkTimer) return;
+      savedNormalTitle = document.title.replace(/^\[새 메시지\]\s*/, '');
+      let toggle = false;
+      titleBlinkTimer = setInterval(() => {
+        document.title = toggle ? alertText : savedNormalTitle;
+        toggle = !toggle;
+      }, 900);
+    }
+
+    function stopTitleBlink() {
+      if (titleBlinkTimer) {
+        clearInterval(titleBlinkTimer);
+        titleBlinkTimer = null;
+        if (savedNormalTitle) document.title = savedNormalTitle;
+      }
+    }
+
     // Web Audio API 워크3 스타일 합성 효과음
     function playSound(type) {
       if (isSoundMuted) return;
@@ -1120,10 +1296,12 @@
       if (type === 'click') {
         makeTone(520, 420, 0.06, 'triangle', 0.07);
       } else if (type === 'stab') {
-        // 칼로 찌르는 슬래시 + 둔탁한 타격음
-        makeNoise(0.18, 2200, 0.22, 0);
-        makeTone(240, 65, 0.22, 'sawtooth', 0.16, 0.02);
-        makeTone(110, 40, 0.25, 'triangle', 0.14, 0.06);
+        // 영화/드라마 스타일 칼날 스침(촥) -> 빠른 찌름(푹) -> 서늘한 금속 잔향
+        makeNoise(0.11, 4200, 0.20, 0);
+        makeTone(2800, 950, 0.09, 'sine', 0.06, 0.01);
+        makeNoise(0.14, 900, 0.24, 0.07);
+        makeTone(190, 52, 0.16, 'sawtooth', 0.14, 0.07);
+        makeTone(1350, 880, 0.28, 'triangle', 0.035, 0.11);
       } else if (type === 'heal') {
         // 치료/생존 밝은 차임음
         makeTone(523.25, 523.25, 0.18, 'sine', 0.11, 0);
@@ -1545,16 +1723,15 @@
         return showToast('이미 게임이 진행 중인 방입니다. 현황판 관전을 이용해 주세요.', 'warning');
       }
 
-      // 중복 색상 회피 및 임시 닉네임 자동 배정 (대기실에서 변경)
-      const usedColors = existingPlayers.filter(p => p.id !== realPlayerId).map(p => p.color);
-      const avail = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
-      const tempNum = existingPlayers.length + 1;
+      // 중복 색상·닉네임 회피 및 임시 닉네임 자동 배정
+      const colorId = getFirstAvailableColorId(data.players, realPlayerId);
+      const tempName = getUniqueNickname(`플레이어${existingPlayers.length + 1}`, data, realPlayerId);
 
       if (!isAlreadyIn) {
         await db.ref(`rooms/${code}/players/${realPlayerId}`).set({
           id: realPlayerId,
-          name: `플레이어${tempNum}`,
-          color: avail.id,
+          name: tempName,
+          color: colorId,
           alive: true,
           role: null,
           journal: []
@@ -1591,10 +1768,10 @@
         if (data.players && data.players[realPlayerId]) {
           return showToast('이미 플레이어로 참가 중인 방입니다.', 'warning');
         }
-        const obsNum = obsList.length + 1;
+        const obsName = getUniqueNickname(`관전자${obsList.length + 1}`, data, realPlayerId);
         await db.ref(`rooms/${code}/observers/${realPlayerId}`).set({
           id: realPlayerId,
-          name: `관전자${obsNum}`,
+          name: obsName,
           joinedAt: Date.now()
         });
       }
@@ -1610,6 +1787,11 @@
       if (!el || !currentRoomCode || !currentRoomData?.observers?.[realPlayerId]) return;
       const nextName = el.value.trim().slice(0, 10);
       if (!nextName) return showToast('관전자 닉네임을 입력해 주세요.', 'warning');
+      const snap = await db.ref(`rooms/${currentRoomCode}`).once('value');
+      const fresh = snap.val();
+      if (isNicknameTaken(nextName, fresh, realPlayerId)) {
+        return showToast(`'${nextName}'은(는) 이미 사용 중인 닉네임입니다.`, 'warning');
+      }
       await db.ref(`rooms/${currentRoomCode}/observers/${realPlayerId}/name`).set(nextName);
       playSound('click');
       showToast(`관전자 닉네임이 '${nextName}'(으)로 변경되었습니다.`, 'success');
@@ -1722,6 +1904,11 @@
       if (!el || !currentRoomCode || !currentRoomData?.players?.[myPlayerId]) return;
       const nextName = el.value.trim().slice(0, 10);
       if (!nextName) return showToast('닉네임을 입력해 주세요.', 'warning');
+      const snap = await db.ref(`rooms/${currentRoomCode}`).once('value');
+      const fresh = snap.val();
+      if (isNicknameTaken(nextName, fresh, myPlayerId)) {
+        return showToast(`'${nextName}'은(는) 이미 사용 중인 닉네임입니다.`, 'warning');
+      }
       await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}/name`).set(nextName);
       playSound('click');
       showToast(`닉네임이 '${nextName}'(으)로 변경되었습니다.`, 'success');
@@ -1759,6 +1946,7 @@
             saveSessionState(null);
             await db.ref('rooms/' + currentRoomCode).update({
               hostId: nextHostId,
+              hostMode: 'normal',
               hostLastSeen: Date.now(),
               [`players/${realPlayerId}`]: null
             });
@@ -1934,6 +2122,10 @@
       }
       const obsCountEl = document.getElementById('lobbyObserverCount');
       if (obsCountEl) obsCountEl.textContent = observers.length;
+      const swObsLabel = document.getElementById('btnSwitchToObserverLabel');
+      if (swObsLabel) {
+        swObsLabel.textContent = isHost ? '관리자(사회자) 모드로 전환' : '관전자(옵저버)로 전환';
+      }
       const obsListEl = document.getElementById('lobbyObserverList');
       if (obsListEl) {
         obsListEl.innerHTML = observers.length === 0
@@ -1941,20 +2133,25 @@
           : observers.map(o => `
             <div class="flex items-center justify-between bg-purple-950/25 border border-purple-700/40 rounded-lg px-3 py-1.5 text-xs">
               <span class="font-bold text-purple-200 flex items-center gap-1.5"><i class="fa-solid fa-binoculars text-purple-400"></i>${escapeHtml(o.name)}</span>
-              ${o.id === realPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">나</span>' : '<span class="text-[10px] text-slate-400">관전 중</span>'}
+              <div class="flex items-center gap-1.5">
+                ${o.id === realPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200">나</span>' : '<span class="text-[10px] text-slate-400">관전 중</span>'}
+                ${isHost ? `<button onclick="hostKickObserver('${o.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="관전자 내보내기">내보내기</button>` : ''}
+              </div>
             </div>
           `).join('');
       }
 
-      // 참가자 리스트
+      // 참가자 리스트 (방장 전용 위임·내보내기 버튼 포함)
       document.getElementById('lobbyPlayerList').innerHTML = players.map(p => `
-        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-          <div>${formatPlayerBadge(p)}</div>
-          <div class="flex items-center gap-1.5">
-            ${p.isAI ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-microchip mr-0.5"></i>AI</span>' : ''}
-            ${p.isBot ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30"><i class="fa-solid fa-robot mr-0.5"></i>봇</span>' : ''}
-            ${p.id === data.hostId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">방장</span>' : ''}
-            ${p.id === myPlayerId ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">나</span>' : ''}
+        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="min-w-0 truncate">${formatPlayerBadge(p)}</div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${p.isAI ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">AI</span>' : ''}
+            ${p.isBot ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30">봇</span>' : ''}
+            ${p.id === data.hostId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">방장</span>' : ''}
+            ${p.id === myPlayerId ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">나</span>' : ''}
+            ${(isHost && p.id !== realPlayerId && !p.isBot && !p.isAI) ? `<button onclick="hostTransferTo('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 hover:bg-amber-800 text-amber-300 border border-amber-700/60" title="방장 권한 넘기기">위임</button>` : ''}
+            ${(isHost && p.id !== realPlayerId) ? `<button onclick="hostKickPlayer('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 border border-rose-700/60" title="참가자 내보내기">내보내기</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -2071,6 +2268,14 @@
     }
 
     async function changeLobbyColor(colorId) {
+      if (!currentRoomCode || !db) return;
+      const snap = await db.ref(`rooms/${currentRoomCode}/players`).once('value');
+      const freshPlayers = snap.val() || {};
+      const taken = Object.values(freshPlayers).some(p => p && p.id !== myPlayerId && p.color === colorId);
+      if (taken) {
+        showToast('이미 다른 참가자가 선택한 색상입니다. 다른 색을 골라 주세요.', 'warning');
+        return;
+      }
       await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}/color`).set(colorId);
     }
 
@@ -2108,17 +2313,19 @@
       const players = Object.values(currentRoomData.players || {});
       if (players.length >= 16) return showToast('최대 16명까지 추가할 수 있습니다.', 'warning');
 
-      const usedColors = players.map(p => p.color);
-      const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
-      const aiCount = players.filter(p => p.isAI).length;
-      const usedNames = players.map(p => p.name);
-      const chosenName = AI_NAMES_POOL.find(n => !usedNames.includes('AI_' + n)) || `AI${aiCount + 1}`;
+      const snap = await db.ref(`rooms/${currentRoomCode}`).once('value');
+      const fresh = snap.val() || currentRoomData;
+      const freshPlayers = Object.values(fresh.players || {});
+      if (freshPlayers.length >= 16) return showToast('최대 16명까지 추가할 수 있습니다.', 'warning');
+      const availColorId = getFirstAvailableColorId(fresh.players);
+      const rawCandidate = AI_NAMES_POOL.find(n => !isNicknameTaken('AI_' + n, fresh)) || `AI${freshPlayers.filter(p => p.isAI).length + 1}`;
+      const finalAiName = getUniqueNickname(rawCandidate.startsWith('AI') ? rawCandidate : `AI_${rawCandidate}`, fresh);
       const aiId = 'ai_' + Math.random().toString(36).substring(2, 8);
 
       await db.ref(`rooms/${currentRoomCode}/players/${aiId}`).set({
         id: aiId,
-        name: `AI_${chosenName}`,
-        color: availColor.id,
+        name: finalAiName,
+        color: availColorId,
         alive: true,
         role: null,
         journal: [],
@@ -2157,15 +2364,18 @@
       const players = Object.values(currentRoomData.players || {});
       if (players.length >= 16) return showToast('최대 16명까지 추가할 수 있습니다.', 'warning');
 
-      const usedColors = players.map(p => p.color);
-      const availColor = PLAYER_COLORS.find(c => !usedColors.includes(c.id)) || PLAYER_COLORS[0];
-      const botNum = players.filter(p => p.isBot).length + 1;
+      const snap = await db.ref(`rooms/${currentRoomCode}`).once('value');
+      const fresh = snap.val() || currentRoomData;
+      const freshPlayers = Object.values(fresh.players || {});
+      if (freshPlayers.length >= 16) return showToast('최대 16명까지 추가할 수 있습니다.', 'warning');
+      const availColorId = getFirstAvailableColorId(fresh.players);
+      const botName = getUniqueNickname(`봇${freshPlayers.filter(p => p.isBot).length + 1}`, fresh);
       const botId = 'bot_' + Math.random().toString(36).substring(2, 8);
 
       await db.ref(`rooms/${currentRoomCode}/players/${botId}`).set({
         id: botId,
-        name: `봇${botNum}`,
-        color: availColor.id,
+        name: botName,
+        color: availColorId,
         alive: true,
         role: null,
         journal: [],
@@ -2242,26 +2452,66 @@
      * 5. 게임 시작 및 세력 균형 날씨 계산
      *************************************************************************/
     async function startGame() {
-      const data = currentRoomData;
+      const snap = await db.ref('rooms/' + currentRoomCode).once('value');
+      if (!snap.exists()) return;
+      const data = snap.val();
       const players = Object.values(data.players || {});
       const rolePool = [];
       for (const [rKey, cnt] of Object.entries(data.settings.roles || {})) {
         for (let i = 0; i < cnt; i++) rolePool.push(rKey);
       }
+      if (players.length < 3) {
+        return showToast('최소 3명 이상 모여야 시작할 수 있습니다.', 'warning');
+      }
+      if (rolePool.length !== players.length) {
+        return showToast(`배정된 직업 수(${rolePool.length}명)와 참가자 수(${players.length}명)가 일치해야 합니다.`, 'warning');
+      }
+
       // 셔플
       for (let i = rolePool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [rolePool[i], rolePool[j]] = [rolePool[j], rolePool[i]];
       }
 
+      // 안전장치: 중복 색상 & 중복 닉네임 자동 재정렬 + players/observers 중복 ID 제거
+      const usedColorSet = new Set();
+      const usedNameSet = new Set();
       const updatedPlayers = {};
       players.forEach((p, idx) => {
+        let finalColor = p.color;
+        if (!finalColor || usedColorSet.has(finalColor)) {
+          finalColor = (PLAYER_COLORS.find(c => !usedColorSet.has(c.id)) || PLAYER_COLORS[0]).id;
+        }
+        usedColorSet.add(finalColor);
+
+        let finalName = String(p.name || `플레이어${idx + 1}`).trim().slice(0, 10) || `플레이어${idx + 1}`;
+        if (usedNameSet.has(normalizeNick(finalName))) {
+          for (let n = 2; n <= 99; n++) {
+            const suf = String(n);
+            const cand = finalName.slice(0, Math.max(1, 10 - suf.length)) + suf;
+            if (!usedNameSet.has(normalizeNick(cand))) {
+              finalName = cand;
+              break;
+            }
+          }
+        }
+        usedNameSet.add(normalizeNick(finalName));
+
         updatedPlayers[p.id] = {
           ...p,
+          name: finalName,
+          color: finalColor,
           alive: true,
           role: rolePool[idx],
           journal: []
         };
+      });
+
+      const cleanObservers = {};
+      Object.values(data.observers || {}).forEach(o => {
+        if (o && !updatedPlayers[o.id]) {
+          cleanObservers[o.id] = o;
+        }
       });
 
       const weather = calculateWeather(Object.values(updatedPlayers));
@@ -2289,6 +2539,9 @@
         hostLastSeen: now,
         phaseEndTime: now + (data.settings.dayTime * 1000),
         players: updatedPlayers,
+        observers: cleanObservers,
+        timerPaused: false,
+        pausedRemainingMs: null,
         weather,
         votes: {},
         nightActions: {},
@@ -2419,6 +2672,12 @@
       const phaseTitle = document.getElementById('phaseTitle');
       const phaseSub = document.getElementById('phaseSubtitle');
 
+      document.body.classList.toggle('phase-day', data.phase === 'day');
+      document.body.classList.toggle('phase-night', data.phase === 'night');
+      if (data.phase === 'day' || data.phase === 'night') startAmbientBgm(data.phase);
+      else stopAmbientBgm(true);
+      updateProgressAndPauseUI(data, isHost);
+
       if (data.phase === 'day') {
         phaseIcon.textContent = '☀️';
         phaseIcon.className = 'w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl';
@@ -2463,6 +2722,11 @@
       const roleEl = document.getElementById('myRoleName');
       roleEl.textContent = myRole ? myRole.name : '-';
       roleEl.className = `font-black text-sm ${myRole ? myRole.logClass : 'text-slate-300'}`;
+
+      const descBodyEl = document.getElementById('myRoleDescBody');
+      const descBtnEl = document.getElementById('btnToggleRoleBannerBody');
+      if (descBodyEl) descBodyEl.classList.toggle('hidden', !isRoleBannerExpanded);
+      if (descBtnEl) descBtnEl.innerHTML = isRoleBannerExpanded ? '상세 설명 접기 <i class="fa-solid fa-chevron-up ml-1"></i>' : '상세 설명 펼치기 <i class="fa-solid fa-chevron-down ml-1"></i>';
 
       if (myRole) {
         const banner = document.getElementById('myRoleCardBanner');
@@ -3318,6 +3582,38 @@
       btnSend.disabled = !canType;
       chatInput.placeholder = placeholder;
 
+      // 마피아 비밀 채팅 무음 깜빡임 알림
+      const mafiaMsgsCount = isMafia ? Object.keys((data.chats && data.chats.mafia) || {}).length : 0;
+      if (isMafia && data.phase === 'night') {
+        if (lastMafiaChatCount > 0 && mafiaMsgsCount > lastMafiaChatCount) {
+          const isViewingMafia = currentChatTab === 'mafia' && (window.innerWidth >= 1024 || currentMobileTab === 'chat');
+          if (!isViewingMafia) {
+            unreadMafiaCount += (mafiaMsgsCount - lastMafiaChatCount);
+            if (document.hidden) startTitleBlink('[새 메시지] 마피아 비밀 채팅');
+          }
+        }
+      }
+      if (currentChatTab === 'mafia' && (window.innerWidth >= 1024 || currentMobileTab === 'chat')) {
+        unreadMafiaCount = 0;
+        if (!document.hidden) stopTitleBlink();
+      }
+      lastMafiaChatCount = mafiaMsgsCount;
+
+      const badgeMafia = document.getElementById('badgeMafiaUnread');
+      const chatCardBox = document.getElementById('gameChatCardBox');
+      if (badgeMafia) {
+        badgeMafia.textContent = unreadMafiaCount > 9 ? '9+' : String(unreadMafiaCount);
+        badgeMafia.classList.toggle('hidden', !(isMafia && unreadMafiaCount > 0));
+      }
+      if (isMafia && unreadMafiaCount > 0 && currentChatTab !== 'mafia') {
+        tabMafia.classList.add('mafia-blink');
+      } else {
+        tabMafia.classList.remove('mafia-blink');
+      }
+      if (chatCardBox) {
+        chatCardBox.classList.toggle('mafia-blink', isMafia && unreadMafiaCount > 0 && currentChatTab !== 'mafia');
+      }
+
       // 메시지 출력
       const msgsObj = (data.chats && data.chats[currentChatTab]) || {};
       const msgs = Object.values(msgsObj).sort((a, b) => a.time - b.time);
@@ -3337,6 +3633,10 @@
 
     function switchChatTab(tab) {
       currentChatTab = tab;
+      if (tab === 'mafia') {
+        unreadMafiaCount = 0;
+        stopTitleBlink();
+      }
       renderChatArea(currentRoomData, currentRoomData.players[myPlayerId]);
     }
 
@@ -3363,8 +3663,9 @@
 
       // 사망자(!me.alive)는 전체 직업 현황 + 지금까지 진행된 밤/낮 활동 로그를 한 줄 컬러 로그로 열람 가능
       if (me && !me.alive && roomData && roomData.status === 'playing') {
-        const allPlayers = Object.values(roomData.players || {});
-        const rosterHtml = allPlayers.map(p => {
+        const allPlayers = Object.values(roomData.players || {}).sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0));
+        const filteredPlayers = allPlayers.filter(p => deadJournalFilter === 'all' ? true : deadJournalFilter === 'alive' ? p.alive : !p.alive);
+        const rosterHtml = filteredPlayers.map(p => {
           const r = ROLES[p.role];
           return `
             <div class="flex items-center justify-between gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs">
@@ -3382,9 +3683,13 @@
         box.innerHTML = `
           <div class="space-y-3">
             <div class="bg-slate-900/95 border border-purple-500/50 rounded-xl p-3 space-y-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-black text-purple-300"><i class="fa-solid fa-users-viewfinder mr-1"></i>전체 직업 현황</span>
-                <span class="text-[10px] text-slate-400">${allPlayers.length}명</span>
+                <div class="inline-flex rounded overflow-hidden border border-slate-700 text-[10px] font-bold">
+                  <button type="button" onclick="setDeadJournalFilter('all')" class="px-1.5 py-0.5 ${deadJournalFilter === 'all' ? 'bg-purple-600 text-white' : 'bg-slate-950 text-slate-400'}">전체</button>
+                  <button type="button" onclick="setDeadJournalFilter('alive')" class="px-1.5 py-0.5 ${deadJournalFilter === 'alive' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'}">생존</button>
+                  <button type="button" onclick="setDeadJournalFilter('dead')" class="px-1.5 py-0.5 ${deadJournalFilter === 'dead' ? 'bg-rose-600 text-white' : 'bg-slate-950 text-slate-400'}">사망</button>
+                </div>
               </div>
               <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${rosterHtml}</div>
             </div>
@@ -3524,7 +3829,7 @@
       let safe = escapeHtml(rawText);
       const sortedColors = [...PLAYER_COLORS].sort((a, b) => b.name.length - a.name.length);
       sortedColors.forEach(c => {
-        const re = new RegExp(`\(${c.name}\)`, 'g');
+        const re = new RegExp(`\\(${c.name}\\)`, 'g');
         safe = safe.replace(re, `<span class="inline-flex items-center gap-0.5 font-black" style="color:${c.hex}"><span class="inline-block w-2.5 h-2.5 rounded-sm border border-white/30" style="background:${c.hex}"></span>(${c.name})</span>`);
       });
       safe = safe.replace(/→/g, '<span class="text-sky-300 font-black mx-1">→</span>');
@@ -3589,7 +3894,10 @@
         }
 
         const phaseKey = `${data.dayCount}_${data.phase}_${data.phaseEndTime}`;
-        const remainMs = Math.max(0, (data.phaseEndTime || 0) - Date.now());
+        const isPaused = Boolean(data.timerPaused);
+        const remainMs = isPaused
+          ? Math.max(0, data.pausedRemainingMs || 0)
+          : Math.max(0, (data.phaseEndTime || 0) - Date.now());
         const totalPhaseSec = data.phase === 'night'
           ? (data.settings?.nightTime || 35)
           : (data.settings?.dayTime || 90);
@@ -3638,7 +3946,7 @@
         }
 
         // 방장만 시간 종료 시 동일 페이즈에 대해 단 1회만 정산 트리거
-        if (remainMs <= 0 && data.hostId === realPlayerId && !isResolvingPhase && resolvedPhaseKey !== phaseKey) {
+        if (!isPaused && remainMs <= 0 && data.hostId === realPlayerId && !isResolvingPhase && resolvedPhaseKey !== phaseKey) {
           resolvedPhaseKey = phaseKey;
           if (data.phase === 'day') resolveDayPhase();
           else if (data.phase === 'night') resolveNightPhase();
@@ -3793,6 +4101,8 @@
 
         await db.ref('rooms/' + currentRoomCode).update({
           phase: 'night',
+          timerPaused: false,
+          pausedRemainingMs: null,
           lastActivity: Date.now(),
           phaseEndTime: Date.now() + (data.settings.nightTime * 1000),
           players,
@@ -4304,6 +4614,8 @@
 
         await db.ref('rooms/' + currentRoomCode).update({
           phase: 'day',
+          timerPaused: false,
+          pausedRemainingMs: null,
           lastActivity: Date.now(),
           dayCount: nextDay,
           phaseEndTime: Date.now() + (data.settings.dayTime * 1000),
@@ -4891,6 +5203,13 @@
       }).join('');
       if (shouldScrollChat) bChatBox.scrollTop = bChatBox.scrollHeight;
 
+      // 배경음, 진행률, 일시정지 버튼 동기화 (현황판 스포일러 차단 유지)
+      document.body.classList.toggle('phase-day', data.phase === 'day');
+      document.body.classList.toggle('phase-night', data.phase === 'night');
+      if (data.phase === 'day' || data.phase === 'night') startAmbientBgm(data.phase);
+      else stopAmbientBgm(true);
+      updateProgressAndPauseUI(data, isHostBoard);
+
       // 효과음 동기화 (현황판 스피커용)
       detectAndPlaySyncedSounds(data, null, pubLogs, 'board');
 
@@ -4947,10 +5266,25 @@
       document.getElementById('btnAdminForceEnd').classList.toggle('hidden', isObserverView || data.phase === 'gameover');
       document.getElementById('btnAdminReturnLobby').classList.toggle('hidden', isObserverView || data.phase !== 'gameover');
 
-      // 전원 직업 및 실시간 밤 행동 표시
+      document.body.classList.toggle('phase-day', data.phase === 'day');
+      document.body.classList.toggle('phase-night', data.phase === 'night');
+      if (data.phase === 'day' || data.phase === 'night') startAmbientBgm(data.phase);
+      else stopAmbientBgm(true);
+      updateProgressAndPauseUI(data, !isObserverView && data.hostId === realPlayerId);
+
+      ['All', 'Alive', 'Dead'].forEach(label => {
+        const key = label.toLowerCase();
+        const el = document.getElementById('adminFilter' + label);
+        if (el) el.className = `px-2 py-1 ${adminPlayerFilter === key ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`;
+      });
+
+      // 전원 직업 및 실시간 밤 행동 표시 (생존자 상단 정렬 + 필터)
       const actions = data.nightActions || {};
       const votes = data.votes || {};
-      document.getElementById('adminPlayerList').innerHTML = players.map(p => {
+      const sortedAdminPlayers = [...players]
+        .sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0))
+        .filter(p => adminPlayerFilter === 'all' ? true : adminPlayerFilter === 'alive' ? p.alive : !p.alive);
+      document.getElementById('adminPlayerList').innerHTML = sortedAdminPlayers.map(p => {
         const r = ROLES[p.role];
         const act = actions[p.id];
         let actionDesc = '';
@@ -5018,6 +5352,252 @@
           aiExecutedPhaseKey = aiPhaseKey;
           scheduleRuleBasedAiActions(data, aiPhaseKey);
         }
+      }
+    }
+
+    function normalizeNick(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    function isNicknameTaken(name, data, excludeId = null) {
+      const target = normalizeNick(name);
+      if (!target || !data) return false;
+      const inPlayers = Object.values(data.players || {}).some(p => p && p.id !== excludeId && normalizeNick(p.name) === target);
+      if (inPlayers) return true;
+      const inObs = Object.values(data.observers || {}).some(o => o && o.id !== excludeId && normalizeNick(o.name) === target);
+      return inObs;
+    }
+
+    function getUniqueNickname(baseName, data, excludeId = null) {
+      const base = String(baseName || '플레이어').trim().slice(0, 10) || '플레이어';
+      if (!isNicknameTaken(base, data, excludeId)) return base;
+      for (let i = 2; i <= 99; i++) {
+        const suffix = String(i);
+        const candidate = (base.slice(0, Math.max(1, 10 - suffix.length)) + suffix);
+        if (!isNicknameTaken(candidate, data, excludeId)) return candidate;
+      }
+      return base;
+    }
+
+    function getFirstAvailableColorId(playersMap, excludeId = null) {
+      const used = Object.values(playersMap || {})
+        .filter(p => p && p.id !== excludeId)
+        .map(p => p.color);
+      const found = PLAYER_COLORS.find(c => !used.includes(c.id));
+      return (found || PLAYER_COLORS[0]).id;
+    }
+
+    async function switchSelfToObserver() {
+      if (!currentRoomCode || !currentRoomData || !db) return;
+      if (currentRoomData.status !== 'lobby') return showToast('대기실에서만 전환할 수 있습니다.', 'warning');
+      const isHost = currentRoomData.hostId === realPlayerId;
+      if (isHost) {
+        await changeHostMode('admin');
+        return;
+      }
+      const snap = await db.ref('rooms/' + currentRoomCode).once('value');
+      if (!snap.exists()) return;
+      const fresh = snap.val();
+      const obsList = Object.values(fresh.observers || {});
+      if (obsList.length >= MAX_OBSERVERS && !(fresh.observers && fresh.observers[realPlayerId])) {
+        return showToast(`관전자 정원(최대 ${MAX_OBSERVERS}명)이 가득 찼습니다.`, 'warning');
+      }
+      const myP = fresh.players && fresh.players[realPlayerId];
+      const nextName = getUniqueNickname(myP ? myP.name : `관전자${obsList.length + 1}`, fresh, realPlayerId);
+      const updates = {};
+      updates[`players/${realPlayerId}`] = null;
+      updates[`observers/${realPlayerId}`] = {
+        id: realPlayerId,
+        name: nextName,
+        joinedAt: Date.now()
+      };
+      isObserverMode = true;
+      isSpectatorBoard = false;
+      myPlayerId = realPlayerId;
+      await db.ref('rooms/' + currentRoomCode).update(updates);
+      saveSessionState(currentRoomCode);
+      playSound('click');
+      showToast('관전자(옵저버) 자리로 전환되었습니다.', 'success');
+    }
+
+    async function switchSelfToPlayer() {
+      if (!currentRoomCode || !currentRoomData || !db) return;
+      if (currentRoomData.status !== 'lobby') return showToast('대기실에서만 전환할 수 있습니다.', 'warning');
+      const snap = await db.ref('rooms/' + currentRoomCode).once('value');
+      if (!snap.exists()) return;
+      const fresh = snap.val();
+      const playersList = Object.values(fresh.players || {});
+      if (playersList.length >= 16 && !(fresh.players && fresh.players[realPlayerId])) {
+        return showToast('플레이어 정원(최대 16명)이 가득 찼습니다.', 'warning');
+      }
+      const myO = fresh.observers && fresh.observers[realPlayerId];
+      const nextName = getUniqueNickname(myO ? myO.name : `플레이어${playersList.length + 1}`, fresh, realPlayerId);
+      const colorId = getFirstAvailableColorId(fresh.players, realPlayerId);
+      const updates = {};
+      updates[`observers/${realPlayerId}`] = null;
+      updates[`players/${realPlayerId}`] = {
+        id: realPlayerId,
+        name: nextName,
+        color: colorId,
+        alive: true,
+        role: null,
+        journal: []
+      };
+      isObserverMode = false;
+      isSpectatorBoard = false;
+      myPlayerId = realPlayerId;
+      await db.ref('rooms/' + currentRoomCode).update(updates);
+      saveSessionState(currentRoomCode);
+      playSound('click');
+      showToast('플레이어 자리로 전환되었습니다.', 'success');
+    }
+
+    async function hostKickPlayer(targetId) {
+      if (!currentRoomCode || !currentRoomData || currentRoomData.hostId !== realPlayerId) return;
+      if (targetId === realPlayerId) return;
+      const target = currentRoomData.players?.[targetId];
+      if (!target) return;
+      if (!confirm(`'${target.name}' 님을 대기실에서 내보내시겠습니까?`)) return;
+      await db.ref(`rooms/${currentRoomCode}/players/${targetId}`).remove();
+      playSound('click');
+      showToast(`'${target.name}' 님을 내보냈습니다.`, 'info');
+    }
+
+    async function hostKickObserver(targetId) {
+      if (!currentRoomCode || !currentRoomData || currentRoomData.hostId !== realPlayerId) return;
+      const target = currentRoomData.observers?.[targetId];
+      if (!target) return;
+      if (!confirm(`관전자 '${target.name}' 님을 내보내시겠습니까?`)) return;
+      await db.ref(`rooms/${currentRoomCode}/observers/${targetId}`).remove();
+      playSound('click');
+      showToast(`관전자 '${target.name}' 님을 내보냈습니다.`, 'info');
+    }
+
+    async function hostTransferTo(targetId) {
+      if (!currentRoomCode || !currentRoomData || currentRoomData.hostId !== realPlayerId) return;
+      const target = currentRoomData.players?.[targetId];
+      if (!target || target.isBot || target.isAI) return;
+      if (!confirm(`'${target.name}' 님에게 방장 권한을 넘기시겠습니까?`)) return;
+      await db.ref('rooms/' + currentRoomCode).update({
+        hostId: targetId,
+        hostMode: 'normal',
+        hostLastSeen: Date.now()
+      });
+      playSound('click');
+      showToast(`'${target.name}' 님에게 방장을 위임했습니다.`, 'success');
+    }
+
+    async function hostTogglePauseTimer() {
+      const data = currentRoomData;
+      if (!data || data.hostId !== realPlayerId || data.status !== 'playing' || data.phase === 'gameover') return;
+      if (data.timerPaused) {
+        const remainMs = Math.max(1000, data.pausedRemainingMs || 10000);
+        await db.ref('rooms/' + currentRoomCode).update({
+          timerPaused: false,
+          pausedRemainingMs: null,
+          phaseEndTime: Date.now() + remainMs
+        });
+        showToast('타이머를 재개했습니다.', 'info');
+      } else {
+        const remainMs = Math.max(0, (data.phaseEndTime || 0) - Date.now());
+        await db.ref('rooms/' + currentRoomCode).update({
+          timerPaused: true,
+          pausedRemainingMs: remainMs
+        });
+        showToast('타이머를 일시정지했습니다.', 'warning');
+      }
+      playSound('click');
+    }
+
+    async function hostAddTimerSeconds(sec) {
+      const data = currentRoomData;
+      if (!data || data.hostId !== realPlayerId || data.status !== 'playing' || data.phase === 'gameover') return;
+      const addMs = sec * 1000;
+      if (data.timerPaused) {
+        await db.ref(`rooms/${currentRoomCode}/pausedRemainingMs`).set(Math.max(1000, (data.pausedRemainingMs || 0) + addMs));
+      } else {
+        await db.ref(`rooms/${currentRoomCode}/phaseEndTime`).set(Math.max(Date.now() + addMs, (data.phaseEndTime || Date.now()) + addMs));
+      }
+      playSound('click');
+      showToast(`타이머를 ${sec}초 연장했습니다.`, 'success');
+    }
+
+    function computePhaseProgress(data) {
+      if (!data || data.status !== 'playing') return null;
+      const players = Object.values(data.players || {}).filter(p => p.alive);
+      if (data.phase === 'day') {
+        if (data.dayCount === 1 && data.settings?.allowDay1Execution === false) return null;
+        const votes = data.votes || {};
+        const done = players.filter(p => Boolean(votes[p.id])).length;
+        return { label: `투표 완료 ${done}/${players.length}명`, allDone: players.length > 0 && done >= players.length };
+      }
+      if (data.phase === 'night') {
+        const actors = players.filter(p => canRoleActTonight(p.role, data.dayCount));
+        if (actors.length === 0) return null;
+        const acts = data.nightActions || {};
+        const done = actors.filter(p => {
+          if (p.role === 'godfather') {
+            return Boolean((acts[p.id] && acts[p.id].targets && acts[p.id].targets.length > 0) || data.mafiaOrder);
+          }
+          if (p.role === 'busdriver') {
+            return Boolean(acts[p.id] && acts[p.id].targets && acts[p.id].targets.length === 2);
+          }
+          return Boolean(acts[p.id] && acts[p.id].targets && acts[p.id].targets.length > 0);
+        }).length;
+        return { label: `밤 행동 ${done}/${actors.length}명`, allDone: done >= actors.length };
+      }
+      return null;
+    }
+
+    function updateProgressAndPauseUI(data, isHost) {
+      const prog = computePhaseProgress(data);
+      const isPaused = Boolean(data.timerPaused);
+      const isPlaying = data.status === 'playing' && data.phase !== 'gameover';
+
+      const applyBadge = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (prog && isPlaying) {
+          el.classList.remove('hidden');
+          el.textContent = prog.allDone ? `✅ ${prog.label} (전원 완료)` : prog.label;
+          el.className = prog.allDone
+            ? 'text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-400/70'
+            : 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 text-sky-300 border border-sky-700/60';
+        } else {
+          el.classList.add('hidden');
+        }
+      };
+      applyBadge('hostProgressBadge');
+      applyBadge('boardProgressBadge');
+      applyBadge('adminProgressBadge');
+
+      const applyPauseBtn = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !(isHost && isPlaying));
+        el.innerHTML = isPaused ? '<i class="fa-solid fa-play text-emerald-300"></i>' : '<i class="fa-solid fa-pause"></i>';
+        el.title = isPaused ? '타이머 재개' : '타이머 일시정지';
+      };
+      applyPauseBtn('btnHostPauseTimer');
+      applyPauseBtn('btnBoardPauseTimer');
+      applyPauseBtn('btnAdminPauseTimer');
+
+      ['btnHostAddTime', 'btnBoardAddTime', 'btnAdminAddTime'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !(isHost && isPlaying));
+      });
+    }
+
+    function setAdminPlayerFilter(f) {
+      adminPlayerFilter = f;
+      const amIObserver = isObserverMode || Boolean(currentRoomData?.observers && currentRoomData.observers[realPlayerId]);
+      renderAdminScreen(amIObserver);
+    }
+
+    function setDeadJournalFilter(f) {
+      deadJournalFilter = f;
+      if (currentRoomData && currentRoomData.players?.[myPlayerId]) {
+        renderPersonalJournal(currentRoomData.players[myPlayerId], currentRoomData);
       }
     }
 
