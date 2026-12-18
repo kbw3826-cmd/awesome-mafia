@@ -51,7 +51,7 @@
         <i class="fa-solid fa-mask text-white text-sm sm:text-lg"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v27</span></h1>
+        <h1 class="font-black text-sm sm:text-lg tracking-tight text-white truncate">AWESOME MAFIA <span class="text-[10px] sm:text-xs font-medium text-indigo-400 bg-indigo-950/80 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-800 ml-0.5 sm:ml-1">WC3 UMS v31</span></h1>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -354,7 +354,7 @@
               </button>
             </div>
 
-            <div id="roleConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
+            <div id="roleConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-800">
@@ -522,9 +522,12 @@
           <!-- 플레이어 타겟 카드 리스트 -->
           <div id="gamePlayerCards" class="space-y-2 flex-1 overflow-y-auto pr-1"></div>
 
-          <!-- 밤 행동 선택 취소 버튼 (지목 시 즉시 확정됨) -->
+          <!-- 밤 행동 선택 취소 및 행동하지 않음 버튼 -->
           <div id="nightActionFooter" class="hidden pt-2 border-t border-slate-800 flex gap-2">
-            <button onclick="clearNightAction()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+            <button id="btnNoNightAction" type="button" onclick="toggleNoNightAction()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">
+              행동하지 않음
+            </button>
+            <button type="button" onclick="clearNightAction()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
               선택 취소
             </button>
           </div>
@@ -916,9 +919,9 @@
       },
       underboss: {
         id: 'underboss', name: '언더보스', team: 'mafia', logClass: 'log-mafia',
-        summary: '매일 밤 1명 정확한 직업 조사 + 대부 낮 처형 시 대부 승격',
-        desc: '마피아 2인자입니다. 매일 밤 대상 1명의 정확한 직업명을 조사합니다(버스 위치 교환 영향 받음). 기존 대부가 낮 투표로 처형되면 다음 날부터 새로운 대부로 승격되며 기존 조사 능력을 잃고 대부 능력을 계승합니다.',
-        example: '예시: 초록을 조사하면 "의사"처럼 정확한 직업이 뜹니다. 만약 버스 기사가 초록과 분홍을 태웠다면 분홍의 직업이 조사됩니다. 대부가 낮 투표로 처형되면 그 즉시 내가 새로운 대부로 승격됩니다.'
+        summary: '매일 밤 1명 정확한 직업 조사 (마피아 팀 조사 불가) + 대부 낮 처형 시 대부 승격',
+        desc: '마피아 2인자입니다. 매일 밤 마피아 팀을 제외한 대상 1명의 정확한 직업명을 조사합니다(버스 위치 교환 영향 받음). 기존 대부가 낮 투표로 처형되면 다음 날부터 새로운 대부로 승격되며 기존 조사 능력을 잃고 대부 능력을 계승합니다.',
+        example: '예시: 초록을 조사하면 "의사"처럼 정확한 직업이 뜹니다. 마피아 팀원은 조사 대상에서 제외됩니다. 대부가 낮 투표로 처형되면 그 즉시 내가 새로운 대부로 승격됩니다.'
       },
       mafioso: {
         id: 'mafioso', name: '마피아 일원', team: 'mafia', logClass: 'log-mafia',
@@ -931,6 +934,12 @@
         summary: '매일 밤 1명 능력 차단 (버스 위치 교환 관통 / 버스 기사 차단 불가)',
         desc: '기생이 대부에게 영입되어 전직한 마피아 직업입니다. 매일 밤 대상 1명의 밤 능력을 차단합니다. 버스 기사의 위치 교환을 무시(관통)하고 원래 지목한 대상을 정확히 차단하지만, 버스 기사 본인은 차단할 수 없습니다.',
         example: '예시: 의사(갈색)를 지목하면 버스 기사가 갈색을 다른 사람과 바꿔놓았더라도 무시하고 갈색의 치료 능력을 정확히 무효화합니다. 단, 버스 기사 본인을 지목하면 차단할 수 없습니다.'
+      },
+      mafiaDoctor: {
+        id: 'mafiaDoctor', name: '주치의', team: 'mafia', logClass: 'log-mafia',
+        summary: '마피아 팀 의사 (독립 배정) · 밤에 타인 1명 치료 · 경찰/언더보스 조사 시 마피아 일원 판정',
+        desc: '마피아 팀에 소속된 의사입니다. 매일 밤 타인 1명을 치료해 공격으로부터 보호합니다(의사 치료와 횟수 합산, 공격 횟수 > 치료 횟수 시 사망). 경찰 및 언더보스 조사 시 [마피아 일원입니다.]로 판정됩니다.',
+        example: '예시: 연쇄살인마나 퇴역 군인의 공격으로부터 마피아 동료를 지킬 수 있으며, 의사와 같은 대상을 치료하면 2회 공격도 막아냅니다.'
       },
       police: {
         id: 'police', name: '경찰', team: 'citizen', logClass: 'log-citizen',
@@ -976,16 +985,41 @@
       },
       serialkiller: {
         id: 'serialkiller', name: '연쇄살인마', team: 'neutral', logClass: 'log-neutral',
-        summary: '매일 밤 1명 살해 (단독 생존 또는 시민과 1:1 시 승리 / 대부와 1:1 시 무승부)',
-        desc: '혼자서 모든 세력을 제거해야 하는 중립 살인마입니다. 매일 밤 대상 1명을 살해하며(버스 스왑 시 로드킬 주의), 대부는 밤에 죽일 수 없으니 낮 투표로 처형해야 합니다. 혼자 남거나 시민과 1:1이 되면 승리하고, 대부와 1:1로 남으면 무승부가 됩니다.',
-        example: '예시: 매일 밤 1명을 살해합니다. 대부는 밤에 죽지 않지만 공격 실패 시 [살해하지 못했습니다.]로만 떠서 의사 치료인지 대부인지 추리해야 합니다. 생존자가 나와 시민 1명뿐이거나 나 혼자 남으면 승리하며, 대부와 1:1로 남으면 무승부가 됩니다.'
+        summary: '매일 밤 1명 살해 (솔로 개인전: 최후 1인 단독 생존 시 승리 / 마피아와 1:1 시 무승부 / 마녀 생존 시 조기 승리 불가)',
+        desc: '혼자서 모든 세력을 제거해야 하는 솔로 중립 살인마입니다. 연쇄살인마가 여러 명이어도 서로 정체를 알 수 없으며 팀킬이 가능합니다. 매일 밤 대상 1명을 살해하며(버스 스왑 시 로드킬 주의), 대부는 밤에 죽일 수 없으니 낮 투표로 처형해야 합니다. 마녀가 생존해 있는 동안에는 조기 단독 승리가 발동하지 않으며, 마피아와 1:1 교착 시 무승부가 됩니다.',
+        example: '예시: 연쇄살인마 2명만 남아 있어도 게임이 끝나지 않으며 최후의 1인이 남을 때까지 계속됩니다. 마녀와 1:1이 되면 즉시 마녀 승리로 종료됩니다.'
+      },
+      witch: {
+        id: 'witch', name: '마녀', team: 'neutral', logClass: 'log-neutral',
+        summary: '중립 (최대 1명) · 밤에 A → B 조종 (A=본인 제외, B=자살 명령 허용) · 1:1 시 즉시 마녀 승리',
+        desc: '중립 진영 직업으로 방에 최대 1명만 배정할 수 있습니다. 매일 밤 ① 조종할 행동 주체(A, 본인 제외)와 ② 행동을 지시할 목적지(B, A===B 자살 명령 허용)를 순서대로 지정합니다. 버스 교환 시 주체(A) 쪽 교환은 무시하고 목적지(B) 쪽 교환만 반영합니다. 기생·창부가 마녀를 차단하면 불발되지만, 같은 대상(A)을 지목하면 마녀가 우선 적용되며 기생·창부에게 [홀려서 밖으로 나갔습니다.] 로그가 뜹니다. 퇴역 군인은 2·5번째 밤에만 조종할 수 있습니다. 누구와든 1:1이 되면 즉시 마녀 승리합니다.',
+        example: '예시: 대부를 조종(대잡)하면 마피아 일원이 없어도 살해+영입 권유가 동시에 실행되며(치료로 살아도 전직 유지), 사냥꾼이 대부를 추적하면 버스 보정 후 최종 대상이 기록됩니다. 버스기사를 A → B로 조종하면 A와 B가 탑승합니다.'
+      },
+      detective: {
+        id: 'detective', name: '탐정', team: 'citizen', logClass: 'log-citizen',
+        summary: '매일 밤 1명 정확한 직업 조사 (대부도 그대로 "대부"로 출력)',
+        desc: '시민 팀의 정밀 조사관입니다. 매일 밤 대상 1명의 정확한 직업명을 알아냅니다(버스 위치 교환 영향 받음). 경찰과 달리 대부를 조사해도 예외 없이 [대부]로 정확히 표시됩니다.',
+        example: '예시: 대부(빨강)를 조사하면 "대부"로 뜹니다. 버스 기사가 대상을 바꿔놓았다면 바뀐 상대의 직업이 조사됩니다.'
+      },
+      vigilante: {
+        id: 'vigilante', name: '자경단원', team: 'citizen', logClass: 'log-citizen',
+        summary: '시작 마피아 일원 수만큼 총알 보유(밤당 1발) · 사망 시 시체와 함께 자경일지 공개',
+        desc: '게임 시작 시점의 마피아 일원(mafioso) 수만큼 총알을 가지고 시작합니다. 한 밤에 1발만 사용할 수 있으며, 밤에 전체 채팅 자리에서 자경일지를 작성할 수 있습니다. 쏜 대상이 실제로 사망했을 때(로드킬 본인 사망 포함)만 다음 날 아침 시체와 함께 자경일지가 공개됩니다. 마녀 조종 시에도 총알은 소모되며 사망 시 일지가 공개되어 마녀 개입 여부를 추리할 수 있습니다. 총알이 0발이면 마녀 조종을 포함해 아무 능력이 없습니다.',
+        example: '예시: 마피아 일원이 2명이면 총알 2발로 시작합니다. 의사 치료로 대상이 살아남으면 총알만 소모되고 자경일지는 공개되지 않습니다.'
+      },
+      soldier: {
+        id: 'soldier', name: '군인', team: 'citizen', logClass: 'log-citizen',
+        summary: '패시브 · 습격자 전원 동반 사망(멀티킬·대잡 관통) · 기생/창부 차단 무시 · 사냥꾼 추적 항상 행동 없음',
+        desc: '밤에 별도 행동을 하지 않는 패시브 직업입니다. 누군가 자신을 습격하면 대부 면역(대잡)까지 관통해 습격한 모든 인원을 동반 사망(멀티킬)시킵니다. 기생·창부의 차단을 무시하고 반사킬이 발동하며, 군인이나 습격자가 의사·주치의 치료를 받은 밤에는 치료받은 쪽만 생존합니다. 사냥꾼 추적에는 마녀 조종 여부를 불문하고 항상 [행동하지 않았습니다.]로 뜹니다.',
+        example: '예시: 자경단원이 군인을 쏘면 군인과 자경단원이 함께 죽고 자경일지가 공개됩니다. 의사가 군인을 치료해 준 밤에는 군인은 살고 습격자만 사망합니다.'
       }
     };
 
     const CONFIGURABLE_ROLE_KEYS = [
-      'godfather', 'underboss', 'mafioso', 'consort',
+      'godfather', 'underboss', 'mafioso', 'consort', 'mafiaDoctor',
       'police', 'hunter', 'doctor', 'escort', 'busdriver', 'veteran', 'recruit',
-      'serialkiller'
+      'detective', 'vigilante', 'soldier',
+      'serialkiller', 'witch'
     ];
 
     /*************************************************************************
@@ -1025,7 +1059,8 @@
     let titleBlinkTimer = null;
     let savedNormalTitle = 'AWESOME MAFIA';
     let adminPlayerFilter = 'all'; // 'all' | 'alive' | 'dead'
-    let deadJournalFilter = 'all'; // 'all' | 'alive' | 'dead' 
+    let deadJournalFilter = 'all'; // 'all' | 'alive' | 'dead'
+    let deadJournalFilterReset = false; 
     let audioCtx = null;
     let lastSoundPhaseKey = null;
     let lastPublicLogCount = 0;
@@ -1689,9 +1724,9 @@
       }
     }
 
-    function findNextHumanHostId(playersMap, excludeId) {
+    function findNextHumanHostId(playersMap, excludeId, boardsMap = {}) {
       const candidates = Object.values(playersMap || {})
-        .filter(p => p && p.id !== excludeId && !p.isBot && !p.isAI)
+        .filter(p => p && p.id !== excludeId && !p.isBot && !p.isAI && !(boardsMap && boardsMap[p.id]))
         .sort((a, b) => a.id.localeCompare(b.id));
       const aliveCandidate = candidates.find(p => p.alive);
       return (aliveCandidate || candidates[0] || {}).id || null;
@@ -1713,8 +1748,9 @@
           }).catch(() => {});
         } else if (currentRoomData.status === 'playing' && currentRoomData.phase !== 'gameover') {
           const lastSeen = currentRoomData.hostLastSeen;
+          if (currentRoomData.hostMode === 'hostBoard') return;
           if (lastSeen === 0 || (lastSeen && (now - lastSeen > 18000))) {
-            const nextHost = findNextHumanHostId(currentRoomData.players, currentRoomData.hostId);
+            const nextHost = findNextHumanHostId(currentRoomData.players, currentRoomData.hostId, currentRoomData.boards);
             if (nextHost === realPlayerId) {
               await db.ref(`rooms/${currentRoomCode}`).update({
                 hostId: realPlayerId,
@@ -1762,9 +1798,10 @@
           aiChatEnabled: true,
           allowDay1Execution: true,
           roles: {
-            godfather: 1, underboss: 0, mafioso: 1, consort: 0,
+            godfather: 1, underboss: 0, mafioso: 1, consort: 0, mafiaDoctor: 0,
             police: 1, hunter: 1, doctor: 1, escort: 1, busdriver: 1, veteran: 0, recruit: 1,
-            serialkiller: 1
+            detective: 0, vigilante: 0, soldier: 0,
+            serialkiller: 1, witch: 0
           }
         },
         players: playersObj,
@@ -2430,7 +2467,12 @@
 
       playSound('click');
       const cur = rolesObj[roleKey] || 0;
-      const next = Math.max(0, Math.min(5, cur + delta));
+      if (roleKey === 'witch' && delta > 0 && cur >= 1) {
+        showToast('마녀는 게임당 최대 1명만 배정할 수 있습니다.', 'warning');
+        return;
+      }
+      const maxCnt = roleKey === 'witch' ? 1 : 5;
+      const next = Math.max(0, Math.min(maxCnt, cur + delta));
       await db.ref(`rooms/${currentRoomCode}/settings/roles/${roleKey}`).set(next);
     }
 
@@ -2542,9 +2584,10 @@
       if (currentRoomData.hostId !== realPlayerId) return;
       const n = Object.keys(currentRoomData.players || {}).length;
       const preset = {
-        godfather: 0, underboss: 0, mafioso: 0, consort: 0,
+        godfather: 0, underboss: 0, mafioso: 0, consort: 0, mafiaDoctor: 0,
         police: 0, hunter: 0, doctor: 0, escort: 0, busdriver: 0, veteran: 0, recruit: 0,
-        serialkiller: 0
+        detective: 0, vigilante: 0, soldier: 0,
+        serialkiller: 0, witch: 0
       };
       if (n <= 2) {
         if (n >= 1) preset.godfather = 1;
@@ -2634,7 +2677,9 @@
           color: finalColor,
           alive: true,
           role: rolePool[idx],
-          journal: []
+          journal: [],
+          bullets: rolePool[idx] === 'vigilante' ? (data.settings.roles?.mafioso || 0) : null,
+          vigilanteNote: ''
         };
       });
 
@@ -2745,25 +2790,38 @@
       const total = alive.length;
       const mafiaAlive = alive.filter(p => ROLES[p.role]?.team === 'mafia');
       const mafiaCnt = mafiaAlive.length;
+      const skAlive = alive.filter(p => p.role === 'serialkiller');
+      const witchAlive = alive.filter(p => p.role === 'witch');
+      const witchCnt = witchAlive.length;
       const neutralCnt = alive.filter(p => ROLES[p.role]?.team === 'neutral').length;
       const citizenCnt = alive.filter(p => ROLES[p.role]?.team === 'citizen').length;
 
-      // 1. 시민 팀 승리: 마피아와 중립이 모두 사망
+      // 0. 생존자 0명 (동시 사망/전멸) -> 무승부
+      if (total === 0) {
+        return { team: 'draw', title: '무승부 (전멸)', desc: '생존자가 모두 사라져 승부를 가릴 수 없습니다.' };
+      }
+
+      // 1. 마녀 1:1 최우선 즉시 승리 (상대 직업 무관)
+      if (total === 2 && witchCnt === 1) {
+        return { team: 'neutral', title: '마녀(중립) 단독 승리!', desc: '마녀가 1:1 상황에서 상대를 조종해 즉시 승리했습니다!' };
+      }
+
+      // 2. 시민 팀 승리: 마피아와 중립이 모두 사망
       if (mafiaCnt === 0 && neutralCnt === 0) {
         return { team: 'citizen', title: '시민 팀 승리!', desc: '모든 마피아 세력과 중립 세력을 처단하고 마을에 평화를 되찾았습니다.' };
       }
 
-      // 2. 중립 팀(연쇄살인마) 승리: 혼자 남거나 시민과 1:1 상황
-      if (neutralCnt > 0 && mafiaCnt === 0 && citizenCnt <= 1) {
-        return { team: 'neutral', title: '연쇄살인마(중립) 승리!', desc: '어둠 속에서 최후의 승자가 되어 살아남았습니다.' };
+      // 3. 연쇄살인마 솔로 개인전 승리 (마녀 생존 시 조기 승리 불가)
+      if (witchCnt === 0 && skAlive.length === 1 && mafiaCnt === 0 && citizenCnt <= 1) {
+        return { team: 'neutral', title: '연쇄살인마(중립) 단독 승리!', desc: '모든 세력과 경쟁자를 제거하고 최후의 1인으로 살아남았습니다.' };
       }
 
-      // 3. 대부(살해 불가) 1명 vs 연쇄살인마(대부 살해 불가) 1명만 남은 영구 교착 상태 -> 무승부
-      if (total === 2 && mafiaCnt === 1 && neutralCnt === 1 && mafiaAlive[0].role === 'godfather') {
-        return { team: 'draw', title: '무승부 (교착 상태)', desc: '밤에 서로를 해칠 수 없는 대부와 연쇄살인마 단둘만 남아 승부를 가릴 수 없습니다.' };
+      // 4. 마피아 1명 vs 연쇄살인마 1명 1:1 교착 상태 -> 무승부
+      if (total === 2 && mafiaCnt === 1 && skAlive.length === 1) {
+        return { team: 'draw', title: '무승부 (1:1 교착)', desc: '마피아와 연쇄살인마가 1:1로 맞서 승부를 가릴 수 없습니다.' };
       }
 
-      // 4. 마피아 팀 승리: 중립이 없는 상태에서 마피아 생존자가 전체의 절반 이상(1:1 동수 포함)
+      // 5. 마피아 팀 승리: 중립이 없는 상태에서 마피아 생존자가 전체의 절반 이상(1:1 동수 포함)
       if (neutralCnt === 0 && mafiaCnt >= total / 2) {
         return { team: 'mafia', title: '마피아 팀 승리!', desc: '마피아 조직이 마을의 주도권을 완전히 장악했습니다.' };
       }
@@ -2776,7 +2834,11 @@
      *************************************************************************/
     function renderGame() {
       const data = currentRoomData;
-      if (!data.players[myPlayerId]) myPlayerId = realPlayerId;
+      if (!data || !data.players) return;
+      if (!data.players[myPlayerId]) {
+        if (data.players[realPlayerId]) myPlayerId = realPlayerId;
+        else return;
+      }
       const isHost = data.hostId === realPlayerId;
       const me = data.players[myPlayerId];
       const myRole = ROLES[me.role];
@@ -3137,7 +3199,7 @@
         });
       }
 
-      if (!canRoleActTonight(role, data.dayCount)) return;
+      if (!canRoleActTonight(role, data.dayCount, ai)) return;
 
       const othersAlive = players.filter(p => p.alive && p.id !== ai.id);
       const nonMafiaAlive = othersAlive.filter(p => ROLES[p.role]?.team !== 'mafia');
@@ -3184,9 +3246,12 @@
       }
 
       let pool = othersAlive;
-      if (role === 'underboss' || role === 'consort') {
+      if (role === 'mafiaDoctor') {
+        const mafiaAllies = othersAlive.filter(p => ROLES[p.role]?.team === 'mafia');
+        pool = mafiaAllies.length > 0 ? mafiaAllies : othersAlive;
+      } else if (role === 'underboss' || role === 'consort') {
         pool = nonMafiaAlive.length > 0 ? nonMafiaAlive : othersAlive;
-      } else if (role === 'police' || role === 'hunter') {
+      } else if (role === 'police' || role === 'hunter' || role === 'detective') {
         pool = uninvestigated.length > 0 ? uninvestigated : othersAlive;
       }
 
@@ -3405,7 +3470,7 @@
       if (data.phase === 'night') {
         titleEl.textContent = '밤 특수 능력 대상 선택';
         const myAction = (data.nightActions && data.nightActions[myPlayerId]) || null;
-        const canAct = me.alive && canRoleActTonight(me.role, data.dayCount);
+        const canAct = me.alive && canRoleActTonight(me.role, data.dayCount, me);
         const hasAliveMafioso = players.some(p => p.alive && p.role === 'mafioso');
 
         // 마피아 일원이 없으면 대부 모드를 강제로 영입 모드로 고정
@@ -3416,8 +3481,15 @@
         nightGuide.classList.remove('hidden');
         gfBox.classList.toggle('hidden', !(me.alive && me.role === 'godfather'));
 
-        const hasAnySelection = Boolean(myAction) || selectedTargets.length > 0 || (me.role === 'godfather' && Boolean(data.mafiaOrder));
-        nightFooter.classList.toggle('hidden', !(canAct && hasAnySelection));
+        nightFooter.classList.toggle('hidden', !canAct);
+        const btnNoAct = document.getElementById('btnNoNightAction');
+        if (btnNoAct) {
+          const isNoAct = Boolean(myAction && myAction.noAction);
+          btnNoAct.textContent = isNoAct ? '행동하지 않음 확정됨 (취소)' : '행동하지 않음';
+          btnNoAct.className = isNoAct
+            ? 'flex-1 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold border border-amber-400'
+            : 'flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700';
+        }
 
         // 마피아 일원 공유 살해 타겟 확인 (가장 마지막 지목자 기준)
         const latestMafiosoPick = getLatestMafiosoTarget(data, players);
@@ -3431,7 +3503,27 @@
         } else {
           document.getElementById('nightActionInstruction').textContent = getNightInstruction(me.role);
           const statusParts = [];
-          if (myAction && myAction.targets && myAction.targets.length > 0) {
+          const fmtColorTag = (tid) => {
+            const tp = data.players[tid];
+            if (!tp) return '알 수 없음';
+            const c = getColorObj(tp.color);
+            return `<span style="color:${c.hex}; font-weight:900;">(${c.name}) ${escapeHtml(tp.name)}</span>`;
+          };
+          let usedHtmlStatus = false;
+          if (me.role === 'witch') {
+            usedHtmlStatus = true;
+            if (selectedTargets.length === 1) {
+              statusParts.push(`① 조종 대상: ${fmtColorTag(selectedTargets[0])} <span class="text-sky-300 font-black">→</span> ② 행동을 지시할 인물을 선택하세요 (같은 사람 클릭 시 자살 명령)`);
+            } else if (myAction && myAction.targets && myAction.targets.length === 2) {
+              const [wA, wB] = myAction.targets;
+              const isSelf = wA === wB;
+              statusParts.push(`✅ 조종 확정: ${fmtColorTag(wA)} <span class="text-sky-300 font-black">→</span> ${fmtColorTag(wB)}${isSelf ? ' <span class="text-amber-300">(자살 명령)</span>' : ''}`);
+            }
+          } else if (me.role === 'vigilante') {
+            const bCnt = me.bullets ?? 0;
+            const tText = (myAction && myAction.targets && myAction.targets[0]) ? ` / 🎯 조준 확정: ${getColorObj(data.players[myAction.targets[0]]?.color).name}` : '';
+            statusParts.push(`🔫 남은 총알: ${bCnt}발${tText}`);
+          } else if (myAction && myAction.targets && myAction.targets.length > 0) {
             const tNames = myAction.targets.map(tid => getColorObj(data.players[tid]?.color).name).join(', ');
             statusParts.push(`✅ ${me.role === 'godfather' ? '영입 대상' : '대상'} 확정: ${tNames}`);
           } else if (selectedTargets.length > 0) {
@@ -3454,9 +3546,14 @@
             }
           }
 
-          document.getElementById('nightSelectionStatus').textContent = statusParts.length > 0
-            ? statusParts.join(' / ')
-            : '대상을 지목하면 즉시 확정됩니다.';
+          const statusEl = document.getElementById('nightSelectionStatus');
+          if (usedHtmlStatus && statusParts.length > 0) {
+            statusEl.innerHTML = statusParts.join(' / ');
+          } else {
+            statusEl.textContent = statusParts.length > 0
+              ? statusParts.join(' / ')
+              : '대상을 지목하면 즉시 확정됩니다.';
+          }
         }
 
         if (me.role === 'godfather') {
@@ -3494,13 +3591,44 @@
           const isGfKillOrder = me.role === 'godfather' && data.mafiaOrder === p.id;
           const isSelected = isConfirmedTarget || isTempSelected || isGfKillOrder;
 
+          let cardCls = !p.alive ? 'bg-slate-950/40 border-slate-900 opacity-50' : isSelected ? 'bg-indigo-950/50 border-indigo-400' : 'bg-slate-950 border-slate-800';
+          let btnCls = isGfKillOrder ? 'bg-amber-600 text-white' : isTempSelected ? 'bg-sky-600 text-white' : isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200';
           let btnLabel = '지목';
-          if (isGfKillOrder) btnLabel = '살해명령됨';
-          else if (isTempSelected && me.role === 'busdriver') btnLabel = '1번째 탑승 (1명 더 선택)';
-          else if (isConfirmedTarget || isTempSelected) btnLabel = '확정됨';
+
+          if (me.role === 'witch') {
+            const tempA = selectedTargets.length === 1 ? selectedTargets[0] : null;
+            const confA = (tempA === null && myAction && myAction.targets && myAction.targets.length === 2) ? myAction.targets[0] : null;
+            const confB = (tempA === null && myAction && myAction.targets && myAction.targets.length === 2) ? myAction.targets[1] : null;
+            const isWitchSelf = (confA !== null && confA === confB && p.id === confA);
+            const isWitchA = (p.id === tempA || (confA !== null && p.id === confA));
+            const isWitchB = (confB !== null && p.id === confB);
+            if (!p.alive) {
+              cardCls = 'bg-slate-950/40 border-slate-900 opacity-50';
+            } else if (isWitchSelf) {
+              cardCls = 'bg-amber-950/50 border-amber-400';
+              btnCls = 'bg-amber-500 text-slate-950';
+              btnLabel = '자살 명령';
+            } else if (isWitchA) {
+              cardCls = 'bg-purple-950/60 border-purple-400';
+              btnCls = 'bg-purple-600 text-white';
+              btnLabel = '① 조종 대상';
+            } else if (isWitchB) {
+              cardCls = 'bg-rose-950/60 border-rose-400';
+              btnCls = 'bg-rose-600 text-white';
+              btnLabel = '② 행동 지시';
+            } else {
+              cardCls = 'bg-slate-950 border-slate-800';
+              btnCls = 'bg-slate-800 hover:bg-slate-700 text-slate-200';
+              btnLabel = tempA !== null ? (p.id === tempA ? '자살 명령' : '② 지시') : '① 조종';
+            }
+          } else {
+            if (isGfKillOrder) btnLabel = '살해명령됨';
+            else if (isTempSelected && me.role === 'busdriver') btnLabel = '1번째 탑승 (1명 더 선택)';
+            else if (isConfirmedTarget || isTempSelected) btnLabel = '확정됨';
+          }
 
           return `
-            <div class="flex items-center justify-between p-2.5 rounded-xl border ${!p.alive ? 'bg-slate-950/40 border-slate-900 opacity-50' : isSelected ? 'bg-indigo-950/50 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+            <div class="flex items-center justify-between p-2.5 rounded-xl border ${cardCls}">
               <div class="flex items-center gap-2">
                 ${formatPlayerBadge(p)}
                 ${isMafiaAlly ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">${ROLES[p.role].name}</span>` : ''}
@@ -3508,7 +3636,7 @@
               </div>
               <div>
                 ${selectable ? `
-                  <button onclick="toggleNightTarget('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isGfKillOrder ? 'bg-amber-600 text-white' : isTempSelected ? 'bg-sky-600 text-white' : isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                  <button onclick="toggleNightTarget('${p.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${btnCls}">
                     ${btnLabel}
                   </button>
                 ` : ''}
@@ -3537,14 +3665,17 @@
       return latest;
     }
 
-    function canRoleActTonight(role, dayCount) {
-      if (role === 'recruit') return false;
+    function canRoleActTonight(role, dayCount, playerObj = null) {
+      if (role === 'recruit' || role === 'soldier') return false;
       if (role === 'veteran') return dayCount === 2 || dayCount === 5;
+      if (role === 'vigilante') return (playerObj?.bullets ?? 0) > 0;
       return true;
     }
 
     function getNoActReason(role, dayCount) {
       if (role === 'recruit') return '신병은 밤에 사용할 수 있는 능력이 없습니다. 대부의 영입을 기다리세요.';
+      if (role === 'soldier') return '군인은 별도의 밤 행동 없이 자신을 습격한 대상을 동반 사망시킵니다.';
+      if (role === 'vigilante') return '남은 총알이 0발이므로 더 이상 사격할 수 없습니다.';
       if (role === 'veteran') return `퇴역 군인은 2번째 밤과 5번째 밤에만 공격할 수 있습니다. (현재 ${dayCount}번째 밤)`;
       return '오늘 밤은 사용할 수 있는 능력이 없습니다.';
     }
@@ -3561,16 +3692,26 @@
         escort: '밤 능력을 차단할 대상 1명을 선택하세요.',
         busdriver: '위치를 교환할 서로 다른 타인 2명을 선택하세요. (자신 탑승 불가)',
         veteran: '오늘 밤 처단할 대상 1명을 선택하세요!',
-        serialkiller: '오늘 밤 살해할 대상 1명을 선택하세요.'
+        serialkiller: '오늘 밤 살해할 대상 1명을 선택하세요.',
+        witch: '① 조종할 대상(A, 본인 제외)을 먼저 고른 뒤 ② 행동을 지시할 인물(B, 같은 사람 선택 시 자살 명령)을 선택하세요.',
+        mafiaDoctor: '치료하여 보호할 타인 1명을 선택하세요. (자신 직접 지목 불가)',
+        detective: '정확한 직업을 조사할 대상 1명을 선택하세요. (대부도 "대부"로 표시)',
+        vigilante: '사격할 대상 1명을 선택하세요. 하단 전체 채팅 자리에서 자경일지를 작성할 수 있습니다.'
       };
       return map[role] || '';
     }
 
     function isTargetAllowed(role, targetId, selfId, allPlayers) {
-      // 모든 밤 능력은 자기 자신을 직접 지목할 수 없음
+      // 마녀: 1단계 주체(A)는 본인 제외, 2단계 목적지(B)는 본인 포함 모든 생존자(자살 명령 A===B 허용)
+      if (role === 'witch') {
+        if (selectedTargets.length === 0) return targetId !== selfId;
+        return true;
+      }
+      // 모든 일반 밤 능력은 자기 자신을 직접 지목할 수 없음
       if (targetId === selfId) return false;
-      // 마피아 일원/대부 살해 명령은 같은 마피아 팀 제외 (대부 영입 권유는 타인 전체 가능)
+      // 마피아 일원/대부 살해 명령/언더보스 조사는 같은 마피아 팀 제외 (대부 영입 권유는 타인 전체 가능)
       if (role === 'mafioso' && ROLES[allPlayers[targetId]?.role]?.team === 'mafia') return false;
+      if (role === 'underboss' && ROLES[allPlayers[targetId]?.role]?.team === 'mafia') return false;
       if (role === 'godfather' && godfatherMode === 'kill' && ROLES[allPlayers[targetId]?.role]?.team === 'mafia') return false;
       return true;
     }
@@ -3595,6 +3736,25 @@
         if (!hasAliveMafioso) return;
         const nextOrder = currentRoomData.mafiaOrder === targetId ? null : targetId;
         await db.ref(`rooms/${currentRoomCode}/mafiaOrder`).set(nextOrder);
+        return;
+      }
+
+      // 마녀: 1번째=주체(A, 본인 제외), 2번째=목적지(B, A===B 자살 명령 허용)
+      if (me.role === 'witch') {
+        if (selectedTargets.length === 0) {
+          if (targetId === myPlayerId) return;
+          selectedTargets = [targetId];
+          renderGame();
+        } else {
+          const srcId = selectedTargets[0];
+          const destId = targetId;
+          selectedTargets = [];
+          await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).set({
+            role: me.role,
+            targets: [srcId, destId],
+            updatedAt: Date.now()
+          });
+        }
         return;
       }
 
@@ -3638,6 +3798,22 @@
           targets: [targetId],
           updatedAt: Date.now()
         });
+      }
+    }
+
+    async function toggleNoNightAction() {
+      playSound('click');
+      const me = currentRoomData.players[myPlayerId];
+      if (!me || !me.alive || !canRoleActTonight(me.role, currentRoomData.dayCount, me)) return;
+      const cur = currentRoomData.nightActions?.[myPlayerId];
+      selectedTargets = [];
+      if (cur && cur.noAction) {
+        await db.ref(`rooms/${currentRoomCode}/nightActions/${myPlayerId}`).remove();
+      } else {
+        const updates = {};
+        updates[`nightActions/${myPlayerId}`] = { role: me.role, targets: [], noAction: true, updatedAt: Date.now() };
+        if (me.role === 'godfather') updates['mafiaOrder'] = null;
+        await db.ref('rooms/' + currentRoomCode).update(updates);
       }
     }
 
@@ -3694,12 +3870,23 @@
         if (isDead) {
           canType = false;
           placeholder = '사망자는 전체 채팅을 칠 수 없습니다. [유령 채팅]을 이용하세요.';
+        } else if (data.phase === 'night' && me.role === 'vigilante' && (me.bullets ?? 0) > 0) {
+          canType = true;
+          placeholder = '📝 [자경일지 작성] 대상 사망 시 시체와 함께 공개됩니다. 입력 후 전송!';
+          if (document.activeElement !== chatInput && !chatInput.dataset.vigLoaded) {
+            chatInput.value = me.vigilanteNote || '';
+            chatInput.dataset.vigLoaded = '1';
+          }
+          btnSend.textContent = '일지 저장';
         } else if (data.phase === 'night') {
           canType = false;
           placeholder = '밤에는 전체 채팅이 제한됩니다.';
+          btnSend.textContent = '전송';
         } else {
           canType = true;
           placeholder = '생존자 전체에게 메시지 보내기...';
+          delete chatInput.dataset.vigLoaded;
+          btnSend.textContent = '전송';
         }
       } else if (currentChatTab === 'mafia') {
         if (isDead) {
@@ -3783,8 +3970,16 @@
       e.preventDefault();
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
-      if (!text || input.disabled) return;
+      if (input.disabled) return;
 
+      const me = currentRoomData?.players?.[myPlayerId];
+      if (currentRoomData?.phase === 'night' && currentChatTab === 'all' && me && me.role === 'vigilante' && (me.bullets ?? 0) > 0) {
+        await db.ref(`rooms/${currentRoomCode}/players/${myPlayerId}/vigilanteNote`).set(text);
+        showToast('자경일지가 저장되었습니다! (대상 사망 시 시체와 함께 공개)', 'success');
+        return;
+      }
+
+      if (!text) return;
       input.value = '';
       await db.ref(`rooms/${currentRoomCode}/chats/${currentChatTab}`).push({
         senderId: myPlayerId,
@@ -3802,6 +3997,9 @@
 
       // 사망자(!me.alive)는 전체 직업 현황 + 지금까지 진행된 밤/낮 활동 로그를 한 줄 컬러 로그로 열람 가능
       if (me && !me.alive && roomData && roomData.status === 'playing') {
+        const prevBoxScroll = box.scrollTop;
+        const prevRosterEl = document.getElementById('deadRosterScrollBox');
+        const prevRosterScroll = prevRosterEl ? prevRosterEl.scrollTop : 0;
         const allPlayers = Object.values(roomData.players || {}).sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0));
         const filteredPlayers = allPlayers.filter(p => deadJournalFilter === 'all' ? true : deadJournalFilter === 'alive' ? p.alive : !p.alive);
         const rosterHtml = filteredPlayers.map(p => {
@@ -3830,7 +4028,7 @@
                   <button type="button" onclick="setDeadJournalFilter('dead')" class="px-1.5 py-0.5 ${deadJournalFilter === 'dead' ? 'bg-rose-600 text-white' : 'bg-slate-950 text-slate-400'}">사망</button>
                 </div>
               </div>
-              <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${rosterHtml}</div>
+              <div id="deadRosterScrollBox" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${rosterHtml}</div>
             </div>
             <div class="bg-slate-900/95 border border-sky-500/40 rounded-xl p-3 space-y-2">
               <div class="flex items-center justify-between">
@@ -3841,6 +4039,10 @@
             </div>
           </div>
         `;
+        const nextRosterEl = document.getElementById('deadRosterScrollBox');
+        if (nextRosterEl && !deadJournalFilterReset) nextRosterEl.scrollTop = prevRosterScroll;
+        if (!deadJournalFilterReset) box.scrollTop = prevBoxScroll;
+        deadJournalFilterReset = false;
         return;
       }
 
@@ -4277,30 +4479,164 @@
 
         const cName = (id) => formatColorOnly(players[id]);
         const cPlain = (id) => `(${getColorObj(players[id]?.color).name})`;
+        const cReplay = (id) => players[id] ? `(${getColorObj(players[id].color).name}) ${players[id].name}` : '알 수 없음';
 
         // -----------------------------------------------------------------
-        // 1단계: 기생 / 창부 역할 차단 (버스 위치 교환 무시, 버스 기사 면역)
+        // 1단계: 기생 / 창부의 "마녀" 차단 우선 체크
         // -----------------------------------------------------------------
+        const witchId = aliveIds.find(id => players[id].role === 'witch');
+        const blockerIds = aliveIds.filter(id => players[id].role === 'escort' || players[id].role === 'consort');
         const blockedSet = new Set();
-        aliveIds.forEach(id => {
-          const p = players[id];
-          const act = actions[id];
-          if ((p.role === 'escort' || p.role === 'consort') && act && act.targets && act.targets[0]) {
+        const handledBlockerIds = new Set();
+        let witchBlocked = false;
+
+        if (witchId) {
+          blockerIds.forEach(bid => {
+            const act = actions[bid];
+            if (act && act.targets && act.targets[0] === witchId) {
+              witchBlocked = true;
+              blockedSet.add(witchId);
+              handledBlockerIds.add(bid);
+              nightReplayEvents.push(`${ROLES[players[bid].role].name} 차단(${cReplay(witchId)})`);
+              personalResults[bid].push({
+                summary: `${cPlain(witchId)} 능력 차단`,
+                text: `${cName(witchId)}의 밤 능력을 성공적으로 무효화했습니다.`,
+                plain: `${cPlain(witchId)}의 밤 능력을 무효화함`,
+                cls: players[bid].role === 'consort' ? 'log-mafia' : 'log-citizen'
+              });
+              personalResults[witchId].push({
+                summary: '능력 차단당함',
+                text: '누군가의 유혹에 빠져 오늘 밤 능력을 사용할 수 없었습니다!',
+                plain: '능력을 차단당해 행동 실패',
+                cls: 'log-warning'
+              });
+            }
+          });
+        }
+
+        // -----------------------------------------------------------------
+        // 2단계: 마녀 조종 확정 (퇴역 군인 비활성 밤 방어, 기생 동시 지목 우선)
+        // -----------------------------------------------------------------
+        let witchControl = null; // { sourceId, destId }
+        let godfatherControlled = false; // 대잡 여부
+
+        if (witchId && !witchBlocked) {
+          const wAct = actions[witchId];
+          if (wAct && !wAct.noAction && Array.isArray(wAct.targets) && wAct.targets.length === 2) {
+            const [srcId, destId] = wAct.targets;
+            const srcPlayer = players[srcId];
+            if (srcPlayer && srcPlayer.alive && srcId !== witchId && players[destId]?.alive) {
+              if (srcPlayer.role === 'veteran' && nightNum !== 2 && nightNum !== 5) {
+                nightReplayEvents.push(`마녀→${cReplay(srcId)}(퇴역 군인 저항)`);
+                personalResults[srcId].push({
+                  summary: '마녀 조종 저항',
+                  text: '강인한 몸과 정신으로 버텼습니다.',
+                  plain: '강인한 몸과 정신으로 버텼습니다.',
+                  cls: 'log-citizen'
+                });
+                personalResults[witchId].push({
+                  summary: `${cPlain(srcId)} 조종 시도`,
+                  text: `${cName(srcId)} 님은 조종에 저항했습니다.`,
+                  plain: `${cPlain(srcId)} 조종 실패 (저항)`,
+                  cls: 'log-warning'
+                });
+              } else {
+                witchControl = { sourceId: srcId, destId };
+                if (srcPlayer.role === 'godfather') godfatherControlled = true;
+                nightReplayEvents.push(`마녀 조종(${cReplay(srcId)}→${cReplay(destId)})`);
+                personalResults[witchId].push({
+                  summary: `${cPlain(srcId)} → ${cPlain(destId)} 조종`,
+                  text: `${cName(srcId)} 님을 조종해 ${cName(destId)} 님에게 행동을 지시했습니다.`,
+                  plain: `${cPlain(srcId)} → ${cPlain(destId)} 조종`,
+                  cls: 'log-neutral'
+                });
+
+                // 기생·창부와 마녀가 같은 대상(srcId)을 지목한 경우 마녀 우선 적용
+                blockerIds.forEach(bid => {
+                  if (handledBlockerIds.has(bid)) return;
+                  const bAct = actions[bid];
+                  if (bAct && bAct.targets && bAct.targets[0] === srcId) {
+                    handledBlockerIds.add(bid);
+                    nightReplayEvents.push(`${ROLES[players[bid].role].name}→${cReplay(srcId)}(마녀 충돌: 홀려서 밖으로 나감)`);
+                    personalResults[bid].push({
+                      summary: `${cPlain(srcId)} 차단 실패`,
+                      text: '홀려서 밖으로 나갔습니다.',
+                      plain: '홀려서 밖으로 나갔습니다.',
+                      cls: 'log-warning'
+                    });
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        // -----------------------------------------------------------------
+        // 3단계: 버스 기사 위치 교환 확정 (마녀 조종 시 A ↔ B 탑승)
+        // -----------------------------------------------------------------
+        const swapMap = {}; // id -> swappedId
+        aliveIds.forEach(id => { swapMap[id] = id; });
+        const busDriverId = aliveIds.find(id => players[id].role === 'busdriver');
+        let busControlPair = null;
+
+        if (busDriverId) {
+          let b1 = null, b2 = null;
+          if (witchControl && witchControl.sourceId === busDriverId) {
+            b1 = busDriverId;
+            b2 = witchControl.destId;
+            busControlPair = [b1, b2];
+          } else {
+            const bAct = actions[busDriverId];
+            if (bAct && bAct.targets && bAct.targets.length === 2) {
+              b1 = bAct.targets[0];
+              b2 = bAct.targets[1];
+            }
+          }
+          if (b1 && b2 && players[b1]?.alive && players[b2]?.alive && b1 !== b2) {
+            swapMap[b1] = b2;
+            swapMap[b2] = b1;
+            personalResults[busDriverId].push({
+              summary: `${cPlain(b1)} ↔ ${cPlain(b2)} 운행`,
+              text: `${cName(b1)}와(과) ${cName(b2)}의 위치를 성공적으로 바꿨습니다.`,
+              plain: `${cPlain(b1)}와 ${cPlain(b2)}의 위치를 교환함`,
+              cls: 'log-citizen'
+            });
+            nightReplayEvents.push(`버스(${cReplay(b1)}↔${cReplay(b2)})`);
+            [b1, b2].forEach(riderId => {
+              personalResults[riderId].push({
+                summary: '버스 탑승',
+                text: '밤사이 버스 기사의 버스를 타고 다른 곳으로 이동했습니다!',
+                plain: '밤에 버스를 탔음',
+                cls: 'log-citizen'
+              });
+            });
+          }
+        }
+
+        const applyBus = (targetId) => swapMap[targetId] || targetId;
+
+        // -----------------------------------------------------------------
+        // 4단계: 기생 / 창부의 나머지 차단 (버스 위치 교환 관통, 버스 기사 차단 실패 문구 통일)
+        // -----------------------------------------------------------------
+        blockerIds.forEach(bid => {
+          if (handledBlockerIds.has(bid)) return;
+          const p = players[bid];
+          const act = actions[bid];
+          if (act && act.targets && act.targets[0]) {
             const targetId = act.targets[0];
             if (players[targetId]?.alive) {
               if (players[targetId].role === 'busdriver') {
-                nightReplayEvents.push(`${ROLES[p.role].name}→${cPlain(targetId)}(차단 실패: 버스기사)`);
-                // 버스 기사 지목 시 차단 실패 + 대상이 버스 기사임을 알게 됨
-                personalResults[id].push({
+                nightReplayEvents.push(`${ROLES[p.role].name}→${cReplay(targetId)}(차단 실패: 버스기사)`);
+                personalResults[bid].push({
                   summary: `${cPlain(targetId)} 차단 시도`,
-                  text: `${cName(targetId)}에게 능력을 사용했으나 통하지 않았습니다! 대상은 <strong>버스 기사</strong>입니다.`,
-                  plain: `${cPlain(targetId)} 차단 실패 -> 대상은 버스 기사임`,
-                  cls: 'log-citizen'
+                  text: '돈이 없어 버스기사로부터 쫓겨났습니다.',
+                  plain: '돈이 없어 버스기사로부터 쫓겨났습니다.',
+                  cls: 'log-warning'
                 });
               } else {
                 blockedSet.add(targetId);
-                nightReplayEvents.push(`${ROLES[p.role].name} 차단(${cPlain(targetId)})`);
-                personalResults[id].push({
+                nightReplayEvents.push(`${ROLES[p.role].name} 차단(${cReplay(targetId)})`);
+                personalResults[bid].push({
                   summary: `${cPlain(targetId)} 능력 차단`,
                   text: `${cName(targetId)}의 밤 능력을 성공적으로 무효화했습니다.`,
                   plain: `${cPlain(targetId)}의 밤 능력을 무효화함`,
@@ -4318,77 +4654,46 @@
         });
 
         // -----------------------------------------------------------------
-        // 2단계: 버스 기사 위치 교환 확정 (탑승자 2명에게 버스 탑승 로그 출력)
+        // 5단계: 의사 치료 카운트 확정 (다중 킬 vs 치료: killCount > healCount)
         // -----------------------------------------------------------------
-        const swapMap = {}; // id -> swappedId
-        aliveIds.forEach(id => { swapMap[id] = id; });
-
+        const healCounts = {};
+        const addHeal = (tid) => { if (tid) healCounts[tid] = (healCounts[tid] || 0) + 1; };
         aliveIds.forEach(id => {
           const p = players[id];
-          const act = actions[id];
-          if (p.role === 'busdriver' && act && act.targets && act.targets.length === 2) {
-            const [a, b] = act.targets;
-            if (players[a]?.alive && players[b]?.alive && a !== b && a !== id && b !== id) {
-              swapMap[a] = b;
-              swapMap[b] = a;
-
-              personalResults[id].push({
-                summary: `${cPlain(a)} ↔ ${cPlain(b)} 운행`,
-                text: `${cName(a)}와(과) ${cName(b)}의 위치를 성공적으로 바꿨습니다.`,
-                plain: `${cPlain(a)}와 ${cPlain(b)}의 위치를 교환함`,
-                cls: 'log-citizen'
-              });
-
-              nightReplayEvents.push(`버스(${cPlain(a)}↔${cPlain(b)})`);
-              [a, b].forEach(riderId => {
-                personalResults[riderId].push({
-                  summary: '버스 탑승',
-                  text: '밤사이 버스 기사의 버스를 타고 다른 곳으로 이동했습니다!',
-                  plain: '밤에 버스를 탔음',
-                  cls: 'log-citizen'
-                });
-              });
-            }
+          if (p.role !== 'doctor' && p.role !== 'mafiaDoctor') return;
+          let rawTarget = null;
+          if (witchControl && witchControl.sourceId === id) {
+            rawTarget = witchControl.destId;
+          } else if (!blockedSet.has(id) && actions[id]?.targets?.[0]) {
+            rawTarget = actions[id].targets[0];
           }
-        });
-
-        const applyBus = (targetId) => swapMap[targetId] || targetId;
-
-        // -----------------------------------------------------------------
-        // 3단계: 의사 치료 확정 (버스 교환 반영 -> 본인과 A가 타면 자가 치료)
-        // -----------------------------------------------------------------
-        const healedSet = new Set();
-        aliveIds.forEach(id => {
-          const p = players[id];
-          const act = actions[id];
-          if (p.role === 'doctor' && !blockedSet.has(id) && act && act.targets && act.targets[0]) {
-            const rawTarget = act.targets[0];
-            if (rawTarget !== id && players[rawTarget]?.alive) {
-              const actualTarget = applyBus(rawTarget);
-              healedSet.add(actualTarget);
-              nightReplayEvents.push(`의사 치료(${cPlain(actualTarget)})`);
-              personalResults[id].push({
-                summary: `${cPlain(rawTarget)} 치료`,
-                text: `${cName(rawTarget)} 님을 치료했습니다.`,
-                plain: `${cPlain(rawTarget)} 님을 치료했습니다.`,
-                cls: 'log-citizen'
-              });
-            }
+          if (rawTarget && players[rawTarget]?.alive) {
+            const actualTarget = applyBus(rawTarget);
+            addHeal(actualTarget);
+            nightReplayEvents.push(`의사 치료(${cReplay(actualTarget)})`);
+            personalResults[id].push({
+              summary: `${cPlain(rawTarget)} 치료`,
+              text: `${cName(rawTarget)} 님을 치료했습니다.`,
+              plain: `${cPlain(rawTarget)} 님을 치료했습니다.`,
+              cls: 'log-citizen'
+            });
           }
         });
 
         // -----------------------------------------------------------------
-        // 4단계: 대부 영입 권유 & 마피아 살해 명령 / 킬 판정
+        // 6단계: 합동 킬 예외 판정 + 대부 영입 + 모든 살해 집계 (대잡=1킬 통일)
         // -----------------------------------------------------------------
+        const killCounts = {};
         const deathsThisNight = new Set();
         const roleChangeQueue = []; // { id, newRole }
-        const investigatedByHunter = {}; // actorId -> intendedTargetId (사냥꾼 추적용 원시 목적지)
+        const investigatedByHunter = {}; // actorId -> intendedTargetId[]
 
-        // 실제 유효한 밤 능력을 사용한 플레이어의 원시 목적지 배열 기록 (버스 기사는 2명, 일반은 1명)
         aliveIds.forEach(id => {
           const p = players[id];
           const act = actions[id];
-          if (!blockedSet.has(id) && canRoleActTonight(p.role, nightNum) && act && Array.isArray(act.targets) && act.targets.length > 0) {
+          if (witchControl && witchControl.sourceId === id) {
+            investigatedByHunter[id] = [witchControl.destId];
+          } else if (!blockedSet.has(id) && !act?.noAction && canRoleActTonight(p.role, nightNum, p) && act && Array.isArray(act.targets) && act.targets.length > 0) {
             if (p.role === 'busdriver' && act.targets.length === 2) {
               investigatedByHunter[id] = [...act.targets];
             } else {
@@ -4397,139 +4702,209 @@
           }
         });
 
-        // 4-1. 대부 영입 권유 처리
         const godfatherId = aliveIds.find(id => players[id].role === 'godfather');
-        if (godfatherId) {
-          const gfAct = actions[godfatherId];
-          if (!blockedSet.has(godfatherId) && gfAct && gfAct.targets && gfAct.targets[0]) {
-            const rawTarget = gfAct.targets[0];
-            const actualTarget = applyBus(rawTarget);
-            const tPlayer = players[actualTarget];
-
-            if (tPlayer && tPlayer.alive) {
-              if (tPlayer.role === 'recruit') {
-                nightReplayEvents.push(`대부 영입 성공(${cPlain(actualTarget)}: 신병→마피아 일원)`);
-                roleChangeQueue.push({ id: actualTarget, newRole: 'mafioso' });
-                personalResults[godfatherId].push({
-                  summary: `${cPlain(rawTarget)} 영입 시도`,
-                  text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
-                  plain: `${cPlain(actualTarget)} 영입 성공`,
-                  cls: 'log-mafia'
-                });
-                personalResults[actualTarget].push({
-                  summary: '조직 영입됨',
-                  text: '대부의 제안을 받아들여 <strong>마피아 일원</strong>이 되었습니다! 이제 밤마다 대부와 비밀 채팅 및 살해가 가능합니다.',
-                  plain: '대부에게 영입되어 마피아 일원으로 전직함',
-                  cls: 'log-mafia'
-                });
-              } else if (tPlayer.role === 'escort') {
-                nightReplayEvents.push(`대부 영입 성공(${cPlain(actualTarget)}: 기생→창부)`);
-                roleChangeQueue.push({ id: actualTarget, newRole: 'consort' });
-                personalResults[godfatherId].push({
-                  summary: `${cPlain(rawTarget)} 영입 시도`,
-                  text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
-                  plain: `${cPlain(actualTarget)} 영입 성공`,
-                  cls: 'log-mafia'
-                });
-                personalResults[actualTarget].push({
-                  summary: '조직 영입됨',
-                  text: '대부의 제안을 받아들여 마피아 팀의 <strong>창부</strong>가 되었습니다!',
-                  plain: '대부에게 영입되어 창부로 전직함',
-                  cls: 'log-mafia'
-                });
-              } else if (tPlayer.role === 'police') {
-                nightReplayEvents.push(`대부 영입 실패(${cPlain(actualTarget)}: 경찰 역노출)`);
-                personalResults[godfatherId].push({
-                  summary: `${cPlain(rawTarget)} 영입 시도`,
-                  text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
-                  plain: `${cPlain(actualTarget)} 영입 실패`,
-                  cls: 'log-system'
-                });
-                personalResults[actualTarget].push({
-                  summary: '대부 접촉 감지',
-                  text: `밤사이 ${cName(godfatherId)} 님이 당신을 영입하려 했습니다! 그 자는 마피아의 <strong>대부</strong>입니다!`,
-                  plain: `${cPlain(godfatherId)}가 대부임을 알아냄`,
-                  cls: 'log-mafia'
-                });
-              } else {
-                personalResults[godfatherId].push({
-                  summary: `${cPlain(rawTarget)} 영입 시도`,
-                  text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
-                  plain: `${cPlain(actualTarget)} 영입 실패`,
-                  cls: 'log-system'
-                });
-              }
-            }
-          }
-        }
-
-        // 4-2. 모든 살해 시도 처리 (마피아 일원, 연쇄살인마, 퇴역 군인)
-        const killAttempts = []; // { killerId, rawTarget }
-
-        // 마피아 일원 (팀 공유 1킬: 대부 살해 명령 최우선, 명령 없을 시 가장 마지막에 지목한 일원 1명만 실행)
         const mafiosos = aliveIds.filter(id => players[id].role === 'mafioso');
-        const gfOrderValid = Boolean(godfatherId && !blockedSet.has(godfatherId) && data.mafiaOrder && players[data.mafiaOrder]?.alive);
-        if (gfOrderValid && mafiosos.length > 0) {
-          const executorId = mafiosos.find(id => !blockedSet.has(id)) || mafiosos[0];
-          investigatedByHunter[godfatherId] = [data.mafiaOrder];
-          mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
-          if (!blockedSet.has(executorId)) {
-            investigatedByHunter[executorId] = [data.mafiaOrder];
-            killAttempts.push({ killerId: executorId, rawTarget: data.mafiaOrder });
+
+        const tryRecruit = (gfId, rawTarget) => {
+          const actualTarget = applyBus(rawTarget);
+          const tPlayer = players[actualTarget];
+          if (!tPlayer || !tPlayer.alive) return;
+          if (actualTarget === gfId) {
+            nightReplayEvents.push(`대부 영입 실패(${cReplay(actualTarget)}: 본인 자살 명령 무시)`);
+            personalResults[gfId].push({
+              summary: `${cPlain(rawTarget)} 영입 시도`,
+              text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
+              plain: `${cPlain(actualTarget)} 영입 실패`,
+              cls: 'log-system'
+            });
+            return;
           }
-        } else if (mafiosos.length > 0) {
-          // 가장 마지막으로 살해 대상을 지목한 일원의 타겟을 팀 공유 타겟으로 채택
-          let chosenPick = null;
-          mafiosos.forEach(mid => {
-            const act = actions[mid];
-            if (act && act.targets && act.targets[0] && players[act.targets[0]]?.alive) {
-              const ts = act.updatedAt || 0;
-              if (!chosenPick || ts >= chosenPick.updatedAt) {
-                chosenPick = { actorId: mid, targetId: act.targets[0], updatedAt: ts };
-              }
-            }
-          });
-          // 나머지 일원들의 개인 지목 기록은 초기화하고 실제 실행자만 추적 기록 유지
+          if (tPlayer.role === 'recruit') {
+            nightReplayEvents.push(`대부 영입 성공(${cReplay(actualTarget)}: 신병→마피아 일원)`);
+            roleChangeQueue.push({ id: actualTarget, newRole: 'mafioso' });
+            personalResults[gfId].push({
+              summary: `${cPlain(rawTarget)} 영입 시도`,
+              text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
+              plain: `${cPlain(actualTarget)} 영입 성공`,
+              cls: 'log-mafia'
+            });
+            personalResults[actualTarget].push({
+              summary: '조직 영입됨',
+              text: '대부의 제안을 받아들여 <strong>마피아 일원</strong>이 되었습니다! 이제 밤마다 대부와 비밀 채팅 및 살해가 가능합니다.',
+              plain: '대부에게 영입되어 마피아 일원으로 전직함',
+              cls: 'log-mafia'
+            });
+          } else if (tPlayer.role === 'escort') {
+            nightReplayEvents.push(`대부 영입 성공(${cReplay(actualTarget)}: 기생→창부)`);
+            roleChangeQueue.push({ id: actualTarget, newRole: 'consort' });
+            personalResults[gfId].push({
+              summary: `${cPlain(rawTarget)} 영입 시도`,
+              text: `${cName(actualTarget)} 님 <strong>영입에 성공</strong>했습니다!`,
+              plain: `${cPlain(actualTarget)} 영입 성공`,
+              cls: 'log-mafia'
+            });
+            personalResults[actualTarget].push({
+              summary: '조직 영입됨',
+              text: '대부의 제안을 받아들여 마피아 팀의 <strong>창부</strong>가 되었습니다!',
+              plain: '대부에게 영입되어 창부로 전직함',
+              cls: 'log-mafia'
+            });
+          } else if (tPlayer.role === 'police') {
+            nightReplayEvents.push(`대부 영입 실패(${cReplay(actualTarget)}: 경찰 역노출)`);
+            personalResults[gfId].push({
+              summary: `${cPlain(rawTarget)} 영입 시도`,
+              text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
+              plain: `${cPlain(actualTarget)} 영입 실패`,
+              cls: 'log-system'
+            });
+            personalResults[actualTarget].push({
+              summary: '대부 접촉 감지',
+              text: `밤사이 ${cName(gfId)} 님이 당신을 영입하려 했습니다! 그 자는 마피아의 <strong>대부</strong>입니다!`,
+              plain: `${cPlain(gfId)}가 대부임을 알아냄`,
+              cls: 'log-mafia'
+            });
+          } else {
+            personalResults[gfId].push({
+              summary: `${cPlain(rawTarget)} 영입 시도`,
+              text: `${cName(actualTarget)} 님 <strong>영입에 실패</strong>했습니다.`,
+              plain: `${cPlain(actualTarget)} 영입 실패`,
+              cls: 'log-system'
+            });
+          }
+        };
+
+        const killAttempts = []; // { killerId, rawTarget, ignoreGfShield }
+
+        // 대잡(마녀가 대부 조종): 일원 없어도 1킬 + 영입 동시, 자살 명령 무시
+        if (godfatherControlled && godfatherId) {
+          const gfDest = witchControl.destId;
+          const actualGfDest = applyBus(gfDest);
+          tryRecruit(godfatherId, gfDest);
+          if (actualGfDest !== godfatherId) {
+            killAttempts.push({ killerId: godfatherId, rawTarget: gfDest, ignoreGfShield: true });
+          } else {
+            nightReplayEvents.push(`대잡 자살 명령 무시(${cReplay(godfatherId)})`);
+          }
+          // 대잡이 마피아 팀의 킬 명령을 덮어쓴 것으로 취급 (중복 2킬 방지)
           mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
-          if (chosenPick) {
-            const executorId = !blockedSet.has(chosenPick.actorId)
-              ? chosenPick.actorId
-              : (mafiosos.find(id => !blockedSet.has(id)) || chosenPick.actorId);
+        } else {
+          // 일반 대부 영입 권유 (기생/창부 차단 시 무효)
+          if (godfatherId && !blockedSet.has(godfatherId) && actions[godfatherId]?.targets?.[0]) {
+            tryRecruit(godfatherId, actions[godfatherId].targets[0]);
+          }
+
+          // 합동 킬 예외 판정: 대부 살해 명령 + 마피아 일원 킬 지정이 동일 대상이면 차단 관통(킬만 실행)
+          let jointKillTarget = null;
+          if (godfatherId && data.mafiaOrder && players[data.mafiaOrder]?.alive && mafiosos.length > 0) {
+            const orderActual = applyBus(data.mafiaOrder);
+            const matchedMafioso = mafiosos.find(mid => {
+              const mt = actions[mid]?.targets?.[0];
+              return mt && applyBus(mt) === orderActual;
+            });
+            if (matchedMafioso) {
+              jointKillTarget = { executorId: matchedMafioso, rawTarget: data.mafiaOrder };
+            }
+          }
+
+          if (jointKillTarget) {
+            nightReplayEvents.push(`합동 킬 차단 관통(${cReplay(applyBus(jointKillTarget.rawTarget))})`);
+            mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
+            investigatedByHunter[jointKillTarget.executorId] = [jointKillTarget.rawTarget];
+            killAttempts.push({ killerId: jointKillTarget.executorId, rawTarget: jointKillTarget.rawTarget, ignoreGfShield: false });
+          } else if (godfatherId && !blockedSet.has(godfatherId) && data.mafiaOrder && players[data.mafiaOrder]?.alive && mafiosos.length > 0) {
+            const executorId = mafiosos.find(id => !blockedSet.has(id)) || mafiosos[0];
+            mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
             if (!blockedSet.has(executorId)) {
-              investigatedByHunter[executorId] = [chosenPick.targetId];
-              killAttempts.push({ killerId: executorId, rawTarget: chosenPick.targetId });
+              investigatedByHunter[executorId] = [data.mafiaOrder];
+              killAttempts.push({ killerId: executorId, rawTarget: data.mafiaOrder, ignoreGfShield: false });
+            }
+          } else if (mafiosos.length > 0) {
+            let chosenPick = null;
+            mafiosos.forEach(mid => {
+              const act = actions[mid];
+              if (act && act.targets && act.targets[0] && players[act.targets[0]]?.alive) {
+                const ts = act.updatedAt || 0;
+                if (!chosenPick || ts >= chosenPick.updatedAt) {
+                  chosenPick = { actorId: mid, targetId: act.targets[0], updatedAt: ts };
+                }
+              }
+            });
+            mafiosos.forEach(mid => { delete investigatedByHunter[mid]; });
+            if (chosenPick) {
+              const executorId = !blockedSet.has(chosenPick.actorId)
+                ? chosenPick.actorId
+                : (mafiosos.find(id => !blockedSet.has(id)) || chosenPick.actorId);
+              if (!blockedSet.has(executorId)) {
+                investigatedByHunter[executorId] = [chosenPick.targetId];
+                killAttempts.push({ killerId: executorId, rawTarget: chosenPick.targetId, ignoreGfShield: false });
+              }
             }
           }
         }
 
         // 연쇄살인마
         aliveIds.filter(id => players[id].role === 'serialkiller').forEach(skId => {
-          const act = actions[skId];
-          if (!blockedSet.has(skId) && act && act.targets && act.targets[0]) {
-            killAttempts.push({ killerId: skId, rawTarget: act.targets[0] });
+          let skRaw = null;
+          if (witchControl && witchControl.sourceId === skId) {
+            skRaw = witchControl.destId;
+          } else if (!blockedSet.has(skId) && actions[skId]?.targets?.[0]) {
+            skRaw = actions[skId].targets[0];
           }
+          if (skRaw) killAttempts.push({ killerId: skId, rawTarget: skRaw, ignoreGfShield: false });
         });
 
         // 퇴역 군인 (2밤, 5밤)
         if (nightNum === 2 || nightNum === 5) {
           aliveIds.filter(id => players[id].role === 'veteran').forEach(vetId => {
-            const act = actions[vetId];
-            if (!blockedSet.has(vetId) && act && act.targets && act.targets[0]) {
-              killAttempts.push({ killerId: vetId, rawTarget: act.targets[0] });
+            let vetRaw = null;
+            if (witchControl && witchControl.sourceId === vetId) {
+              vetRaw = witchControl.destId;
+            } else if (!blockedSet.has(vetId) && actions[vetId]?.targets?.[0]) {
+              vetRaw = actions[vetId].targets[0];
             }
+            if (vetRaw) killAttempts.push({ killerId: vetId, rawTarget: vetRaw, ignoreGfShield: false });
           });
         }
 
-        // 살해 판정 실행 (로드킬 + 대부 면역/의사 치료 통합 비공개)
+        // 자경단원 (총알 > 0 일 때만 1발 발사, 마녀 조종 시에도 소모 + 일지 연동)
+        const vigilanteFiredMeta = []; // { vigId, note }
+        aliveIds.filter(id => players[id].role === 'vigilante').forEach(vigId => {
+          const vp = players[vigId];
+          if ((vp.bullets ?? 0) <= 0) return;
+          let vigRaw = null;
+          if (witchControl && witchControl.sourceId === vigId) {
+            vigRaw = witchControl.destId;
+          } else if (!blockedSet.has(vigId) && actions[vigId]?.targets?.[0]) {
+            vigRaw = actions[vigId].targets[0];
+          }
+          if (vigRaw) {
+            vp.bullets = Math.max(0, (vp.bullets ?? 0) - 1);
+            vigilanteFiredMeta.push({ vigId, rawTarget: vigRaw, note: (vp.vigilanteNote || '').trim() });
+            killAttempts.push({ killerId: vigId, rawTarget: vigRaw, ignoreGfShield: false });
+          }
+        });
+
+        // 군인(패시브): 자신을 습격한 모든 인원 반사 동반 사망 (대잡 대부 면역 관통, 기생/창부 차단 무시)
+        const soldierCounterAdds = [];
         killAttempts.forEach(({ killerId, rawTarget }) => {
+          const actualTarget = applyBus(rawTarget);
+          if (actualTarget !== killerId && players[actualTarget]?.alive && players[actualTarget].role === 'soldier') {
+            nightReplayEvents.push(`군인 반사킬(${cReplay(actualTarget)}→${cReplay(killerId)})`);
+            soldierCounterAdds.push({ killerId: actualTarget, rawTarget: killerId, ignoreGfShield: true });
+          }
+        });
+        soldierCounterAdds.forEach(item => killAttempts.push(item));
+
+        // 공격 횟수 집계 (로드킬·대부 면역 반영)
+        const pendingKillMeta = [];
+        killAttempts.forEach(({ killerId, rawTarget, ignoreGfShield }) => {
           const actualTarget = applyBus(rawTarget);
           const killer = players[killerId];
           const target = players[actualTarget];
           if (!target || !target.alive) return;
 
-          // 로드킬 판정: 자신이 죽이러 간 대상과 자신이 버스를 타서 실제 대상이 본인이 된 경우
           if (actualTarget === killerId) {
-            nightReplayEvents.push(`${ROLES[killer.role].name} 로드킬(${cPlain(killerId)})`);
+            nightReplayEvents.push(`${ROLES[killer.role].name} 로드킬(${cReplay(killerId)})`);
             deathsThisNight.add(killerId);
             personalResults[killerId].push({
               summary: `${cPlain(rawTarget)} 공격`,
@@ -4540,9 +4915,8 @@
             return;
           }
 
-          // 대부 면역 또는 의사 치료 판정 (공격자·피격자 모두 생존 이유와 공격자 정체를 알 수 없음)
-          if (target.role === 'godfather' || healedSet.has(actualTarget)) {
-            nightReplayEvents.push(`${ROLES[killer.role].name} 공격→${cPlain(actualTarget)}(실패: ${target.role === 'godfather' ? '대부 면역' : '의사 치료'})`);
+          if (!ignoreGfShield && target.role === 'godfather') {
+            nightReplayEvents.push(`${ROLES[killer.role].name} 공격→${cReplay(actualTarget)}(실패: 대부 면역)`);
             personalResults[killerId].push({
               summary: `${cPlain(rawTarget)} 공격`,
               text: `${cName(actualTarget)} 님을 살해하지 못했습니다.`,
@@ -4558,25 +4932,50 @@
             return;
           }
 
-          // 살해 성공
-          nightReplayEvents.push(`${ROLES[killer.role].name} 살해→${cPlain(actualTarget)}(${ROLES[target.role].name})`);
-          deathsThisNight.add(actualTarget);
-          personalResults[killerId].push({
-            summary: `${cPlain(rawTarget)} 처단`,
-            text: `${cName(actualTarget)} 님을 성공적으로 살해했습니다.`,
-            plain: `${cPlain(actualTarget)} 살해 성공`,
-            cls: ROLES[killer.role].logClass
-          });
+          killCounts[actualTarget] = (killCounts[actualTarget] || 0) + 1;
+          pendingKillMeta.push({ killerId, rawTarget, actualTarget });
+        });
+
+        // 최종 사망 확정: 공격 횟수 > 치료 횟수
+        pendingKillMeta.forEach(({ killerId, rawTarget, actualTarget }) => {
+          const killer = players[killerId];
+          const target = players[actualTarget];
+          const kCnt = killCounts[actualTarget] || 0;
+          const hCnt = healCounts[actualTarget] || 0;
+          if (kCnt > hCnt) {
+            deathsThisNight.add(actualTarget);
+            nightReplayEvents.push(`${ROLES[killer.role].name} 살해→${cReplay(actualTarget)}(${ROLES[target.role].name})`);
+            personalResults[killerId].push({
+              summary: `${cPlain(rawTarget)} 처단`,
+              text: `${cName(actualTarget)} 님을 성공적으로 살해했습니다.`,
+              plain: `${cPlain(actualTarget)} 살해 성공`,
+              cls: ROLES[killer.role].logClass
+            });
+          } else {
+            nightReplayEvents.push(`${ROLES[killer.role].name} 공격→${cReplay(actualTarget)}(실패: 의사 치료)`);
+            personalResults[killerId].push({
+              summary: `${cPlain(rawTarget)} 공격`,
+              text: `${cName(actualTarget)} 님을 살해하지 못했습니다.`,
+              plain: `${cPlain(actualTarget)} 님을 살해하지 못했습니다.`,
+              cls: 'log-system'
+            });
+            personalResults[actualTarget].push({
+              summary: '생존',
+              text: '밤사이 습격을 받았으나 살아남았습니다.',
+              plain: '밤사이 습격을 받았으나 살아남았습니다.',
+              cls: 'log-warning'
+            });
+          }
         });
 
         // -----------------------------------------------------------------
-        // 5단계: 정보 조사 정산 (경찰, 사냥꾼, 언더보스) - 모든 버스/차단 반영 후 계산
+        // 7단계: 정보 조사 정산 (경찰, 언더보스, 사냥꾼)
         // -----------------------------------------------------------------
-        // 5-1. 경찰 조사
         aliveIds.filter(id => players[id].role === 'police').forEach(polId => {
-          const act = actions[polId];
-          if (!blockedSet.has(polId) && act && act.targets && act.targets[0]) {
-            const rawTarget = act.targets[0];
+          let rawTarget = null;
+          if (witchControl && witchControl.sourceId === polId) rawTarget = witchControl.destId;
+          else if (!blockedSet.has(polId) && actions[polId]?.targets?.[0]) rawTarget = actions[polId].targets[0];
+          if (rawTarget) {
             const actualTarget = applyBus(rawTarget);
             const tPlayer = players[actualTarget];
             if (tPlayer) {
@@ -4584,20 +4983,10 @@
               const tTeam = ROLES[tRole].team;
               let verdict = '';
               let cls = 'log-citizen';
-
-              if (tTeam === 'neutral') {
-                verdict = '정체가 의심스럽습니다.';
-                cls = 'log-neutral';
-              } else if (tRole === 'godfather' || tTeam === 'citizen') {
-                verdict = '시민입니다.';
-                cls = 'log-citizen';
-              } else {
-                // 마피아 일원, 창부, 언더보스
-                verdict = '마피아 일원입니다.';
-                cls = 'log-mafia';
-              }
-
-              nightReplayEvents.push(`경찰 조사(${cPlain(actualTarget)}: ${verdict})`);
+              if (tTeam === 'neutral') { verdict = '정체가 의심스럽습니다.'; cls = 'log-neutral'; }
+              else if (tRole === 'godfather' || tTeam === 'citizen') { verdict = '시민입니다.'; cls = 'log-citizen'; }
+              else { verdict = '마피아 일원입니다.'; cls = 'log-mafia'; }
+              nightReplayEvents.push(`경찰 조사(${cReplay(actualTarget)}: ${verdict})`);
               personalResults[polId].push({
                 summary: `${cPlain(rawTarget)} 조사`,
                 text: `조사 결과: <strong>${verdict}</strong>`,
@@ -4608,17 +4997,41 @@
           }
         });
 
-        // 5-2. 언더보스 조사 (정확한 직업명 확인)
         aliveIds.filter(id => players[id].role === 'underboss').forEach(ubId => {
-          const act = actions[ubId];
-          if (!blockedSet.has(ubId) && act && act.targets && act.targets[0]) {
-            const rawTarget = act.targets[0];
+          let rawTarget = null;
+          if (witchControl && witchControl.sourceId === ubId) rawTarget = witchControl.destId;
+          else if (!blockedSet.has(ubId) && actions[ubId]?.targets?.[0]) rawTarget = actions[ubId].targets[0];
+          if (rawTarget) {
             const actualTarget = applyBus(rawTarget);
             const tPlayer = players[actualTarget];
             if (tPlayer) {
               const rObj = ROLES[tPlayer.role];
-              nightReplayEvents.push(`언더보스 조사(${cPlain(actualTarget)}: ${rObj.name})`);
+              const dispName = tPlayer.role === 'mafiaDoctor' ? '마피아 일원입니다.' : rObj.name;
+              nightReplayEvents.push(`언더보스 조사(${cReplay(actualTarget)}: ${dispName})`);
               personalResults[ubId].push({
+                summary: `${cPlain(rawTarget)} 정밀 조사`,
+                text: tPlayer.role === 'mafiaDoctor'
+                  ? `조사 결과: <strong>${dispName}</strong>`
+                  : `조사 결과: 대상의 직업은 <strong>${dispName}</strong>입니다.`,
+                plain: `${cPlain(rawTarget)} 조사 -> ${dispName}`,
+                cls: rObj.logClass
+              });
+            }
+          }
+        });
+
+        // 탐정 (대부도 그대로 "대부"로 출력)
+        aliveIds.filter(id => players[id].role === 'detective').forEach(detId => {
+          let rawTarget = null;
+          if (witchControl && witchControl.sourceId === detId) rawTarget = witchControl.destId;
+          else if (!blockedSet.has(detId) && actions[detId]?.targets?.[0]) rawTarget = actions[detId].targets[0];
+          if (rawTarget) {
+            const actualTarget = applyBus(rawTarget);
+            const tPlayer = players[actualTarget];
+            if (tPlayer) {
+              const rObj = ROLES[tPlayer.role];
+              nightReplayEvents.push(`탐정 조사(${cReplay(actualTarget)}: ${rObj.name})`);
+              personalResults[detId].push({
                 summary: `${cPlain(rawTarget)} 정밀 조사`,
                 text: `조사 결과: 대상의 직업은 <strong>${rObj.name}</strong>입니다.`,
                 plain: `${cPlain(rawTarget)} 조사 -> 직업: ${rObj.name}`,
@@ -4628,31 +5041,38 @@
           }
         });
 
-        // 5-3. 사냥꾼 추적 (버스 기사 추적 시 2명 모두 한 줄 출력 + 대부 영입 단독 시 행동 없음)
         aliveIds.filter(id => players[id].role === 'hunter').forEach(hunId => {
-          const act = actions[hunId];
-          if (!blockedSet.has(hunId) && act && act.targets && act.targets[0]) {
-            const rawTarget = act.targets[0];
-            // 1) 사냥꾼의 조사 대상이 버스를 탔다면 버스 파트너를 추적
+          let rawTarget = null;
+          if (witchControl && witchControl.sourceId === hunId) rawTarget = witchControl.destId;
+          else if (!blockedSet.has(hunId) && actions[hunId]?.targets?.[0]) rawTarget = actions[hunId].targets[0];
+          if (rawTarget) {
             const trackedSubjectId = applyBus(rawTarget);
-            // 2) 대부가 영입만 하고 살해 명령을 안 내렸으면 행동 없음
             let intendedDestList = investigatedByHunter[trackedSubjectId] || [];
+
+            // 평상시 대부는 일반 영입·일반 킬 명령 모두 행동 없음, 대잡일 때만 예외 추적
             if (players[trackedSubjectId]?.role === 'godfather') {
-              intendedDestList = (data.mafiaOrder && !blockedSet.has(trackedSubjectId)) ? [data.mafiaOrder] : [];
+              intendedDestList = (witchControl && witchControl.sourceId === trackedSubjectId) ? [witchControl.destId] : [];
+            }
+            // 군인은 마녀 조종 여부를 불문하고 항상 행동 없음
+            if (players[trackedSubjectId]?.role === 'soldier') {
+              intendedDestList = [];
+            }
+            // 총알 0발 자경단원은 마녀 조종해도 행동 없음
+            if (players[trackedSubjectId]?.role === 'vigilante' && !vigilanteFiredMeta.some(v => v.vigId === trackedSubjectId)) {
+              intendedDestList = [];
             }
 
             if (!intendedDestList || intendedDestList.length === 0) {
-              nightReplayEvents.push(`사냥꾼 추적(${cPlain(trackedSubjectId)}: 행동 없음)`);
+              nightReplayEvents.push(`사냥꾼 추적(${cReplay(trackedSubjectId)}: 행동 없음)`);
               personalResults[hunId].push({
                 summary: `${cPlain(rawTarget)} 추적`,
                 text: `추적 결과: ${cName(trackedSubjectId)} 님은 밤사이 아무에게도 행동하지 않았습니다.`,
                 plain: `${cPlain(rawTarget)} 추적 -> 행동 없음`,
                 cls: 'log-citizen'
               });
-            } else if (players[trackedSubjectId]?.role === 'busdriver' && intendedDestList.length === 2) {
-              // 버스 기사를 직접 추적한 경우 탑승자 2명을 한 줄로 표시
+            } else if (players[trackedSubjectId]?.role === 'busdriver' && intendedDestList.length === 2 && !busControlPair) {
               const [d1, d2] = intendedDestList;
-              nightReplayEvents.push(`사냥꾼 추적(${cPlain(trackedSubjectId)}→${cPlain(d1)},${cPlain(d2)})`);
+              nightReplayEvents.push(`사냥꾼 추적(${cReplay(trackedSubjectId)}→${cReplay(d1)}, ${cReplay(d2)})`);
               personalResults[hunId].push({
                 summary: `${cPlain(rawTarget)} 추적`,
                 text: `추적 결과: <strong>${cName(trackedSubjectId)} → ${cName(d1)}, ${cName(d2)}</strong>`,
@@ -4660,9 +5080,8 @@
                 cls: 'log-citizen'
               });
             } else {
-              // 3) 추적된 인물이 지목한 목적지 역시 버스 교환 좌표를 기준으로 표시
               const displayedDestId = applyBus(intendedDestList[0]);
-              nightReplayEvents.push(`사냥꾼 추적(${cPlain(trackedSubjectId)}→${cPlain(displayedDestId)})`);
+              nightReplayEvents.push(`사냥꾼 추적(${cReplay(trackedSubjectId)}→${cReplay(displayedDestId)})`);
               personalResults[hunId].push({
                 summary: `${cPlain(rawTarget)} 추적`,
                 text: `추적 결과: <strong>${cName(trackedSubjectId)} → ${cName(displayedDestId)}</strong>`,
@@ -4674,7 +5093,7 @@
         });
 
         // -----------------------------------------------------------------
-        // 6단계: 사망 처리, 전직 적용, 개인 일지 저장 및 아침 브리핑 출력
+        // 8단계: 사망 처리, 전직 적용, 개인 일지 저장 및 아침 브리핑 출력
         // -----------------------------------------------------------------
         roleChangeQueue.forEach(({ id, newRole }) => {
           if (players[id]) players[id].role = newRole;
@@ -4684,7 +5103,6 @@
           if (players[deadId]) players[deadId].alive = false;
         });
 
-        // 개인 밤 일지 업데이트
         aliveIds.forEach(id => {
           const resList = personalResults[id];
           if (resList && resList.length > 0) {
@@ -4704,29 +5122,19 @@
         const nextDay = nightNum + 1;
         const newWeather = calculateWeather(Object.values(players));
 
-        logs.push({
-          time: now,
-          text: `━━━━━━━━━━━━━━━━━━━━`,
-          cls: 'log-system'
-        });
-        logs.push({
-          time: now + 1,
-          text: `${nextDay}번째 날 아침이 밝았습니다. 오늘의 날씨는 [${newWeather.icon} ${newWeather.name}] 입니다.`,
-          cls: 'log-system'
-        });
+        logs.push({ time: now, text: `━━━━━━━━━━━━━━━━━━━━`, cls: 'log-system' });
+        logs.push({ time: now + 1, text: `${nextDay}번째 날 아침이 밝았습니다. 오늘의 날씨는 [${newWeather.icon} ${newWeather.name}] 입니다.`, cls: 'log-system' });
 
         if (deathsThisNight.size === 0) {
-          logs.push({
-            time: now + 2,
-            text: '간밤에는 아무도 사망하지 않았습니다.',
-            cls: 'log-citizen'
-          });
+          logs.push({ time: now + 2, text: '간밤에는 아무도 사망하지 않았습니다.', cls: 'log-citizen' });
         } else {
           deathsThisNight.forEach(deadId => {
-            logs.push({
-              time: now + 3,
-              text: `간밤에 ${formatPlayerBadge(players[deadId])} 님이 싸늘한 주검으로 발견되었습니다. (직업 비공개)`,
-              cls: 'log-warning'
+            logs.push({ time: now + 3, text: `간밤에 ${formatPlayerBadge(players[deadId])} 님이 싸늘한 주검으로 발견되었습니다. (직업 비공개)`, cls: 'log-warning' });
+            vigilanteFiredMeta.forEach(({ vigId, rawTarget, note }) => {
+              const actualTarget = applyBus(rawTarget);
+              if (note && (actualTarget === deadId || (actualTarget === vigId && vigId === deadId))) {
+                logs.push({ time: now + 4, text: `📜 [자경일지 - ${formatPlayerBadge(players[deadId])} 시체에서 발견] ${escapeHtml(note)}`, cls: 'log-citizen' });
+              }
             });
           });
         }
@@ -4876,6 +5284,18 @@
           log: '창부: "(색깔)에게 능력을 사용했으나 통하지 않았습니다! 대상은 버스 기사입니다."'
         }
       ],
+      mafiaDoctor: [
+        {
+          title: '상황 1: 마피아 팀 동료 치료',
+          desc: '밤에 타인 1명을 치료하며, 의사 치료와 동일하게 공격 횟수가 치료 횟수보다 많을 때만 사망합니다.',
+          log: '주치의: "(색깔) 님을 치료했습니다."'
+        },
+        {
+          title: '상황 2: 조사 판정',
+          desc: '경찰 및 언더보스 조사 시 [마피아 일원입니다.]로 판정됩니다.',
+          log: '조사 결과: "마피아 일원입니다."'
+        }
+      ],
       police: [
         {
           title: '상황 1: 진영별 판정 결과',
@@ -4998,8 +5418,61 @@
         },
         {
           title: '상황 3: 승리 및 무승부 조건',
-          desc: '마피아가 전멸한 상태에서 혼자 남거나 시민과 1:1이 되면 승리합니다. 만약 대부와 단둘이 1:1로 남으면 무승부가 됩니다.',
-          log: '대부 1명 vs 연쇄살인마 1명 교착 시: "무승부 (교착 상태)"'
+          desc: '마녀가 생존해 있을 때는 조기 단독 승리가 발동하지 않습니다. 마피아 1명 vs 연쇄살인마 1명은 무승부 교착 상태가 됩니다.',
+          log: '마피아 1명 vs 연쇄살인마 1명 교착 시: "무승부 (1:1 교착)"'
+        }
+      ],
+      witch: [
+        {
+          title: '상황 1: A → B 조종 및 버스 교환',
+          desc: '① 조종 대상(A, 본인 제외)과 ② 행동을 지시할 인물(B, A===B 자살 명령 허용)을 순서대로 지정합니다. 주체(A) 쪽 버스 교환은 무시하고 목적지(B) 쪽 버스 교환만 반영됩니다.',
+          log: '버스기사를 A → B로 조종하면 A·B가 탑승하며 사냥꾼 추적에는 A → B 한 줄만 표시됩니다.'
+        },
+        {
+          title: '상황 2: 대잡 (마녀가 대부 조종)',
+          desc: '마피아 일원이 없어도 대부가 살해 + 영입 권유를 동시에 실행합니다(치료로 살아남아도 전직 유지). 일원이 다른 곳을 찔러도 대잡 1킬만 나가며, 대부 본인 자살 명령 시 사망하지 않고 영입 실패 처리됩니다.',
+          log: '사냥꾼이 대부를 추적할 때 평소엔 행동 없음이지만, 대잡일 때는 버스 보정 후 최종 대상이 기록됩니다.'
+        },
+        {
+          title: '상황 3: 기생·창부 / 퇴역 군인 상호작용',
+          desc: '기생이 마녀를 차단하면 불발되며, 기생과 마녀가 같은 대상(A)을 지목하면 마녀가 우선 적용됩니다. 퇴역 군인은 2·5번째 밤에만 조종 가능합니다.',
+          log: '기생 동시 지목 시: "홀려서 밖으로 나갔습니다." / 버스기사 차단 실패 시: "돈이 없어 버스기사로부터 쫓겨났습니다." / 퇴역 군인 비활성 밤: "강인한 몸과 정신으로 버텼습니다."'
+        },
+        {
+          title: '상황 4: 1:1 최우선 즉시 승리',
+          desc: '생존자가 2명이고 그중 1명이 마녀면 상대 직업(시민·마피아·연쇄살인마)과 무관하게 즉시 마녀 승리로 종료됩니다.',
+          log: '마녀 1:1 성립 시: "마녀(중립) 단독 승리!"'
+        }
+      ],
+      detective: [
+        {
+          title: '상황 1: 정확한 직업 조사 (대부 예외 없음)',
+          desc: '대부를 조사해도 [시민입니다.]가 아닌 [대부]로 정확히 표시됩니다. 버스 위치 교환의 영향을 받습니다.',
+          log: '탐정: "조사 결과: 대상의 직업은 대부입니다."'
+        }
+      ],
+      vigilante: [
+        {
+          title: '상황 1: 총알 수 & 자경일지 공개',
+          desc: '게임 시작 시점의 마피아 일원 수만큼 총알을 가집니다. 밤에 전체 채팅 자리에서 자경일지를 작성할 수 있으며, 쏜 대상이 실제로 사망했을 때만 시체와 함께 공개됩니다.',
+          log: '아침 공지: "[자경일지 - 시체에서 발견] 작성한 내용"'
+        },
+        {
+          title: '상황 2: 마녀 조종 / 0발 처리',
+          desc: '총알이 1발 이상일 때 마녀에게 조종당해도 총알은 소모되고 대상 사망 시 자경일지가 공개되어 마녀 개입 여부를 추리할 수 있습니다. 0발이면 마녀가 조종해도 아무 일도 일어나지 않습니다.',
+          log: '일지의 내용과 실제 사망자가 다르면 마녀 또는 버스 개입 단서가 됩니다.'
+        }
+      ],
+      soldier: [
+        {
+          title: '상황 1: 반사 동반 사망 (멀티킬 · 대잡 관통)',
+          desc: '누군가 자신을 습격하면 기생·창부 차단 여부와 무관하게 습격한 모든 인원을 동반 사망시킵니다. 대잡으로 온 대부도 예외 없이 같이 사망합니다.',
+          log: '사냥꾼이 군인을 추적하면 마녀 조종 여부를 불문하고 항상 "행동하지 않았습니다."로 뜹니다.'
+        },
+        {
+          title: '상황 2: 의사·주치의 치료 연동',
+          desc: '군인이 치료받은 밤에는 군인은 살고 습격자만 사망합니다. 습격자가 치료받은 밤에는 습격자가 생존합니다.',
+          log: '공격자 2명과 군인이 동시 전멸해 생존자가 0명이 되면 무승부 처리됩니다.'
         }
       ]
     };
@@ -5060,7 +5533,9 @@
           <p class="text-slate-200 leading-relaxed">• <strong>진영별 승리 조건:</strong> 시민 팀(마피아·중립 전멸) / 마피아 팀(중립 전멸 후 생존자 절반 이상, 1:1 동수 포함) / 중립 연쇄살인마(단독 생존 또는 시민과 1:1) / <strong>무승부</strong>(대부 1명 vs 연쇄살인마 1명 교착).</p>
           <p class="text-slate-200 leading-relaxed">• <strong>낮 처형 투표:</strong> 최다 득표가 <strong>무효표</strong>보다 많을 때만 처형이 집행되며, 동률이거나 무효표가 더 많으면 아무도 처형되지 않습니다.</p>
           <p class="text-slate-200 leading-relaxed">• <strong>사망자 직업 비공개:</strong> 낮 처형 및 밤 사망 모두 직업이 공개되지 않으며, 아침 날씨(맑음/흐림/약한 비/강한 비/약한 안개/짙은 안개/눈)로만 세력 균형을 추리합니다.</p>
-          <p class="text-slate-200 leading-relaxed">• <strong>밤 정산 우선순위:</strong> ① 기생·창부 차단(버스 위치교환 관통, 버스기사 차단 면역) → ② 버스기사 위치교환 → ③ 의사 치료 및 영입/살해(로드킬, 대부 면역/의사 치료 통합 비공개) → ④ 경찰·사냥꾼·언더보스 조사.</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>밤 정산 우선순위:</strong> ① 기생·창부의 마녀 차단 → ② 마녀 조종(퇴역 군인 2·5밤 외 저항: "강인한 몸과 정신으로 버텼습니다." / 기생 동시 지목 시: "홀려서 밖으로 나갔습니다.") → ③ 버스 위치교환 → ④ 나머지 차단(버스기사 차단 실패 시: "돈이 없어 버스기사로부터 쫓겨났습니다.") → ⑤ 합동 킬 차단 관통(대부 킬 명령+일원 동일 대상 시 킬만 실행) → ⑥ 치료·영입·살해(킬 횟수 &gt; 치료 횟수 시 사망, 대잡=1킬 통일·자살 면역) → ⑦ 경찰·언더보스·사냥꾼 조사(평소 대부 행동 없음 / 대잡 시 최종 대상 추적).</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>마녀 특수 승리:</strong> 생존자 2명 중 1명이 마녀면 상대 직업과 무관하게 즉시 마녀 승리하며, 마녀 생존 시 연쇄살인마 조기 단독 승리는 발동하지 않습니다.</p>
+          <p class="text-slate-200 leading-relaxed">• <strong>v31 신규 직업 요약:</strong> <strong>주치의</strong>(마피아 의사, 조사 시 마피아 일원 판정) · <strong>탐정</strong>(대부 포함 정확한 직업 조사) · <strong>자경단원</strong>(시작 마피아 일원 수만큼 총알, 사망 시에만 자경일지 공개, 밤 전체채팅 자리에서 작성) · <strong>군인</strong>(패시브 반사 동반 사망·대잡 관통·차단 무시·사냥꾼 추적 항상 행동 없음).</p>
         </div>
         <div class="pt-1 flex items-center justify-between">
           <span class="text-xs font-bold text-slate-400">직업을 클릭하면 상세 설명과 실전 시나리오를 크게 볼 수 있습니다.</span>
@@ -5751,17 +6226,19 @@
         return { label: `투표 완료 ${done}/${players.length}명`, allDone: players.length > 0 && done >= players.length };
       }
       if (data.phase === 'night') {
-        const actors = players.filter(p => canRoleActTonight(p.role, data.dayCount));
+        const actors = players.filter(p => canRoleActTonight(p.role, data.dayCount, p));
         if (actors.length === 0) return null;
         const acts = data.nightActions || {};
         const done = actors.filter(p => {
+          const a = acts[p.id];
+          if (a && a.noAction) return true;
           if (p.role === 'godfather') {
-            return Boolean((acts[p.id] && acts[p.id].targets && acts[p.id].targets.length > 0) || data.mafiaOrder);
+            return Boolean((a && a.targets && a.targets.length > 0) || data.mafiaOrder);
           }
-          if (p.role === 'busdriver') {
-            return Boolean(acts[p.id] && acts[p.id].targets && acts[p.id].targets.length === 2);
+          if (p.role === 'busdriver' || p.role === 'witch') {
+            return Boolean(a && a.targets && a.targets.length === 2);
           }
-          return Boolean(acts[p.id] && acts[p.id].targets && acts[p.id].targets.length > 0);
+          return Boolean(a && a.targets && a.targets.length > 0);
         }).length;
         return { label: `밤 행동 ${done}/${actors.length}명`, allDone: done >= actors.length };
       }
@@ -5824,6 +6301,7 @@
 
     function setDeadJournalFilter(f) {
       deadJournalFilter = f;
+      deadJournalFilterReset = true;
       if (currentRoomData && currentRoomData.players?.[myPlayerId]) {
         renderPersonalJournal(currentRoomData.players[myPlayerId], currentRoomData);
       }
